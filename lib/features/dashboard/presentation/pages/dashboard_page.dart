@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/features/dashboard/data/dashboard_repository.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
@@ -54,6 +55,39 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       'Bienvenue sur ElectraDesk',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
+                    if (_lowStock > 0) ...[
+                      const SizedBox(height: 16),
+                      Material(
+                        color: Colors.orange.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          onTap: () {},
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                Icon(Icons.warning, color: Colors.orange.shade800),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    '$_lowStock produit(s) en stock faible',
+                                    style: TextStyle(
+                                      color: Colors.orange.shade900,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => context.go('/stock'),
+                                  child: const Text('Voir le stock'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     Wrap(
                       spacing: 16,

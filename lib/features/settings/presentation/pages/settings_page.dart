@@ -21,6 +21,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _shopName = '';
   String _shopAddress = '';
   String _shopPhone = '';
+  String _shopEmail = '';
+  String _shopNiu = '';
   String? _shopLogoPath;
 
   @override
@@ -42,6 +44,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           break;
         case 'shop_phone':
           _shopPhone = s.value;
+          break;
+        case 'shop_email':
+          _shopEmail = s.value;
+          break;
+        case 'shop_niu':
+          _shopNiu = s.value;
           break;
         case 'shop_logo_path':
           _shopLogoPath = s.value.isEmpty ? null : s.value;
@@ -79,6 +87,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final nameCtrl = TextEditingController(text: _shopName);
     final addressCtrl = TextEditingController(text: _shopAddress);
     final phoneCtrl = TextEditingController(text: _shopPhone);
+    final emailCtrl = TextEditingController(text: _shopEmail);
+    final niuCtrl = TextEditingController(text: _shopNiu);
     String? newLogoPath = _shopLogoPath;
     String? pickedPath;
 
@@ -117,6 +127,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       prefixIcon: Icon(Icons.phone),
                     ),
                     keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: emailCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Email',
+                      prefixIcon: Icon(Icons.email),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: niuCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'NIU / NIF',
+                      prefixIcon: Icon(Icons.badge),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   const Text('Logo (ticket de caisse)', style: TextStyle(fontSize: 12)),
@@ -179,6 +206,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       await db.into(db.settings).insertOnConflictUpdate(
             SettingsCompanion.insert(key: 'shop_phone', value: phoneCtrl.text.trim()),
           );
+      await db.into(db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(key: 'shop_email', value: emailCtrl.text.trim()),
+          );
+      await db.into(db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(key: 'shop_niu', value: niuCtrl.text.trim()),
+          );
       if (pickedPath != null) {
         final appDir = await getApplicationDocumentsDirectory();
         final logoDir = Directory('${appDir.path}/electradesk_logo');
@@ -195,6 +228,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         _shopName = nameCtrl.text.trim();
         _shopAddress = addressCtrl.text.trim();
         _shopPhone = phoneCtrl.text.trim();
+        _shopEmail = emailCtrl.text.trim();
+        _shopNiu = niuCtrl.text.trim();
       });
     }
   }

@@ -5,8 +5,11 @@ import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
+import 'package:electradesk/features/loyalty/data/loyalty_service.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
 import 'package:electradesk/features/pos/services/invoice_ticket_service.dart';
+import 'package:electradesk/features/clients/data/client_repository.dart';
+import 'package:electradesk/features/promotions/data/promotion_repository.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class PosPage extends ConsumerStatefulWidget {
@@ -24,11 +27,22 @@ class _PosPageState extends ConsumerState<PosPage> {
   String _paymentMode = AppConstants.paymentModes.first;
   bool _loading = true;
   bool _validating = false;
+  final _promoCodeController = TextEditingController();
+  double _discountValue = 0;
+  String _discountType = 'pct';
+  int? _clientId;
+  List<Client> _clients = [];
 
   @override
   void initState() {
     super.initState();
     _loadProducts();
+    _loadClients();
+  }
+
+  Future<void> _loadClients() async {
+    _clients = await ClientRepository().getAllClients();
+    setState(() {});
   }
 
   Future<void> _loadProducts() async {
@@ -75,8 +89,42 @@ class _PosPageState extends ConsumerState<PosPage> {
     });
   }
 
-  double get _total =>
-      _cart.fold(0, (sum, item) => sum + item.unitPrice * item.qty);
+  double get _total {
+    double t = _cart.fold(0, (sum, item) => sum + item.unitPrice * item.qty);
+    if (_discountType == 'pct' && _discountValue > 0) {
+      t *= (1 - _discountValue / 100);
+    } else if (_discountType == 'fixed' && _discountValue > 0) {
+      t -= _discountValue;
+    }
+    return t;
+  }
+
+  @override
+  void dispose() {
+    _promoCodeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _applyPromo() async {
+    final code = _promoCodeController.text.trim();
+    if (code.isEmpty) return;
+    final promo = await PromotionRepository().getByCode(code);
+    if (promo == null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Code promo invalide ou expiré')),
+      );
+      return;
+    }
+    if (promo != null && mounted) {
+      setState(() {
+        _discountType = promo.type;
+        _discountValue = promo.value;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Promo appliquée: ${promo.code}')),
+      );
+    }
+  }
 
   Future<void> _validateSale() async {
     if (_cart.isEmpty) return;
@@ -92,6 +140,9 @@ class _PosPageState extends ConsumerState<PosPage> {
     final result = await _posService.validateSale(
       items: _cart,
       paymentMode: _paymentMode,
+      clientId: _clientId,
+      discountValue: _discountValue,
+      discountType: _discountType,
     );
     setState(() => _validating = false);
 
@@ -142,6 +193,22 @@ class _PosPageState extends ConsumerState<PosPage> {
             backgroundColor: Colors.green,
           ),
         );
+        if (_clientId != null && result.saleId != null) {
+          final points = await LoyaltyService().pointsToEarn(totalTtc);
+          if (points > 0) {
+            await LoyaltyService().earnPoints(
+              clientId: _clientId!,
+              points: points,
+              amount: totalTtc,
+              saleId: result.saleId!,
+            );
+          }
+        }
+        setState(() {
+          _discountValue = 0;
+          _discountType = 'pct';
+          _promoCodeController.clear();
+        });
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -260,6 +327,45 @@ class _PosPageState extends ConsumerState<PosPage> {
                             );
                           },
                         ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: DropdownButtonFormField<int>(
+                    value: _clientId,
+                    decoration: const InputDecoration(
+                      labelText: 'Client (optionnel)',
+                      isDense: true,
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('-- Aucun --')),
+                      ..._clients.map((c) => DropdownMenuItem(
+                            value: c.id,
+                            child: Text('${c.name}${c.loyaltyPoints > 0 ? ' (${c.loyaltyPoints} pts)' : ''}'),
+                          )),
+                    ],
+                    onChanged: (v) => setState(() => _clientId = v),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Code promo',
+                            hintText: 'PROMO10',
+                          ),
+                          controller: _promoCodeController,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.tonal(
+                        onPressed: _applyPromo,
+                        child: const Text('Appliquer'),
+                      ),
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(16),

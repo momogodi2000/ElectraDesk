@@ -25,6 +25,8 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
   bool _useTls = true;
   bool _sendEmail = true;
   bool _backupDrive = false;
+  final _scheduleTimeController = TextEditingController(text: '08:00');
+  bool _scheduleEnabled = false;
   bool _loading = false;
   String? _message;
 
@@ -71,6 +73,12 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
           break;
         case 'report_backup_drive':
           _backupDrive = s.value == '1';
+          break;
+        case 'report_schedule_enabled':
+          _scheduleEnabled = s.value == '1';
+          break;
+        case 'report_schedule_time':
+          _scheduleTimeController.text = s.value.isEmpty ? '08:00' : s.value;
           break;
       }
     }
@@ -127,6 +135,20 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
             value: _backupDrive ? '1' : '0',
           ),
         );
+    await db.into(db.settings).insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: 'report_schedule_enabled',
+            value: _scheduleEnabled ? '1' : '0',
+          ),
+        );
+    await db.into(db.settings).insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: 'report_schedule_time',
+            value: _scheduleTimeController.text.trim().isEmpty
+                ? '08:00'
+                : _scheduleTimeController.text.trim(),
+          ),
+        );
   }
 
   SmtpConfig _getSmtpConfig() => SmtpConfig(
@@ -145,6 +167,7 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
     _usernameController.dispose();
     _passwordController.dispose();
     _recipientController.dispose();
+    _scheduleTimeController.dispose();
     super.dispose();
   }
 
@@ -273,6 +296,38 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                             child: Text(signedIn ? 'Déconnecter Google' : 'Connecter Google'),
                           );
                         },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Rapport planifié',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Générer le rapport automatiquement à une heure fixe chaque jour.',
+                      ),
+                      const SizedBox(height: 16),
+                      SwitchListTile(
+                        title: const Text('Activer le rapport planifié'),
+                        value: _scheduleEnabled,
+                        onChanged: (v) => setState(() => _scheduleEnabled = v),
+                      ),
+                      TextFormField(
+                        controller: _scheduleTimeController,
+                        decoration: const InputDecoration(
+                          labelText: 'Heure (HH:mm)',
+                          hintText: '08:00',
+                        ),
                       ),
                     ],
                   ),

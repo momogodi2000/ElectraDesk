@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'core/di/injection.dart';
+import 'features/reports/services/scheduled_report_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,8 @@ void main() async {
   ]);
 
   await initDependencies();
+
+  ScheduledReportService().start();
 
   runApp(
     const ProviderScope(

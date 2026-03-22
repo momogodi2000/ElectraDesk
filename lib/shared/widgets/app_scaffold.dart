@@ -154,6 +154,26 @@ class NavigationDrawer extends StatelessWidget {
               onTap: () => onSelect('/suppliers'),
             ),
             ListTile(
+              leading: const Icon(Icons.shopping_cart),
+              title: const Text('Commandes fournisseurs'),
+              onTap: () => onSelect('/purchase-orders'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.local_offer),
+              title: const Text('Promotions'),
+              onTap: () => onSelect('/promotions'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.warehouse),
+              title: const Text('Entrepôts'),
+              onTap: () => onSelect('/warehouses'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.payments),
+              title: const Text('Dépenses'),
+              onTap: () => onSelect('/expenses'),
+            ),
+            ListTile(
               leading: const Icon(Icons.account_balance_wallet),
               title: const Text('Caisse'),
               onTap: () => onSelect('/cash'),
@@ -164,6 +184,11 @@ class NavigationDrawer extends StatelessWidget {
               onTap: () => onSelect('/accounting'),
             ),
             const Divider(),
+            ListTile(
+              leading: const Icon(Icons.backup),
+              title: const Text('Sauvegarde'),
+              onTap: () => onSelect('/backup'),
+            ),
             ListTile(
               leading: const Icon(Icons.settings),
               title: const Text('Paramètres'),

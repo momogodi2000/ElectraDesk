@@ -27,6 +27,10 @@ class InvoiceTicketService {
       (await _getSetting('shop_address')) ?? '';
   Future<String> _getShopPhone() async =>
       (await _getSetting('shop_phone')) ?? '';
+  Future<String> _getShopEmail() async =>
+      (await _getSetting('shop_email')) ?? '';
+  Future<String> _getShopNiu() async =>
+      (await _getSetting('shop_niu')) ?? '';
 
   String _paymentModeLabel(String mode) {
     switch (mode) {
@@ -58,6 +62,8 @@ class InvoiceTicketService {
     final shopName = await _getShopName();
     final shopAddress = await _getShopAddress();
     final shopPhone = await _getShopPhone();
+    final shopEmail = await _getShopEmail();
+    final shopNiu = await _getShopNiu();
     final logoPath = await _getShopLogoPath();
 
     pw.ImageProvider? logoImage;
@@ -103,6 +109,10 @@ class InvoiceTicketService {
               pw.Text(shopAddress, style: const pw.TextStyle(fontSize: 9)),
             if (shopPhone.isNotEmpty)
               pw.Text(shopPhone, style: const pw.TextStyle(fontSize: 9)),
+            if (shopEmail.isNotEmpty)
+              pw.Text(shopEmail, style: const pw.TextStyle(fontSize: 9)),
+            if (shopNiu.isNotEmpty)
+              pw.Text('NIU/NIF: $shopNiu', style: const pw.TextStyle(fontSize: 8)),
             pw.SizedBox(height: 8),
             pw.Divider(thickness: 1),
             pw.Text(

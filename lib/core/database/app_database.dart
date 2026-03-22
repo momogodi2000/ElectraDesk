@@ -194,6 +194,67 @@ class DailyReportLog extends Table {
   TextColumn get status => text()();
 }
 
+/// Promotions / codes promo
+class Promotions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text()();
+  TextColumn get type => text()(); // pct, fixed
+  RealColumn get value => real()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime()();
+  IntColumn get active => integer().withDefault(const Constant(1))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Loyalty transactions (earn/redeem)
+class LoyaltyTransactions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get clientId => integer().references(Clients, #id)();
+  TextColumn get type => text()(); // earn, redeem
+  IntColumn get points => integer()();
+  RealColumn get amount => real().withDefault(const Constant(0))();
+  IntColumn get saleId => integer().nullable().references(Sales, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Commandes fournisseurs
+class PurchaseOrders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get supplierId => integer().references(Suppliers, #id)();
+  TextColumn get status => text()(); // draft, sent, partial, received
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get receivedAt => dateTime().nullable()();
+  IntColumn get userId => integer().references(Users, #id)();
+}
+
+class PurchaseOrderItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get orderId => integer().references(PurchaseOrders, #id)();
+  IntColumn get productId => integer().references(Products, #id)();
+  IntColumn get qtyOrdered => integer()();
+  IntColumn get qtyReceived => integer().withDefault(const Constant(0))();
+  RealColumn get unitPriceHt => real()();
+}
+
+/// Dépenses
+class Expenses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get category => text()();
+  RealColumn get amount => real()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get reason => text().nullable()();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Entrepôts / boutiques
+class Warehouses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get address => text().nullable()();
+  IntColumn get isDefault => integer().withDefault(const Constant(0))();
+}
+
 @DriftDatabase(
   tables: [
     Categories,
@@ -214,6 +275,12 @@ class DailyReportLog extends Table {
     AuditLog,
     Settings,
     DailyReportLog,
+    Promotions,
+    LoyaltyTransactions,
+    PurchaseOrders,
+    PurchaseOrderItems,
+    Expenses,
+    Warehouses,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -221,20 +288,43 @@ class AppDatabase extends _$AppDatabase {
       : super(NativeDatabase.createInBackground(File(path)));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator m) async {
           await m.createAll();
           await _seedCategories();
+          await _seedDefaultWarehouse();
         },
         onUpgrade: (Migrator m, int from, int to) async {
           if (from < 2) {
             await m.addColumn(products, products.categoryId);
           }
+          if (from < 3) {
+            await m.createTable(promotions);
+            await m.createTable(loyaltyTransactions);
+            await m.createTable(purchaseOrders);
+            await m.createTable(purchaseOrderItems);
+            await m.createTable(expenses);
+            await m.createTable(warehouses);
+            await _seedDefaultWarehouse();
+          }
         },
       );
+
+  Future<void> _seedDefaultWarehouse() async {
+    final existing = await select(warehouses).get();
+    if (existing.isEmpty) {
+      await into(warehouses).insert(
+        WarehousesCompanion.insert(
+          name: 'Principal',
+          address: const Value(null),
+          isDefault: const Value(1),
+        ),
+      );
+    }
+  }
 
   Future<void> _seedCategories() async {
     const categoryNames = [

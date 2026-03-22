@@ -23,6 +23,8 @@ class _SetupPageState extends State<SetupPage> {
   final _shopNameController = TextEditingController();
   final _shopAddressController = TextEditingController();
   final _shopPhoneController = TextEditingController();
+  final _shopEmailController = TextEditingController();
+  final _shopNiuController = TextEditingController();
   final _adminNameController = TextEditingController();
   final _loginController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -35,6 +37,8 @@ class _SetupPageState extends State<SetupPage> {
     _shopNameController.dispose();
     _shopAddressController.dispose();
     _shopPhoneController.dispose();
+    _shopEmailController.dispose();
+    _shopNiuController.dispose();
     _adminNameController.dispose();
     _loginController.dispose();
     _passwordController.dispose();
@@ -95,6 +99,22 @@ class _SetupPageState extends State<SetupPage> {
               value: _shopPhoneController.text.trim(),
             ),
           );
+      if (_shopEmailController.text.trim().isNotEmpty) {
+        await db.into(db.settings).insertOnConflictUpdate(
+              SettingsCompanion.insert(
+                key: 'shop_email',
+                value: _shopEmailController.text.trim(),
+              ),
+            );
+      }
+      if (_shopNiuController.text.trim().isNotEmpty) {
+        await db.into(db.settings).insertOnConflictUpdate(
+              SettingsCompanion.insert(
+                key: 'shop_niu',
+                value: _shopNiuController.text.trim(),
+              ),
+            );
+      }
       if (_logoPath != null && _logoPath!.isNotEmpty) {
         final appDir = await getApplicationDocumentsDirectory();
         final logoDir = Directory('${appDir.path}/electradesk_logo');
@@ -186,6 +206,35 @@ class _SetupPageState extends State<SetupPage> {
                       prefixIcon: Icon(Icons.phone),
                     ),
                     keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 16),
+                  ExpansionTile(
+                    title: const Text('Options avancées'),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          children: [
+                            TextFormField(
+                              controller: _shopEmailController,
+                              decoration: const InputDecoration(
+                                labelText: 'Email de la boutique',
+                                prefixIcon: Icon(Icons.email),
+                              ),
+                              keyboardType: TextInputType.emailAddress,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _shopNiuController,
+                              decoration: const InputDecoration(
+                                labelText: 'NIU / NIF (numéro fiscal)',
+                                prefixIcon: Icon(Icons.badge),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   Row(

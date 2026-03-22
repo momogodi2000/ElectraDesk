@@ -76,9 +76,10 @@ class PosService {
 
     final invoiceNumber = await _nextInvoiceNumber();
     final now = DateTime.now();
+    int saleId = 0;
 
     await _db.transaction(() async {
-      final saleId = await _db.into(_db.sales).insert(
+      saleId = await _db.into(_db.sales).insert(
             SalesCompanion.insert(
               invoiceNumber: invoiceNumber,
               clientId: clientId != null ? Value(clientId) : const Value.absent(),
@@ -147,6 +148,7 @@ class PosService {
     return SaleResult(
       success: true,
       invoiceNumber: invoiceNumber,
+      saleId: saleId,
       totalTtc: totalTtc,
       totalHt: totalHt,
       tvaAmount: tvaAmount,
@@ -158,6 +160,7 @@ class SaleResult {
   SaleResult({
     required this.success,
     this.invoiceNumber,
+    this.saleId,
     this.totalTtc,
     this.totalHt,
     this.tvaAmount,
@@ -165,6 +168,7 @@ class SaleResult {
   });
   final bool success;
   final String? invoiceNumber;
+  final int? saleId;
   final double? totalTtc;
   final double? totalHt;
   final double? tvaAmount;
