@@ -1,0 +1,70 @@
+EasyGestion Desktop - CONTRAT DE LICENCE DE LOGICIEL COMMERCIAL
+
+Copyright (c) 2026 MONTHE NETWORK. Tous droits réservés.
+
+CONTRAT DE LICENCE D'UTILISATEUR FINAL (CLUF)
+
+IMPORTANT : VEUILLEZ LIRE ATTENTIVEMENT CE CONTRAT DE LICENCE AVANT D'UTILISER CE LOGICIEL.
+
+1. OCTROI DE LICENCE
+
+Sous réserve des termes et conditions du présent Accord, MONTHE NETWORK vous accorde une licence limitée, non exclusive et non transférable pour utiliser le logiciel EasyGestion Desktop (« Logiciel ») uniquement pour vos opérations commerciales internes.
+
+2. RESTRICTIONS
+
+Vous NE POUVEZ PAS :
+   a) Copier, modifier ou créer des œuvres dérivées du Logiciel
+   b) Effectuer de l'ingénierie inverse, décompiler ou désassembler le Logiciel
+   c) Distribuer, vendre, louer ou sous-licencier le Logiciel
+   d) Supprimer ou modifier les mentions de droits d'auteur, marques déposées ou notices de propriété
+   e) Utiliser le Logiciel à des fins illégales
+   f) Transférer le Logiciel à un tiers sans consentement écrit préalable
+
+3. PROPRIÉTÉ
+
+Le Logiciel est concédé sous licence et non vendu. MONTHE NETWORK conserve tous les droits, titres et intérêts sur le Logiciel, y compris tous les droits de propriété intellectuelle. Ce contrat ne vous accorde aucun droit de propriété sur le Logiciel.
+
+4. SUPPORT ET MISES À JOUR
+
+   a) Le support technique est fourni selon votre formule d'abonnement
+   b) Les mises à jour et correctifs peuvent être fournis à la discrétion de MONTHE NETWORK
+   c) Les mises à niveau majeures peuvent nécessiter des frais de licence supplémentaires
+
+5. CONFIDENTIALITÉ DES DONNÉES
+
+   a) Toutes les données commerciales sont stockées localement sur votre appareil
+   b) MONTHE NETWORK ne collecte ni ne transmet vos données commerciales vers des serveurs externes sans votre consentement
+   c) Vous êtes responsable de la conservation des sauvegardes de vos données
+   d) MONTHE NETWORK n'est pas responsable des pertes ou corruptions de données
+
+6. GARANTIE ET DÉCHARGE
+
+LE LOGICIEL EST FOURNI « TEL QUEL » SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU IMPLICITE. MONTHE NETWORK NE GARANTIT PAS QUE LE LOGICIEL SERA EXEMPT D'ERREURS OU ININTERROMPU.
+
+7. LIMITATION DE RESPONSABILITÉ
+
+EN AUCUN CAS MONTHE NETWORK NE SERA RESPONSABLE DE TOUS DOMMAGES INDIRECTS, ACCESSOIRES, SPÉCIAUX, CONSÉCUTIFS OU PUNITIFS. LA RESPONSABILITÉ TOTALE NE DÉPASSERA PAS LE MONTANT QUE VOUS AVEZ PAYÉ POUR LA LICENCE DU LOGICIEL.
+
+8. RÉSILIATION
+
+   a) La présente licence est valable jusqu'à sa résiliation
+   b) MONTHE NETWORK peut résilier cette licence immédiatement en cas de violation des termes
+   c) À la résiliation, vous devez cesser toute utilisation et détruire toutes les copies du Logiciel
+   d) Les sections 3, 6, 7 et 9 survivent à la résiliation
+
+9. DROIT APPLICABLE
+
+Le présent Accord sera régi et interprété conformément aux lois de la République du Cameroun. Tout litige sera résolu devant les tribunaux de Douala, Cameroun.
+
+10. ACCORD INTÉGRAL
+
+Le présent Accord constitue l'intégralité de l'accord entre vous et MONTHE NETWORK concernant le Logiciel.
+
+11. CONTACT
+
+Pour toute question concernant cette licence :
+MONTHE NETWORK
+E-mail : support@easygestion.com
+Site web : https://easygestion.com
+
+EN INSTALLANT OU EN UTILISANT LE LOGICIEL, VOUS RECONNAISSEZ AVOIR LU LE PRÉSENT ACCORD, LE COMPRENDRE ET ACCEPTER D'ÊTRE LIÉ PAR SES TERMES ET CONDITIONS.

@@ -14,6 +14,7 @@ class Categories extends Table {
 class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get ref => text().unique()();
+  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
   TextColumn get designation => text()();
   TextColumn get brand => text()();
   TextColumn get model => text()();
@@ -220,7 +221,7 @@ class AppDatabase extends _$AppDatabase {
       : super(NativeDatabase.createInBackground(File(path)));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -228,10 +229,15 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await _seedCategories();
         },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.addColumn(products, products.categoryId);
+          }
+        },
       );
 
   Future<void> _seedCategories() async {
-    const categories = [
+    const categoryNames = [
       'Téléphones portables',
       'Ordinateurs',
       'Écrans et Télévisions',
@@ -239,7 +245,7 @@ class AppDatabase extends _$AppDatabase {
       'Accessoires Ordinateurs',
       'Accessoires Divers',
     ];
-    for (final name in categories) {
+    for (final name in categoryNames) {
       await into(categories).insert(CategoriesCompanion.insert(name: name));
     }
   }

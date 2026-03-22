@@ -1,0 +1,27 @@
+ACCORD DE LICENCE UTILISATEUR FINAL (EULA)
+Logiciel de Gestion de Boutique Électronique - GBE-2026-001
+
+© 2026 ETS MONTHE NETWORK
+B31094, BIYEM-ASSI, Yaoundé, Cameroun
+Identifiant fiscal : P0991126714345
+
+En installant ce logiciel, vous acceptez les présentes conditions.
+
+1. LICENCE
+   Le présent logiciel est fourni sous licence pour une utilisation sur un ou plusieurs postes conformément au contrat GBE-2026-001.
+
+2. PROPRIÉTÉ INTELLECTUELLE
+   Tous les droits de propriété intellectuelle du logiciel restent la propriété d'ETS MONTHE NETWORK jusqu'au paiement intégral du contrat. Après paiement complet, les droits d'exploitation sont transférés au Client.
+
+3. RESTRICTIONS
+   - Ne pas décompiler, désassembler ou tenter d'extraire le code source
+   - Ne pas redistribuer le logiciel sans autorisation écrite
+   - Ne pas modifier le logiciel sans accord préalable
+
+4. DONNÉES
+   Les données sont stockées localement sur votre machine. La sauvegarde sur Google Drive est optionnelle et configurable.
+
+5. CONTACT
+   Email : finavidala@yahoo.fr
+   Téléphone : +237 678 944 169
+   Site : https://monthenetwork.com

@@ -283,6 +283,20 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (id)',
+    ),
+  );
   static const VerificationMeta _designationMeta = const VerificationMeta(
     'designation',
   );
@@ -442,6 +456,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   List<GeneratedColumn> get $columns => [
     id,
     ref,
+    categoryId,
     designation,
     brand,
     model,
@@ -480,6 +495,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       );
     } else if (isInserting) {
       context.missing(_refMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
     }
     if (data.containsKey('designation')) {
       context.handle(
@@ -627,6 +648,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}ref'],
       )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      ),
       designation: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}designation'],
@@ -699,6 +724,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
 class Product extends DataClass implements Insertable<Product> {
   final int id;
   final String ref;
+  final int? categoryId;
   final String designation;
   final String brand;
   final String model;
@@ -717,6 +743,7 @@ class Product extends DataClass implements Insertable<Product> {
   const Product({
     required this.id,
     required this.ref,
+    this.categoryId,
     required this.designation,
     required this.brand,
     required this.model,
@@ -738,6 +765,9 @@ class Product extends DataClass implements Insertable<Product> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['ref'] = Variable<String>(ref);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<int>(categoryId);
+    }
     map['designation'] = Variable<String>(designation);
     map['brand'] = Variable<String>(brand);
     map['model'] = Variable<String>(model);
@@ -766,6 +796,9 @@ class Product extends DataClass implements Insertable<Product> {
     return ProductsCompanion(
       id: Value(id),
       ref: Value(ref),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
       designation: Value(designation),
       brand: Value(brand),
       model: Value(model),
@@ -798,6 +831,7 @@ class Product extends DataClass implements Insertable<Product> {
     return Product(
       id: serializer.fromJson<int>(json['id']),
       ref: serializer.fromJson<String>(json['ref']),
+      categoryId: serializer.fromJson<int?>(json['categoryId']),
       designation: serializer.fromJson<String>(json['designation']),
       brand: serializer.fromJson<String>(json['brand']),
       model: serializer.fromJson<String>(json['model']),
@@ -821,6 +855,7 @@ class Product extends DataClass implements Insertable<Product> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'ref': serializer.toJson<String>(ref),
+      'categoryId': serializer.toJson<int?>(categoryId),
       'designation': serializer.toJson<String>(designation),
       'brand': serializer.toJson<String>(brand),
       'model': serializer.toJson<String>(model),
@@ -842,6 +877,7 @@ class Product extends DataClass implements Insertable<Product> {
   Product copyWith({
     int? id,
     String? ref,
+    Value<int?> categoryId = const Value.absent(),
     String? designation,
     String? brand,
     String? model,
@@ -860,6 +896,7 @@ class Product extends DataClass implements Insertable<Product> {
   }) => Product(
     id: id ?? this.id,
     ref: ref ?? this.ref,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
     designation: designation ?? this.designation,
     brand: brand ?? this.brand,
     model: model ?? this.model,
@@ -880,6 +917,9 @@ class Product extends DataClass implements Insertable<Product> {
     return Product(
       id: data.id.present ? data.id.value : this.id,
       ref: data.ref.present ? data.ref.value : this.ref,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
       designation: data.designation.present
           ? data.designation.value
           : this.designation,
@@ -913,6 +953,7 @@ class Product extends DataClass implements Insertable<Product> {
     return (StringBuffer('Product(')
           ..write('id: $id, ')
           ..write('ref: $ref, ')
+          ..write('categoryId: $categoryId, ')
           ..write('designation: $designation, ')
           ..write('brand: $brand, ')
           ..write('model: $model, ')
@@ -936,6 +977,7 @@ class Product extends DataClass implements Insertable<Product> {
   int get hashCode => Object.hash(
     id,
     ref,
+    categoryId,
     designation,
     brand,
     model,
@@ -958,6 +1000,7 @@ class Product extends DataClass implements Insertable<Product> {
       (other is Product &&
           other.id == this.id &&
           other.ref == this.ref &&
+          other.categoryId == this.categoryId &&
           other.designation == this.designation &&
           other.brand == this.brand &&
           other.model == this.model &&
@@ -978,6 +1021,7 @@ class Product extends DataClass implements Insertable<Product> {
 class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> id;
   final Value<String> ref;
+  final Value<int?> categoryId;
   final Value<String> designation;
   final Value<String> brand;
   final Value<String> model;
@@ -996,6 +1040,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   const ProductsCompanion({
     this.id = const Value.absent(),
     this.ref = const Value.absent(),
+    this.categoryId = const Value.absent(),
     this.designation = const Value.absent(),
     this.brand = const Value.absent(),
     this.model = const Value.absent(),
@@ -1015,6 +1060,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   ProductsCompanion.insert({
     this.id = const Value.absent(),
     required String ref,
+    this.categoryId = const Value.absent(),
     required String designation,
     required String brand,
     required String model,
@@ -1046,6 +1092,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   static Insertable<Product> custom({
     Expression<int>? id,
     Expression<String>? ref,
+    Expression<int>? categoryId,
     Expression<String>? designation,
     Expression<String>? brand,
     Expression<String>? model,
@@ -1065,6 +1112,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (ref != null) 'ref': ref,
+      if (categoryId != null) 'category_id': categoryId,
       if (designation != null) 'designation': designation,
       if (brand != null) 'brand': brand,
       if (model != null) 'model': model,
@@ -1086,6 +1134,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   ProductsCompanion copyWith({
     Value<int>? id,
     Value<String>? ref,
+    Value<int?>? categoryId,
     Value<String>? designation,
     Value<String>? brand,
     Value<String>? model,
@@ -1105,6 +1154,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return ProductsCompanion(
       id: id ?? this.id,
       ref: ref ?? this.ref,
+      categoryId: categoryId ?? this.categoryId,
       designation: designation ?? this.designation,
       brand: brand ?? this.brand,
       model: model ?? this.model,
@@ -1131,6 +1181,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     }
     if (ref.present) {
       map['ref'] = Variable<String>(ref.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
     }
     if (designation.present) {
       map['designation'] = Variable<String>(designation.value);
@@ -1185,6 +1238,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return (StringBuffer('ProductsCompanion(')
           ..write('id: $id, ')
           ..write('ref: $ref, ')
+          ..write('categoryId: $categoryId, ')
           ..write('designation: $designation, ')
           ..write('brand: $brand, ')
           ..write('model: $model, ')
@@ -8509,6 +8563,25 @@ final class $$CategoriesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$ProductsTable, List<Product>> _productsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.products,
+    aliasName: $_aliasNameGenerator(db.categories.id, db.products.categoryId),
+  );
+
+  $$ProductsTableProcessedTableManager get productsRefs {
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CategoriesTableFilterComposer
@@ -8551,6 +8624,31 @@ class $$CategoriesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> productsRefs(
+    Expression<bool> Function($$ProductsTableFilterComposer f) f,
+  ) {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -8634,6 +8732,31 @@ class $$CategoriesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> productsRefs<T extends Object>(
+    Expression<T> Function($$ProductsTableAnnotationComposer a) f,
+  ) {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CategoriesTableTableManager
@@ -8649,7 +8772,7 @@ class $$CategoriesTableTableManager
           $$CategoriesTableUpdateCompanionBuilder,
           (Category, $$CategoriesTableReferences),
           Category,
-          PrefetchHooks Function({bool parentId})
+          PrefetchHooks Function({bool parentId, bool productsRefs})
         > {
   $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
     : super(
@@ -8686,10 +8809,10 @@ class $$CategoriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({parentId = false}) {
+          prefetchHooksCallback: ({parentId = false, productsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (productsRefs) db.products],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -8723,7 +8846,27 @@ class $$CategoriesTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (productsRefs)
+                    await $_getPrefetchedData<
+                      Category,
+                      $CategoriesTable,
+                      Product
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CategoriesTableReferences
+                          ._productsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).productsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.categoryId == item.id),
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -8743,12 +8886,13 @@ typedef $$CategoriesTableProcessedTableManager =
       $$CategoriesTableUpdateCompanionBuilder,
       (Category, $$CategoriesTableReferences),
       Category,
-      PrefetchHooks Function({bool parentId})
+      PrefetchHooks Function({bool parentId, bool productsRefs})
     >;
 typedef $$ProductsTableCreateCompanionBuilder =
     ProductsCompanion Function({
       Value<int> id,
       required String ref,
+      Value<int?> categoryId,
       required String designation,
       required String brand,
       required String model,
@@ -8769,6 +8913,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
     ProductsCompanion Function({
       Value<int> id,
       Value<String> ref,
+      Value<int?> categoryId,
       Value<String> designation,
       Value<String> brand,
       Value<String> model,
@@ -8789,6 +8934,25 @@ typedef $$ProductsTableUpdateCompanionBuilder =
 final class $$ProductsTableReferences
     extends BaseReferences<_$AppDatabase, $ProductsTable, Product> {
   $$ProductsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.categories.createAlias(
+        $_aliasNameGenerator(db.products.categoryId, db.categories.id),
+      );
+
+  $$CategoriesTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<int>('category_id');
+    if ($_column == null) return null;
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$ProductImagesTable, List<ProductImage>>
   _productImagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -8992,6 +9156,29 @@ class $$ProductsTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> productImagesRefs(
     Expression<bool> Function($$ProductImagesTableFilterComposer f) f,
@@ -9212,6 +9399,29 @@ class $$ProductsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ProductsTableAnnotationComposer
@@ -9283,6 +9493,29 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> productImagesRefs<T extends Object>(
     Expression<T> Function($$ProductImagesTableAnnotationComposer a) f,
@@ -9425,6 +9658,7 @@ class $$ProductsTableTableManager
           (Product, $$ProductsTableReferences),
           Product,
           PrefetchHooks Function({
+            bool categoryId,
             bool productImagesRefs,
             bool productSerialNumbersRefs,
             bool stockMovementsRefs,
@@ -9447,6 +9681,7 @@ class $$ProductsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> ref = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
                 Value<String> designation = const Value.absent(),
                 Value<String> brand = const Value.absent(),
                 Value<String> model = const Value.absent(),
@@ -9465,6 +9700,7 @@ class $$ProductsTableTableManager
               }) => ProductsCompanion(
                 id: id,
                 ref: ref,
+                categoryId: categoryId,
                 designation: designation,
                 brand: brand,
                 model: model,
@@ -9485,6 +9721,7 @@ class $$ProductsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String ref,
+                Value<int?> categoryId = const Value.absent(),
                 required String designation,
                 required String brand,
                 required String model,
@@ -9503,6 +9740,7 @@ class $$ProductsTableTableManager
               }) => ProductsCompanion.insert(
                 id: id,
                 ref: ref,
+                categoryId: categoryId,
                 designation: designation,
                 brand: brand,
                 model: model,
@@ -9529,6 +9767,7 @@ class $$ProductsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                categoryId = false,
                 productImagesRefs = false,
                 productSerialNumbersRefs = false,
                 stockMovementsRefs = false,
@@ -9544,7 +9783,38 @@ class $$ProductsTableTableManager
                     if (inventoryCountsRefs) db.inventoryCounts,
                     if (saleItemsRefs) db.saleItems,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.categoryId,
+                                    referencedTable: $$ProductsTableReferences
+                                        ._categoryIdTable(db),
+                                    referencedColumn: $$ProductsTableReferences
+                                        ._categoryIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (productImagesRefs)
@@ -9673,6 +9943,7 @@ typedef $$ProductsTableProcessedTableManager =
       (Product, $$ProductsTableReferences),
       Product,
       PrefetchHooks Function({
+        bool categoryId,
         bool productImagesRefs,
         bool productSerialNumbersRefs,
         bool stockMovementsRefs,

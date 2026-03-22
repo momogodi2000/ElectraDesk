@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:gbe_app/core/di/injection.dart';
-import 'package:gbe_app/core/database/app_database.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/database/app_database.dart';
 
 /// Initial setup page - creates first admin user when no users exist
 class SetupPage extends StatefulWidget {

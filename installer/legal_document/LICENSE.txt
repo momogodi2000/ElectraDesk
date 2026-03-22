@@ -1,0 +1,72 @@
+EasyGestion Desktop - COMMERCIAL SOFTWARE LICENSE AGREEMENT
+
+Copyright (c) 2026 MONTHE NETWORK. All rights reserved.
+
+END-USER LICENSE AGREEMENT (EULA)
+
+IMPORTANT: PLEASE READ THIS LICENSE AGREEMENT CAREFULLY BEFORE USING THIS SOFTWARE.
+
+1. LICENSE GRANT
+
+Subject to the terms and conditions of this Agreement, MONTHE NETWORK grants you a limited, non-exclusive, non-transferable license to use the EasyGestion Desktop software ("Software") solely for your internal business operations.
+
+2. RESTRICTIONS
+
+You may NOT:
+   a) Copy, modify, or create derivative works of the Software
+   b) Reverse engineer, decompile, or disassemble the Software
+   c) Distribute, sell, lease, rent, or sublicense the Software
+   d) Remove or alter any copyright, trademark, or proprietary notices
+   e) Use the Software for any unlawful purpose
+   f) Transfer the Software to any third party without prior written consent
+
+3. OWNERSHIP
+
+The Software is licensed, not sold. MONTHE NETWORK retains all right, title, and interest in and to the Software, including all intellectual property rights. This Agreement does not grant you any ownership rights to the Software.
+
+4. SUPPORT AND UPDATES
+
+   a) Technical support is provided according to your subscription plan
+   b) Updates and bug fixes may be provided at MONTHE NETWORK's discretion
+   c) Major version upgrades may require additional licensing fees
+
+5. DATA PRIVACY
+
+   a) All business data is stored locally on your device
+   b) MONTHE NETWORK does not collect or transmit your business data to external servers without your consent
+   c) You are responsible for maintaining backups of your data
+   d) MONTHE NETWORK is not liable for data loss or corruption
+
+6. WARRANTY DISCLAIMER
+
+THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. MONTHE NETWORK DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED.
+
+7. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL MONTHE NETWORK BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR USE, ARISING OUT OF OR RELATED TO THIS AGREEMENT OR THE USE OF THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+MONTHE NETWORK'S TOTAL LIABILITY UNDER THIS AGREEMENT SHALL NOT EXCEED THE AMOUNT YOU PAID FOR THE SOFTWARE LICENSE.
+
+8. TERMINATION
+
+   a) This license is effective until terminated
+   b) MONTHE NETWORK may terminate this license immediately if you breach any terms
+   c) Upon termination, you must cease all use and destroy all copies of the Software
+   d) Sections 3, 6, 7, and 9 survive termination
+
+9. GOVERNING LAW
+
+This Agreement shall be governed by and construed in accordance with the laws of the Republic of Cameroon, without regard to its conflict of law provisions. Any disputes arising under this Agreement shall be resolved in the courts of Douala, Cameroon.
+
+10. ENTIRE AGREEMENT
+
+This Agreement constitutes the entire agreement between you and MONTHE NETWORK regarding the Software and supersedes all prior agreements and understandings, whether written or oral.
+
+11. CONTACT
+
+For questions regarding this license, please contact:
+MONTHE NETWORK
+Email: support@easygestion.com
+Website: https://easygestion.com
+
+BY INSTALLING OR USING THE SOFTWARE, YOU ACKNOWLEDGE THAT YOU HAVE READ THIS AGREEMENT, UNDERSTAND IT, AND AGREE TO BE BOUND BY ITS TERMS AND CONDITIONS.

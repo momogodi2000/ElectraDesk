@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:gbe_app/core/di/injection.dart';
-import 'package:gbe_app/core/database/app_database.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/database/app_database.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -53,7 +53,7 @@ class _SplashPageState extends State<SplashPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              'GBE',
+              'ElectraDesk',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

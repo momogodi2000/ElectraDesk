@@ -1,5 +1,6 @@
-import 'package:gbe_app/core/di/injection.dart';
-import 'package:gbe_app/core/database/app_database.dart';
+import 'package:drift/drift.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/database/app_database.dart';
 
 /// Service for logging audit events
 class AuditService {

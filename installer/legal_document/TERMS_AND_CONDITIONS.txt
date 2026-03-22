@@ -1,0 +1,148 @@
+EasyGestion Desktop - TERMS AND CONDITIONS OF USE
+
+Last Updated: March 2026
+
+ACCEPTANCE OF TERMS
+
+By installing, accessing, or using the EasyGestion Desktop application ("Software"), you agree to be bound by these Terms and Conditions. If you do not agree to these terms, do not install or use the Software.
+
+1. DEFINITIONS
+
+   a) "Software" refers to the EasyGestion Desktop business management application
+   b) "User" refers to any individual or entity using the Software
+   c) "License" refers to the right to use the Software as granted by MONTHE NETWORK
+   d) "Business Data" refers to all data created, stored, or processed by the Software
+
+2. PERMITTED USE
+
+   2.1 Business Use
+       The Software is designed for commercial use in business establishments including:
+       - Invoicing and billing
+       - Inventory management
+       - Sales and reporting
+       - Customer and supplier management
+
+   2.2 User Accounts
+       - You must create accurate user accounts for each staff member
+       - You are responsible for maintaining the confidentiality of login credentials
+       - Sharing credentials between multiple users is prohibited
+
+   2.3 Compliance
+       - You must use the Software in compliance with all applicable laws and regulations
+       - This includes but is not limited to tax laws, data protection, and labor laws
+
+3. RESTRICTIONS AND PROHIBITED USE
+
+   You may NOT:
+   a) Use the Software for any illegal or unauthorized purpose
+   b) Attempt to gain unauthorized access to any part of the Software
+   c) Interfere with or disrupt the Software's functionality
+   d) Use the Software to transmit viruses or malicious code
+   e) Violate any intellectual property rights
+   f) Use the Software in a manner that could damage MONTHE NETWORK's reputation
+
+4. DATA MANAGEMENT
+
+   4.1 Local Storage
+       - All business data is stored locally on your device
+       - You are solely responsible for data backup and security
+       - MONTHE NETWORK recommends regular backups of your database
+
+   4.2 Data Accuracy
+       - You are responsible for the accuracy of all data entered into the Software
+       - This includes prices, inventory counts, and transaction records
+
+   4.3 Data Retention
+       - You control how long data is retained in the system
+       - You must comply with applicable data retention laws in your jurisdiction
+
+5. SYSTEM REQUIREMENTS
+
+   5.1 Hardware
+       - The Software requires minimum hardware specifications for optimal performance
+       - You are responsible for ensuring compatible hardware and peripherals
+
+   5.2 Maintenance
+       - Regular system maintenance is recommended
+       - You should keep your operating system and the Software updated
+
+6. PAYMENT AND LICENSING
+
+   6.1 License Fees
+       - License fees are based on your selected plan, if applicable
+       - Fees are subject to change with 30 days' notice
+
+   6.2 Payment Terms
+       - Payment is due according to your billing cycle
+       - Failure to pay may result in license suspension or termination
+
+7. SUPPORT SERVICES
+
+   7.1 Technical Support
+       - Support is available according to your subscription plan
+       - Support may include email or remote assistance
+
+   7.2 Training
+       - Basic documentation is provided with the Software
+       - Additional training may be available at additional cost
+
+8. MODIFICATIONS TO SOFTWARE
+
+   8.1 Updates
+       - MONTHE NETWORK may release updates, patches, and new versions
+       - Some updates may require manual installation
+
+   8.2 Feature Changes
+       - MONTHE NETWORK reserves the right to modify, suspend, or discontinue any feature
+       - We will provide reasonable notice of significant changes when possible
+
+9. THIRD-PARTY SERVICES
+
+   - The Software may integrate with third-party services
+   - Use of third-party services is subject to their own terms and conditions
+   - MONTHE NETWORK is not responsible for third-party service availability or performance
+
+10. INTELLECTUAL PROPERTY
+
+    - MONTHE NETWORK retains all rights to the Software's intellectual property
+    - This includes source code, designs, trademarks, and documentation
+
+11. PRIVACY AND SECURITY
+
+    - Your business data remains on your local system
+    - MONTHE NETWORK does not access or collect your transaction data without consent
+
+12. LIMITATION OF LIABILITY
+
+    MONTHE NETWORK SHALL NOT BE LIABLE FOR:
+    - Loss of business profits or revenue
+    - Business interruption or data loss
+    - Indirect, consequential, or punitive damages
+    - User errors or misuse of the Software
+
+13. TERMINATION
+
+    - You may terminate your license by ceasing use and uninstalling the Software
+    - MONTHE NETWORK may suspend or terminate your license for breach of these Terms
+
+14. GOVERNING LAW
+
+    These Terms shall be governed by the laws of the Republic of Cameroon. Disputes shall be resolved in the courts of Douala, Cameroon.
+
+15. CONTACT INFORMATION
+
+    MONTHE NETWORK
+    Email: support@easygestion.com
+    Website: https://easygestion.com
+
+16. ACKNOWLEDGMENT
+
+    BY USING THE SOFTWARE, YOU ACKNOWLEDGE THAT:
+    - You have read and understood these Terms
+    - You agree to be bound by these Terms
+    - You will use the Software in compliance with all applicable laws
+
+---
+
+EasyGestion Desktop - Business Management Made Simple
+Copyright © 2026 MONTHE NETWORK. All Rights Reserved.

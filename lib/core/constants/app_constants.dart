@@ -1,8 +1,8 @@
-/// Application-wide constants for GBE
+/// Application-wide constants for ElectraDesk
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'GBE';
+  static const String appName = 'ElectraDesk';
   static const String appFullName = 'Gestion Boutique Électronique';
   static const String publisher = 'ETS MONTHE NETWORK';
 

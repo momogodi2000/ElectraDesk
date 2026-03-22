@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.monthenetwork" "\0"
-            VALUE "FileDescription", "gbe_app" "\0"
+            VALUE "FileDescription", "ElectraDesk" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "gbe_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.monthenetwork. All rights reserved." "\0"
-            VALUE "OriginalFilename", "gbe_app.exe" "\0"
-            VALUE "ProductName", "gbe_app" "\0"
+            VALUE "InternalName", "ElectraDesk" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 ETS MONTHE NETWORK. All rights reserved." "\0"
+            VALUE "OriginalFilename", "electradesk.exe" "\0"
+            VALUE "ProductName", "ElectraDesk - Gestion Boutique Électronique" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

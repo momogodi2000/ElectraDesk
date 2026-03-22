@@ -1,44 +1,140 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:electradesk/core/currency/currency_formatter.dart';
+import 'package:electradesk/features/dashboard/data/dashboard_repository.dart';
+import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
-import '../../auth/presentation/providers/auth_provider.dart';
-
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authNotifierProvider);
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tableau de bord - GBE'),
-        actions: [
-          if (authState.valueOrNull != null)
-            IconButton(
-              icon: const Icon(Icons.logout),
-              onPressed: () {
-                ref.read(authNotifierProvider.notifier).logout();
-              },
-            ),
-        ],
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  final _repo = DashboardRepository();
+  double _todaySales = 0;
+  int _todayCount = 0;
+  int _lowStock = 0;
+  double _cashBalance = 0;
+  bool _hasOpenCash = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    _todaySales = await _repo.getTodaySales();
+    _todayCount = await _repo.getTodaySalesCount();
+    _lowStock = await _repo.getLowStockCount();
+    _hasOpenCash = await _repo.hasOpenCashSession();
+    _cashBalance = _hasOpenCash ? await _repo.getOpenCashBalance() : 0;
+    setState(() => _loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScaffold(
+      title: 'Tableau de bord',
+      child: RefreshIndicator(
+        onRefresh: _load,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bienvenue sur ElectraDesk',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 24),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      children: [
+                        _KpiCard(
+                          title: 'CA du jour',
+                          value: CurrencyFormatter.formatXaf(_todaySales),
+                          icon: Icons.trending_up,
+                        ),
+                        _KpiCard(
+                          title: 'Ventes du jour',
+                          value: '$_todayCount',
+                          icon: Icons.shopping_cart,
+                        ),
+                        _KpiCard(
+                          title: 'Stock faible',
+                          value: '$_lowStock',
+                          icon: Icons.warning,
+                          highlight: _lowStock > 0,
+                        ),
+                        _KpiCard(
+                          title: _hasOpenCash ? 'Solde caisse' : 'Caisse',
+                          value: _hasOpenCash
+                              ? CurrencyFormatter.formatXaf(_cashBalance)
+                              : 'Fermée',
+                          icon: Icons.account_balance_wallet,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.dashboard, size: 64),
-            const SizedBox(height: 24),
-            Text(
-              'Bienvenue sur GBE',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Gestion Boutique Électronique',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
+    );
+  }
+}
+
+class _KpiCard extends StatelessWidget {
+  const _KpiCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+    this.highlight = false,
+  });
+  final String title;
+  final String value;
+  final IconData icon;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: highlight ? Colors.orange.shade50 : null,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: SizedBox(
+          width: 200,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 32,
+                color: highlight
+                    ? Colors.orange
+                    : Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
         ),
       ),
     );

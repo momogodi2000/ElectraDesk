@@ -4,15 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
 import 'router.dart';
 
-class GbeApp extends ConsumerWidget {
-  const GbeApp({super.key});
+class ElectraDeskApp extends ConsumerWidget {
+  const ElectraDeskApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'GBE - Gestion Boutique Électronique',
+      title: 'ElectraDesk - Gestion Boutique Électronique',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

@@ -1,8 +1,9 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:gbe_app/core/di/injection.dart';
-import 'package:gbe_app/core/database/app_database.dart';
+import 'package:drift/drift.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/database/app_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entities/user_entity.dart';
@@ -35,18 +36,26 @@ class AuthRepository {
     final db = getIt<AppDatabase>();
     final hash = _hashPassword(password);
 
-    final user = await (db.select(db.users)
-          ..where((u) => u.login.equals(login) & u.passwordHash.equals(hash)))
-        .getSingleOrNull();
+    final users = await (db.select(db.users)
+          ..where((u) => u.login.equals(login)))
+        .get();
+    User? user;
+    for (final u in users) {
+      if (u.passwordHash == hash) {
+        user = u;
+        break;
+      }
+    }
 
     if (user == null) return null;
+    final userId = user.id;
 
-    await (db.update(db.users)..where((u) => u.id.equals(user.id))).write(
+    await (db.update(db.users)..where((u) => u.id.equals(userId))).write(
           UsersCompanion(lastLogin: Value(DateTime.now())),
         );
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_currentUserIdKey, user.id);
+    await prefs.setInt(_currentUserIdKey, userId);
 
     return UserEntity(
       id: user.id,

@@ -1,32 +1,54 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/accounting/presentation/pages/accounting_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
+import '../features/auth/presentation/providers/auth_provider.dart';
+import '../features/cash/presentation/pages/cash_page.dart';
+import '../features/clients/presentation/pages/clients_page.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/pos/presentation/pages/pos_page.dart';
+import '../features/products/presentation/pages/products_page.dart';
+import '../features/settings/presentation/pages/report_config_page.dart';
+import '../features/settings/presentation/pages/settings_page.dart';
 import '../features/setup/presentation/pages/setup_page.dart';
+import '../features/stock/presentation/pages/stock_page.dart';
+import '../features/suppliers/presentation/pages/suppliers_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authNotifierProvider);
+
   return GoRouter(
     initialLocation: '/splash',
     debugLogDiagnostics: true,
+    redirect: (context, state) {
+      final isLoggedIn = authState.valueOrNull != null;
+      final isSplash = state.matchedLocation == '/splash';
+      final isSetup = state.matchedLocation == '/setup';
+      final isLogin = state.matchedLocation == '/login';
+      final isAuthRoute = isSplash || isSetup || isLogin;
+
+      if (isAuthRoute) return null;
+      if (!isLoggedIn) return '/login';
+      return null;
+    },
     routes: [
+      GoRoute(path: '/splash', builder: (c, s) => const SplashPage()),
+      GoRoute(path: '/setup', builder: (c, s) => const SetupPage()),
+      GoRoute(path: '/login', builder: (c, s) => const LoginPage()),
+      GoRoute(path: '/', builder: (c, s) => const DashboardPage()),
+      GoRoute(path: '/pos', builder: (c, s) => const PosPage()),
+      GoRoute(path: '/stock', builder: (c, s) => const StockPage()),
+      GoRoute(path: '/products', builder: (c, s) => const ProductsPage()),
+      GoRoute(path: '/clients', builder: (c, s) => const ClientsPage()),
+      GoRoute(path: '/suppliers', builder: (c, s) => const SuppliersPage()),
+      GoRoute(path: '/cash', builder: (c, s) => const CashPage()),
+      GoRoute(path: '/accounting', builder: (c, s) => const AccountingPage()),
+      GoRoute(path: '/settings', builder: (c, s) => const SettingsPage()),
       GoRoute(
-        path: '/splash',
-        builder: (context, state) => const SplashPage(),
-      ),
-      GoRoute(
-        path: '/setup',
-        builder: (context, state) => const SetupPage(),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginPage(),
-      ),
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const DashboardPage(),
+        path: '/settings/report-config',
+        builder: (c, s) => const ReportConfigPage(),
       ),
     ],
   );

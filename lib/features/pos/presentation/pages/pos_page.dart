@@ -1,0 +1,360 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:electradesk/core/constants/app_constants.dart';
+import 'package:electradesk/core/currency/currency_formatter.dart';
+import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/features/pos/data/pos_service.dart';
+import 'package:electradesk/shared/widgets/app_scaffold.dart';
+
+class PosPage extends ConsumerStatefulWidget {
+  const PosPage({super.key});
+
+  @override
+  ConsumerState<PosPage> createState() => _PosPageState();
+}
+
+class _PosPageState extends ConsumerState<PosPage> {
+  final _posService = PosService();
+  final List<PosCartItem> _cart = [];
+  List<Product> _products = [];
+  String _searchQuery = '';
+  String _paymentMode = AppConstants.paymentModes.first;
+  bool _loading = true;
+  bool _validating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    final db = getIt<AppDatabase>();
+    setState(() => _loading = true);
+    final list = await db.select(db.products).get();
+    setState(() {
+      _products = list.where((p) => p.status == 'actif').toList();
+      _loading = false;
+    });
+  }
+
+  List<Product> get _filteredProducts {
+    if (_searchQuery.isEmpty) return _products;
+    final q = _searchQuery.toLowerCase();
+    return _products.where((p) {
+      return p.designation.toLowerCase().contains(q) ||
+          p.ref.toLowerCase().contains(q) ||
+          p.brand.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  void _addToCart(Product p, {int qty = 1}) {
+    setState(() {
+      final existing = _cart.indexWhere((c) => c.productId == p.id);
+      if (existing >= 0) {
+        _cart[existing].qty += qty;
+      } else {
+        _cart.add(PosCartItem(
+          productId: p.id,
+          ref: p.ref,
+          designation: p.designation,
+          unitPrice: p.salePriceTtc,
+          qty: qty,
+        ));
+      }
+    });
+  }
+
+  void _updateCartQty(int index, int delta) {
+    setState(() {
+      _cart[index].qty += delta;
+      if (_cart[index].qty <= 0) _cart.removeAt(index);
+    });
+  }
+
+  double get _total =>
+      _cart.fold(0, (sum, item) => sum + item.unitPrice * item.qty);
+
+  Future<void> _validateSale() async {
+    if (_cart.isEmpty) return;
+
+    setState(() => _validating = true);
+    final result = await _posService.validateSale(
+      items: _cart,
+      paymentMode: _paymentMode,
+    );
+    setState(() => _validating = false);
+
+    if (!mounted) return;
+    if (result.success) {
+      setState(() => _cart.clear());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Vente validée - ${result.invoiceNumber} - ${CurrencyFormatter.formatXaf(result.totalTtc ?? 0)}',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.error ?? 'Erreur'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScaffold(
+      title: 'Point de vente',
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    onChanged: (v) => setState(() => _searchQuery = v),
+                    decoration: InputDecoration(
+                      hintText: 'Rechercher un produit...',
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : GridView.builder(
+                          padding: const EdgeInsets.all(16),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 4,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 0.8,
+                          ),
+                          itemCount: _filteredProducts.length,
+                          itemBuilder: (context, i) {
+                            final p = _filteredProducts[i];
+                            return _ProductCard(
+                              product: p,
+                              onTap: () => _addToCart(p),
+                              onStockWarning: p.qtyStock <= p.thresholdAlert,
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 380,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              border: Border(
+                left: BorderSide(color: Theme.of(context).dividerColor),
+              ),
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'Panier',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                Expanded(
+                  child: _cart.isEmpty
+                      ? Center(
+                          child: Text(
+                            'Panier vide',
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: _cart.length,
+                          itemBuilder: (context, i) {
+                            final item = _cart[i];
+                            return ListTile(
+                              title: Text(item.designation),
+                              subtitle: Text(
+                                '${item.qty} x ${CurrencyFormatter.formatXaf(item.unitPrice)}',
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.remove, size: 20),
+                                    onPressed: () => _updateCartQty(i, -1),
+                                  ),
+                                  Text('${item.qty}'),
+                                  IconButton(
+                                    icon: const Icon(Icons.add, size: 20),
+                                    onPressed: () => _updateCartQty(i, 1),
+                                  ),
+                                  Text(
+                                    CurrencyFormatter.formatXaf(item.total),
+                                    style:
+                                        const TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: DropdownButtonFormField<String>(
+                    value: _paymentMode,
+                    decoration: const InputDecoration(labelText: 'Mode de paiement'),
+                    items: AppConstants.paymentModes
+                        .map((m) => DropdownMenuItem(
+                              value: m,
+                              child: Text(_paymentModeLabel(m)),
+                            ))
+                        .toList(),
+                    onChanged: (v) => setState(() => _paymentMode = v ?? 'especes'),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total TTC',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            CurrencyFormatter.formatXaf(_total),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: (_cart.isEmpty || _validating)
+                              ? null
+                              : _validateSale,
+                          child: _validating
+                              ? const SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text('Valider la vente'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _paymentModeLabel(String mode) {
+    switch (mode) {
+      case 'especes':
+        return 'Espèces';
+      case 'mtn_momo':
+        return 'MTN Mobile Money';
+      case 'orange_money':
+        return 'Orange Money';
+      case 'virement':
+        return 'Virement bancaire';
+      case 'credit':
+        return 'Crédit';
+      default:
+        return mode;
+    }
+  }
+}
+
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({
+    required this.product,
+    required this.onTap,
+    this.onStockWarning = false,
+  });
+  final Product product;
+  final VoidCallback onTap;
+  final bool onStockWarning;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: product.qtyStock > 0 ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (onStockWarning)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.orange,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    'Stock: ${product.qtyStock}',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: 16),
+              Icon(
+                Icons.shopping_bag,
+                size: 40,
+                color: product.qtyStock > 0 ? Colors.grey[600] : Colors.grey[400],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                product.designation,
+                style: Theme.of(context).textTheme.titleSmall,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                CurrencyFormatter.formatXaf(product.salePriceTtc),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

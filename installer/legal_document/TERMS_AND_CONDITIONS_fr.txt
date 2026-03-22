@@ -1,0 +1,95 @@
+EasyGestion Desktop - CONDITIONS GÉNÉRALES D'UTILISATION
+
+Dernière mise à jour : Mars 2026
+
+ACCEPTATION DES CONDITIONS
+
+En installant, en accédant ou en utilisant l'application EasyGestion Desktop (« Logiciel »), vous acceptez d'être lié par ces Conditions Générales. Si vous n'acceptez pas ces conditions, n'installez pas et n'utilisez pas le Logiciel.
+
+1. DÉFINITIONS
+
+   a) « Logiciel » désigne l'application de gestion d'entreprise EasyGestion Desktop
+   b) « Utilisateur » désigne toute personne ou entité utilisant le Logiciel
+   c) « Licence » désigne le droit d'utiliser le Logiciel tel qu'accordé par MONTHE NETWORK
+   d) « Données commerciales » désigne toutes les données créées, stockées ou traitées par le Logiciel
+
+2. UTILISATION AUTORISÉE
+
+   2.1 Usage commercial
+       Le Logiciel est conçu pour un usage commercial dans les entreprises, notamment :
+       - Facturation
+       - Gestion des stocks
+       - Rapports et ventes
+       - Gestion clients et fournisseurs
+
+   2.2 Comptes utilisateurs
+       - Vous devez créer des comptes utilisateurs précis pour chaque membre du personnel
+       - Vous êtes responsable de la confidentialité des identifiants de connexion
+       - Le partage des identifiants entre plusieurs utilisateurs est interdit
+
+   2.3 Conformité
+       - Vous devez utiliser le Logiciel conformément à toutes les lois et réglementations applicables
+
+3. RESTRICTIONS ET USAGE INTERDIT
+
+   Vous NE POUVEZ PAS :
+   a) Utiliser le Logiciel à des fins illégales ou non autorisées
+   b) Tenter d'accéder sans autorisation à une partie quelconque du Logiciel
+   c) Perturber ou interrompre le fonctionnement du Logiciel
+   d) Utiliser le Logiciel pour transmettre des virus ou du code malveillant
+
+4. GESTION DES DONNÉES
+
+   - Toutes les données commerciales sont stockées localement sur votre appareil
+   - Vous êtes seul responsable de la sauvegarde et de la sécurité des données
+   - Vous êtes responsable de l'exactitude des données saisies dans le Logiciel
+
+5. CONFIGURATION SYSTÈME REQUISE
+
+   - Le Logiciel nécessite des spécifications matérielles minimales
+   - Vous devez maintenir votre système d'exploitation et le Logiciel à jour
+
+6. SUPPORT
+
+   - Le support technique est disponible selon votre formule d'abonnement
+   - Contact : support@easygestion.com
+
+7. MODIFICATIONS DU LOGICIEL
+
+   - MONTHE NETWORK peut publier des mises à jour et nouvelles versions
+   - MONTHE NETWORK se réserve le droit de modifier ou interrompre toute fonctionnalité
+
+8. LIMITATION DE RESPONSABILITÉ
+
+   MONTHE NETWORK NE SERA EN AUCUN CAS RESPONSABLE DE :
+   - La perte de bénéfices ou de revenus commerciaux
+   - L'interruption d'activité ou la perte de données
+   - Les dommages indirects, consécutifs ou punitifs
+   - Les erreurs ou mauvaises utilisations du Logiciel par l'utilisateur
+
+9. RÉSILIATION
+
+   - Vous pouvez résilier votre licence en cessant l'utilisation et en désinstallant le Logiciel
+   - MONTHE NETWORK peut suspendre ou résilier votre licence pour violation des Conditions
+
+10. DROIT APPLICABLE
+
+    Ces Conditions sont régies par les lois de la République du Cameroun. Les litiges seront résolus devant les tribunaux de Douala, Cameroun.
+
+11. INFORMATIONS DE CONTACT
+
+    MONTHE NETWORK
+    E-mail : support@easygestion.com
+    Site web : https://easygestion.com
+
+12. RECONNAISSANCE
+
+    EN UTILISANT LE LOGICIEL, VOUS RECONNAISSEZ QUE :
+    - Vous avez lu et compris ces Conditions
+    - Vous acceptez d'être lié par ces Conditions
+    - Vous utiliserez le Logiciel conformément à toutes les lois applicables
+
+---
+
+EasyGestion Desktop - La gestion d'entreprise simplifiée
+Copyright © 2026 MONTHE NETWORK. Tous droits réservés.
