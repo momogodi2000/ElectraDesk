@@ -148,6 +148,8 @@ class PosService {
       success: true,
       invoiceNumber: invoiceNumber,
       totalTtc: totalTtc,
+      totalHt: totalHt,
+      tvaAmount: tvaAmount,
     );
   }
 }
@@ -157,10 +159,14 @@ class SaleResult {
     required this.success,
     this.invoiceNumber,
     this.totalTtc,
+    this.totalHt,
+    this.tvaAmount,
     this.error,
   });
   final bool success;
   final String? invoiceNumber;
   final double? totalTtc;
+  final double? totalHt;
+  final double? tvaAmount;
   final String? error;
 }

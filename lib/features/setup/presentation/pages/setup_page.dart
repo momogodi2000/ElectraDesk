@@ -1,8 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
 
@@ -17,15 +21,20 @@ class SetupPage extends StatefulWidget {
 class _SetupPageState extends State<SetupPage> {
   final _formKey = GlobalKey<FormState>();
   final _shopNameController = TextEditingController();
+  final _shopAddressController = TextEditingController();
+  final _shopPhoneController = TextEditingController();
   final _adminNameController = TextEditingController();
   final _loginController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  String? _logoPath;
 
   @override
   void dispose() {
     _shopNameController.dispose();
+    _shopAddressController.dispose();
+    _shopPhoneController.dispose();
     _adminNameController.dispose();
     _loginController.dispose();
     _passwordController.dispose();
@@ -74,6 +83,32 @@ class _SetupPageState extends State<SetupPage> {
               value: _shopNameController.text.trim(),
             ),
           );
+      await db.into(db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: 'shop_address',
+              value: _shopAddressController.text.trim(),
+            ),
+          );
+      await db.into(db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: 'shop_phone',
+              value: _shopPhoneController.text.trim(),
+            ),
+          );
+      if (_logoPath != null && _logoPath!.isNotEmpty) {
+        final appDir = await getApplicationDocumentsDirectory();
+        final logoDir = Directory('${appDir.path}/electradesk_logo');
+        if (!await logoDir.exists()) await logoDir.create(recursive: true);
+        final ext = p.extension(_logoPath!) == '' ? '.png' : p.extension(_logoPath!);
+        final destPath = '${logoDir.path}/logo$ext';
+        await File(_logoPath!).copy(destPath);
+        await db.into(db.settings).insertOnConflictUpdate(
+              SettingsCompanion.insert(
+                key: 'shop_logo_path',
+                value: destPath,
+              ),
+            );
+      }
 
       if (mounted) {
         context.go('/login');
@@ -129,11 +164,52 @@ class _SetupPageState extends State<SetupPage> {
                   TextFormField(
                     controller: _shopNameController,
                     decoration: const InputDecoration(
-                      labelText: 'Nom de la boutique',
+                      labelText: 'Nom de la boutique *',
                       prefixIcon: Icon(Icons.store),
                     ),
                     validator: (v) =>
                         (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _shopAddressController,
+                    decoration: const InputDecoration(
+                      labelText: 'Adresse de la boutique',
+                      prefixIcon: Icon(Icons.location_on),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _shopPhoneController,
+                    decoration: const InputDecoration(
+                      labelText: 'Téléphone de la boutique',
+                      prefixIcon: Icon(Icons.phone),
+                    ),
+                    keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final r = await FilePicker.platform.pickFiles(
+                            type: FileType.image,
+                            allowMultiple: false,
+                          );
+                          if (r != null && r.files.single.path != null) {
+                            setState(() => _logoPath = r.files.single.path);
+                          }
+                        },
+                        icon: const Icon(Icons.image),
+                        label: Text(_logoPath != null ? 'Logo sélectionné' : 'Logo (facturation)'),
+                      ),
+                      if (_logoPath != null)
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() => _logoPath = null),
+                          tooltip: 'Supprimer',
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   TextFormField(

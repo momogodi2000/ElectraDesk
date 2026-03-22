@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:electradesk/core/config/env_config.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/reports/services/drive_backup_service.dart';
@@ -39,6 +40,12 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
   Future<void> _loadSettings() async {
     final db = getIt<AppDatabase>();
     final settings = await db.select(db.settings).get();
+    final hasStored = settings.any((s) => s.key == 'smtp_host');
+    if (!hasStored) {
+      _hostController.text = EnvConfig.smtpHost;
+      _portController.text = EnvConfig.smtpPort.toString();
+      _useTls = EnvConfig.smtpUseTls;
+    }
     for (final s in settings) {
       switch (s.key) {
         case 'smtp_host':
@@ -172,12 +179,18 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Email (SMTP)',
+                        'Email (SMTP) - Optionnel',
                         style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Activez uniquement si vous souhaitez recevoir les rapports par email. La configuration SMTP est facultative.',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 16),
                       SwitchListTile(
-                        title: const Text('Envoyer par email'),
+                        title: const Text('Activer l\'envoi par email'),
+                        subtitle: Text(_sendEmail ? 'Configuré' : 'Désactivé'),
                         value: _sendEmail,
                         onChanged: (v) => setState(() => _sendEmail = v),
                       ),

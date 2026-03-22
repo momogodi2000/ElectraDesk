@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
+import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/accounting/data/accounting_repository.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
@@ -15,7 +16,7 @@ class _AccountingPageState extends ConsumerState<AccountingPage> {
   final _repo = AccountingRepository();
   DateTime _start = DateTime.now().subtract(const Duration(days: 30));
   DateTime _end = DateTime.now();
-  List<dynamic> _sales = [];
+  List<Sale> _sales = [];
   double _total = 0;
   bool _loading = true;
 

@@ -16,6 +16,6 @@ class AccountingRepository {
 
   Future<double> getTotalSalesInRange(DateTime start, DateTime end) async {
     final sales = await getSalesInRange(start, end);
-    return sales.fold(0, (sum, s) => sum + s.totalTtc);
+    return sales.fold<double>(0, (sum, s) => sum + s.totalTtc);
   }
 }

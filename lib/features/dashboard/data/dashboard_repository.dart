@@ -13,7 +13,7 @@ class DashboardRepository {
         .where((s) =>
             s.createdAt.isAfter(start.subtract(const Duration(seconds: 1))) &&
             s.createdAt.isBefore(end))
-        .fold(0, (sum, s) => sum + s.totalTtc);
+        .fold<double>(0, (sum, s) => sum + s.totalTtc);
   }
 
   Future<int> getTodaySalesCount() async {

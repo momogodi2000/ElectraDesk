@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
-import 'package:get_it/get_it.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
 import '../../helpers/test_database.dart';
 

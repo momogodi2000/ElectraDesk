@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
-import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
 import 'package:electradesk/features/products/data/repositories/product_repository.dart';
 import 'package:electradesk/features/stock/data/stock_repository.dart';
@@ -98,8 +97,9 @@ class _StockPageState extends ConsumerState<StockPage> {
         ),
       ),
     );
+    final sel = selected;
     if (ok == true &&
-        selected != null &&
+        sel != null &&
         mounted &&
         ref.read(authNotifierProvider).valueOrNull != null) {
       final qty = int.tryParse(qtyController.text) ?? 0;
@@ -110,7 +110,7 @@ class _StockPageState extends ConsumerState<StockPage> {
         return;
       }
       await _stockRepo.addStockEntry(
-        productId: selected.id,
+        productId: sel.id,
         qty: qty,
         reason: reasonController.text.trim().isEmpty
             ? 'Entrée manuelle'
@@ -138,7 +138,7 @@ class _StockPageState extends ConsumerState<StockPage> {
     }
     Product? selected = products.first;
     final countController = TextEditingController(
-        text: selected?.qtyStock.toString() ?? '0');
+        text: selected.qtyStock.toString());
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -197,8 +197,9 @@ class _StockPageState extends ConsumerState<StockPage> {
         ),
       ),
     );
+    final selInv = selected;
     if (ok == true &&
-        selected != null &&
+        selInv != null &&
         mounted &&
         ref.read(authNotifierProvider).valueOrNull != null) {
       final count = int.tryParse(countController.text) ?? 0;
@@ -209,7 +210,7 @@ class _StockPageState extends ConsumerState<StockPage> {
         return;
       }
       await _stockRepo.recordInventory(
-        productId: selected.id,
+        productId: selInv.id,
         countedQty: count,
         userId: ref.read(authNotifierProvider).valueOrNull!.id,
       );

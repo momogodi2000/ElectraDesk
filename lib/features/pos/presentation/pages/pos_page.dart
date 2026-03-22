@@ -4,7 +4,9 @@ import 'package:electradesk/core/constants/app_constants.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
+import 'package:electradesk/features/pos/services/invoice_ticket_service.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class PosPage extends ConsumerStatefulWidget {
@@ -80,6 +82,13 @@ class _PosPageState extends ConsumerState<PosPage> {
     if (_cart.isEmpty) return;
 
     setState(() => _validating = true);
+    final cartCopy = _cart.map((c) => PosCartItem(
+      productId: c.productId,
+      ref: c.ref,
+      designation: c.designation,
+      unitPrice: c.unitPrice,
+      qty: c.qty,
+    )).toList();
     final result = await _posService.validateSale(
       items: _cart,
       paymentMode: _paymentMode,
@@ -89,14 +98,51 @@ class _PosPageState extends ConsumerState<PosPage> {
     if (!mounted) return;
     if (result.success) {
       setState(() => _cart.clear());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Vente validée - ${result.invoiceNumber} - ${CurrencyFormatter.formatXaf(result.totalTtc ?? 0)}',
+      final userName = ref.read(authNotifierProvider).valueOrNull?.login ?? 'Utilisateur';
+      final totalTtc = result.totalTtc ?? 0;
+      final totalHt = result.totalHt ?? (totalTtc / (1 + AppConstants.defaultVatRate));
+      final tvaAmount = result.tvaAmount ?? (totalTtc - totalHt);
+      if (mounted) {
+        final printTicket = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Vente validée'),
+            content: Text(
+              'Facture ${result.invoiceNumber}\nTotal: ${CurrencyFormatter.formatXaf(totalTtc)}\n\nImprimer le ticket ?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Non'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Imprimer'),
+              ),
+            ],
           ),
-          backgroundColor: Colors.green,
-        ),
-      );
+        );
+        if (printTicket == true && mounted) {
+          await InvoiceTicketService().printInvoice(
+            invoiceNumber: result.invoiceNumber!,
+            totalTtc: totalTtc,
+            totalHt: totalHt,
+            tvaAmount: tvaAmount,
+            paymentMode: _paymentMode,
+            userName: userName,
+            items: cartCopy,
+            createdAt: DateTime.now(),
+          );
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Vente validée - ${result.invoiceNumber} - ${CurrencyFormatter.formatXaf(totalTtc)}',
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -218,7 +264,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: DropdownButtonFormField<String>(
-                    value: _paymentMode,
+                    initialValue: _paymentMode,
                     decoration: const InputDecoration(labelText: 'Mode de paiement'),
                     items: AppConstants.paymentModes
                         .map((m) => DropdownMenuItem(

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 

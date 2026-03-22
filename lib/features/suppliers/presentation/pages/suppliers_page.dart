@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/database/app_database.dart';
-import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/suppliers/data/supplier_repository.dart';
 import 'package:electradesk/features/suppliers/presentation/widgets/supplier_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
