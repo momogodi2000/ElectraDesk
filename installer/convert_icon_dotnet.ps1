@@ -4,7 +4,7 @@
 Add-Type -AssemblyName System.Drawing
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$logoPath = Join-Path $projectRoot "assets\logo\logo.png"
+$logoPath = Join-Path $projectRoot "assets\images\logo.png"
 $outputPath = Join-Path $projectRoot "windows\runner\resources\app_icon.ico"
 
 Write-Host "Converting PNG to ICO using .NET..." -ForegroundColor Cyan

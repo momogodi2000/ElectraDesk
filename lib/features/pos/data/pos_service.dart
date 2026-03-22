@@ -54,6 +54,7 @@ class PosService {
     int? clientId,
     double discountValue = 0,
     String discountType = 'pct',
+    double loyaltyDiscountAmount = 0,
   }) async {
     final userId = await _getCurrentUserId();
     if (userId == null) {
@@ -70,6 +71,9 @@ class PosService {
       totalTtc *= (1 - discountValue / 100);
     } else if (discountType == 'fixed' && discountValue > 0) {
       totalTtc -= discountValue;
+    }
+    if (loyaltyDiscountAmount > 0) {
+      totalTtc = (totalTtc - loyaltyDiscountAmount).clamp(0.0, double.infinity);
     }
     final totalHt = totalTtc / (1 + vatRate);
     final tvaAmount = totalTtc - totalHt;

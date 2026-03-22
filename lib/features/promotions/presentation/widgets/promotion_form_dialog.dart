@@ -63,6 +63,7 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
+                  // ignore: deprecated_member_use
                   value: _type,
                   decoration: const InputDecoration(labelText: 'Type'),
                   items: const [

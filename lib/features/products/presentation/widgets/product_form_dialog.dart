@@ -184,6 +184,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
+                  // ignore: deprecated_member_use
                   value: _categoryId,
                   decoration: const InputDecoration(labelText: 'Catégorie'),
                   items: _categories
@@ -274,6 +275,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
+                  // ignore: deprecated_member_use
                   value: _status,
                   decoration: const InputDecoration(labelText: 'Statut'),
                   items: AppConstants.productStatuses

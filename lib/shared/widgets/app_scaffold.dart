@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/network/connectivity_provider.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../l10n/app_localizations.dart';
 
 class AppScaffold extends ConsumerWidget {
   const AppScaffold({
@@ -79,7 +80,7 @@ class _OfflineBanner extends ConsumerWidget {
         );
       },
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -96,107 +97,150 @@ class NavigationDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Container(
-      width: 240,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      width: 260,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.shadow.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(2, 0),
+          ),
+        ],
+      ),
       child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const DrawerHeader(
+            DrawerHeader(
               decoration: BoxDecoration(
-                color: Colors.blue,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.primary.withValues(alpha: 0.85),
+                  ],
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(Icons.store, size: 48, color: Colors.white),
-                  SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.store_rounded, size: 40, color: Colors.white),
+                  ),
+                  const SizedBox(height: 12),
                   Text(
                     'ElectraDesk',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 24,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  Text(
+                    'Gestion Boutique',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Text(
+                'PRINCIPAL',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             ListTile(
-              leading: const Icon(Icons.dashboard),
-              title: const Text('Tableau de bord'),
+              leading: const Icon(Icons.dashboard_rounded),
+              title: Text(l10n.dashboard),
               onTap: () => onSelect('/'),
             ),
             ListTile(
-              leading: const Icon(Icons.point_of_sale),
-              title: const Text('Point de vente'),
+              leading: const Icon(Icons.point_of_sale_rounded),
+              title: Text(l10n.pos),
               onTap: () => onSelect('/pos'),
             ),
             ListTile(
               leading: const Icon(Icons.inventory),
-              title: const Text('Stock'),
+              title: Text(l10n.stock),
               onTap: () => onSelect('/stock'),
             ),
             ListTile(
               leading: const Icon(Icons.shopping_bag),
-              title: const Text('Produits'),
+              title: Text(l10n.products),
               onTap: () => onSelect('/products'),
             ),
             ListTile(
               leading: const Icon(Icons.people),
-              title: const Text('Clients'),
+              title: Text(l10n.clients),
               onTap: () => onSelect('/clients'),
             ),
             ListTile(
               leading: const Icon(Icons.business),
-              title: const Text('Fournisseurs'),
+              title: Text(l10n.suppliers),
               onTap: () => onSelect('/suppliers'),
             ),
             ListTile(
               leading: const Icon(Icons.shopping_cart),
-              title: const Text('Commandes fournisseurs'),
+              title: Text(l10n.purchaseOrders),
               onTap: () => onSelect('/purchase-orders'),
             ),
             ListTile(
               leading: const Icon(Icons.local_offer),
-              title: const Text('Promotions'),
+              title: Text(l10n.promotions),
               onTap: () => onSelect('/promotions'),
             ),
             ListTile(
               leading: const Icon(Icons.warehouse),
-              title: const Text('Entrepôts'),
+              title: Text(l10n.warehouses),
               onTap: () => onSelect('/warehouses'),
             ),
             ListTile(
               leading: const Icon(Icons.payments),
-              title: const Text('Dépenses'),
+              title: Text(l10n.expenses),
               onTap: () => onSelect('/expenses'),
             ),
             ListTile(
               leading: const Icon(Icons.account_balance_wallet),
-              title: const Text('Caisse'),
+              title: Text(l10n.cash),
               onTap: () => onSelect('/cash'),
             ),
             ListTile(
               leading: const Icon(Icons.assessment),
-              title: const Text('Comptabilité'),
+              title: Text(l10n.accounting),
               onTap: () => onSelect('/accounting'),
             ),
             const Divider(),
             ListTile(
               leading: const Icon(Icons.backup),
-              title: const Text('Sauvegarde'),
+              title: Text(l10n.backup),
               onTap: () => onSelect('/backup'),
             ),
             ListTile(
               leading: const Icon(Icons.settings),
-              title: const Text('Paramètres'),
+              title: Text(l10n.settings),
               onTap: () => onSelect('/settings'),
             ),
             ListTile(
               leading: const Icon(Icons.logout),
-              title: const Text('Déconnexion'),
+              title: Text(l10n.logout),
               onTap: onLogout,
             ),
           ],

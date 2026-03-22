@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 import '../providers/auth_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -81,18 +82,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  TextFormField(
+                  AppTextField(
                     controller: _loginController,
                     decoration: const InputDecoration(
                       labelText: 'Identifiant',
                       prefixIcon: Icon(Icons.person),
                     ),
-                    textInputAction: TextInputAction.next,
                     validator: (v) =>
                         (v == null || v.isEmpty) ? 'Obligatoire' : null,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  AppTextField(
                     controller: _passwordController,
                     decoration: InputDecoration(
                       labelText: 'Mot de passe',
@@ -110,7 +110,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                     ),
                     obscureText: _obscurePassword,
-                    onFieldSubmitted: (_) => _handleLogin(),
+                    onSubmitted: (_) => _handleLogin(),
                     validator: (v) =>
                         (v == null || v.isEmpty) ? 'Obligatoire' : null,
                   ),

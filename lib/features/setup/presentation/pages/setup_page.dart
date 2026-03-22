@@ -4,21 +4,23 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 
 /// Initial setup page - creates first admin user when no users exist
-class SetupPage extends StatefulWidget {
+class SetupPage extends ConsumerStatefulWidget {
   const SetupPage({super.key});
 
   @override
-  State<SetupPage> createState() => _SetupPageState();
+  ConsumerState<SetupPage> createState() => _SetupPageState();
 }
 
-class _SetupPageState extends State<SetupPage> {
+class _SetupPageState extends ConsumerState<SetupPage> {
   final _formKey = GlobalKey<FormState>();
   final _shopNameController = TextEditingController();
   final _shopAddressController = TextEditingController();
@@ -181,7 +183,7 @@ class _SetupPageState extends State<SetupPage> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  TextFormField(
+                  AppTextField(
                     controller: _shopNameController,
                     decoration: const InputDecoration(
                       labelText: 'Nom de la boutique *',
@@ -191,21 +193,21 @@ class _SetupPageState extends State<SetupPage> {
                         (v == null || v.isEmpty) ? 'Obligatoire' : null,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  AppTextField(
                     controller: _shopAddressController,
                     decoration: const InputDecoration(
                       labelText: 'Adresse de la boutique',
                       prefixIcon: Icon(Icons.location_on),
                     ),
+                    maxLines: 2,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  AppTextField(
                     controller: _shopPhoneController,
                     decoration: const InputDecoration(
                       labelText: 'Téléphone de la boutique',
                       prefixIcon: Icon(Icons.phone),
                     ),
-                    keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: 16),
                   ExpansionTile(
@@ -215,16 +217,15 @@ class _SetupPageState extends State<SetupPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Column(
                           children: [
-                            TextFormField(
+                            AppTextField(
                               controller: _shopEmailController,
                               decoration: const InputDecoration(
                                 labelText: 'Email de la boutique',
                                 prefixIcon: Icon(Icons.email),
                               ),
-                              keyboardType: TextInputType.emailAddress,
                             ),
                             const SizedBox(height: 12),
-                            TextFormField(
+                            AppTextField(
                               controller: _shopNiuController,
                               decoration: const InputDecoration(
                                 labelText: 'NIU / NIF (numéro fiscal)',
@@ -261,7 +262,7 @@ class _SetupPageState extends State<SetupPage> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  AppTextField(
                     controller: _adminNameController,
                     decoration: const InputDecoration(
                       labelText: 'Nom de l\'administrateur',
@@ -271,7 +272,7 @@ class _SetupPageState extends State<SetupPage> {
                         (v == null || v.isEmpty) ? 'Obligatoire' : null,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  AppTextField(
                     controller: _loginController,
                     decoration: const InputDecoration(
                       labelText: 'Identifiant de connexion',
@@ -281,7 +282,7 @@ class _SetupPageState extends State<SetupPage> {
                         (v == null || v.isEmpty) ? 'Obligatoire' : null,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  AppTextField(
                     controller: _passwordController,
                     decoration: InputDecoration(
                       labelText: 'Mot de passe',

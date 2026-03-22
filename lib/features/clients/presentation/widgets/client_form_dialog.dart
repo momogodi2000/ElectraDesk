@@ -1,17 +1,19 @@
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 
-class ClientFormDialog extends StatefulWidget {
+class ClientFormDialog extends ConsumerStatefulWidget {
   const ClientFormDialog({super.key, this.client});
 
   final Client? client;
 
   @override
-  State<ClientFormDialog> createState() => _ClientFormDialogState();
+  ConsumerState<ClientFormDialog> createState() => _ClientFormDialogState();
 }
 
-class _ClientFormDialogState extends State<ClientFormDialog> {
+class _ClientFormDialogState extends ConsumerState<ClientFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
@@ -52,32 +54,30 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextFormField(
+                AppTextField(
                   controller: _nameController,
                   decoration: const InputDecoration(labelText: 'Nom *'),
                   validator: (v) =>
                       (v == null || v.trim().isEmpty) ? 'Requis' : null,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                AppTextField(
                   controller: _phoneController,
                   decoration: const InputDecoration(labelText: 'Téléphone'),
-                  keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                AppTextField(
                   controller: _emailController,
                   decoration: const InputDecoration(labelText: 'Email'),
-                  keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                AppTextField(
                   controller: _addressController,
                   decoration: const InputDecoration(labelText: 'Adresse'),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                AppTextField(
                   controller: _nifController,
                   decoration: const InputDecoration(labelText: 'NIF/CNI'),
                 ),

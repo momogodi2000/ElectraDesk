@@ -45,6 +45,7 @@ class _StockPageState extends ConsumerState<StockPage> {
       }
       return;
     }
+    if (!mounted) return;
     Product? selected = products.first;
     final qtyController = TextEditingController(text: '1');
     final reasonController = TextEditingController();
@@ -59,6 +60,7 @@ class _StockPageState extends ConsumerState<StockPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<Product>(
+                  // ignore: deprecated_member_use
                   value: selected,
                   items: products
                       .map((p) => DropdownMenuItem(
@@ -136,6 +138,7 @@ class _StockPageState extends ConsumerState<StockPage> {
       }
       return;
     }
+    if (!mounted) return;
     Product? selected = products.first;
     final countController = TextEditingController(
         text: selected.qtyStock.toString());
@@ -150,6 +153,7 @@ class _StockPageState extends ConsumerState<StockPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<Product>(
+                  // ignore: deprecated_member_use
                   value: selected,
                   items: products
                       .map((p) => DropdownMenuItem(

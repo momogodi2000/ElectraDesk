@@ -50,6 +50,12 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
     if (result == true && mounted) _load();
   }
 
+  Future<void> _markAsSent(PurchaseOrder order) async {
+    if (order.status != 'draft') return;
+    await _repo.updateOrder(order.copyWith(status: 'sent'));
+    if (mounted) _load();
+  }
+
   Future<void> _receiveOrder(PurchaseOrder order) async {
     final items = _itemsByOrder[order.id] ?? [];
     if (items.isEmpty) return;
@@ -160,6 +166,7 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
                     );
                     final canReceive = o.status != 'received' &&
                         items.any((it) => it.qtyReceived < it.qtyOrdered);
+                    final canSend = o.status == 'draft';
                     return Card(
                       child: ExpansionTile(
                         leading: CircleAvatar(
@@ -171,12 +178,24 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
                         subtitle: Text(
                           '${_statusLabel(o.status)} • ${CurrencyFormatter.formatXaf(total)}',
                         ),
-                        trailing: canReceive
-                            ? FilledButton(
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (canSend)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: OutlinedButton(
+                                  onPressed: () => _markAsSent(o),
+                                  child: const Text('Envoyer'),
+                                ),
+                              ),
+                            if (canReceive)
+                              FilledButton(
                                 onPressed: () => _receiveOrder(o),
                                 child: const Text('Réceptionner'),
-                              )
-                            : null,
+                              ),
+                          ],
+                        ),
                         children: [
                           ...items.map(
                             (it) => FutureBuilder<Product?>(

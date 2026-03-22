@@ -8,6 +8,10 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/keyboard/keyboard_mode_provider.dart';
+import 'package:electradesk/core/locale/locale_provider.dart';
+import 'package:electradesk/core/theme/theme_provider.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
@@ -59,13 +63,90 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     setState(() {});
   }
 
+  String _themeModeLabel(ThemeMode mode, AppLocalizations l10n) {
+    switch (mode) {
+      case ThemeMode.light:
+        return l10n.light;
+      case ThemeMode.dark:
+        return l10n.dark;
+      case ThemeMode.system:
+        return l10n.system;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      title: 'Paramètres',
+      title: l10n.settings,
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(l10n.language),
+            subtitle: Text(
+              ref.watch(localeProvider)?.languageCode == 'en' ? 'English' : 'Français',
+            ),
+            trailing: DropdownButton<Locale?>(
+              value: ref.watch(localeProvider),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l10n.system)),
+                DropdownMenuItem(value: const Locale('fr'), child: Text('Français')),
+                DropdownMenuItem(value: const Locale('en'), child: Text('English')),
+              ],
+              onChanged: (v) {
+                ref.read(localeProvider.notifier).setLocale(v);
+              },
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.keyboard),
+            title: Text(l10n.keyboard),
+            subtitle: Text(
+              ref.watch(keyboardModeProvider)
+                  ? 'Clavier virtuel de l\'app'
+                  : 'Clavier du périphérique',
+            ),
+            trailing: DropdownButton<bool>(
+              value: ref.watch(keyboardModeProvider),
+              items: const [
+                DropdownMenuItem(
+                  value: true,
+                  child: Text('Clavier virtuel'),
+                ),
+                DropdownMenuItem(
+                  value: false,
+                  child: Text('Clavier du périphérique'),
+                ),
+              ],
+              onChanged: (v) {
+                if (v != null) {
+                  ref.read(keyboardModeProvider.notifier).setUseAppKeyboard(v);
+                }
+              },
+            ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.palette_outlined),
+            title: const Text('Thème de l\'application'),
+            subtitle: Text(_themeModeLabel(ref.watch(themeModeProvider), l10n)),
+            trailing: DropdownButton<ThemeMode>(
+              value: ref.watch(themeModeProvider),
+              items: [
+                DropdownMenuItem(value: ThemeMode.light, child: Text(l10n.light)),
+                DropdownMenuItem(value: ThemeMode.dark, child: Text(l10n.dark)),
+                DropdownMenuItem(value: ThemeMode.system, child: Text(l10n.system)),
+              ],
+              onChanged: (mode) {
+                if (mode != null) {
+                  ref.read(themeModeProvider.notifier).setThemeMode(mode);
+                }
+              },
+            ),
+          ),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.store),
             title: const Text('Informations boutique'),

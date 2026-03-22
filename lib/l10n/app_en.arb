@@ -1,0 +1,56 @@
+{
+  "@@locale": "en",
+  "appName": "ElectraDesk",
+  "appFullName": "Retail Store Management",
+  "login": "Login",
+  "logout": "Logout",
+  "dashboard": "Dashboard",
+  "pos": "Point of Sale",
+  "stock": "Stock",
+  "products": "Products",
+  "clients": "Clients",
+  "suppliers": "Suppliers",
+  "purchaseOrders": "Purchase Orders",
+  "promotions": "Promotions",
+  "warehouses": "Warehouses",
+  "expenses": "Expenses",
+  "cash": "Cash",
+  "accounting": "Accounting",
+  "backup": "Backup",
+  "settings": "Settings",
+  "welcome": "Welcome to ElectraDesk",
+  "lowStockWarning": "{count} product(s) low on stock",
+  "@lowStockWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewStock": "View stock",
+  "salesToday": "Today's revenue",
+  "salesCountToday": "Today's sales",
+  "monthExpenses": "Month expenses",
+  "closed": "Closed",
+  "noClient": "No client",
+  "noSale": "No sales for the period",
+  "salesCount": "Sales ({count})",
+  "@salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revenue": "Revenue (period)",
+  "exportExcel": "Export to Excel",
+  "printReport": "Print report",
+  "theme": "App theme",
+  "language": "Language",
+  "keyboard": "Keyboard",
+  "appVirtualKeyboard": "App virtual keyboard",
+  "deviceKeyboard": "Device keyboard",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System"
+}

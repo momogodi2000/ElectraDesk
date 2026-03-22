@@ -100,6 +100,7 @@ class _PurchaseOrderFormDialogState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   DropdownButtonFormField<Supplier>(
+                    // ignore: deprecated_member_use
                     value: _selectedSupplier,
                     decoration: const InputDecoration(labelText: 'Fournisseur *'),
                     items: _suppliers
@@ -192,6 +193,7 @@ class _LineEditor extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<Product>(
+                    // ignore: deprecated_member_use
                     value: selected,
                     decoration: const InputDecoration(
                       labelText: 'Produit',

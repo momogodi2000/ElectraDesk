@@ -1,0 +1,56 @@
+{
+  "@@locale": "fr",
+  "appName": "ElectraDesk",
+  "appFullName": "Gestion Boutique Électronique",
+  "login": "Connexion",
+  "logout": "Déconnexion",
+  "dashboard": "Tableau de bord",
+  "pos": "Point de vente",
+  "stock": "Stock",
+  "products": "Produits",
+  "clients": "Clients",
+  "suppliers": "Fournisseurs",
+  "purchaseOrders": "Commandes fournisseurs",
+  "promotions": "Promotions",
+  "warehouses": "Entrepôts",
+  "expenses": "Dépenses",
+  "cash": "Caisse",
+  "accounting": "Comptabilité",
+  "backup": "Sauvegarde",
+  "settings": "Paramètres",
+  "welcome": "Bienvenue sur ElectraDesk",
+  "lowStockWarning": "{count} produit(s) en stock faible",
+  "@lowStockWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewStock": "Voir le stock",
+  "salesToday": "CA du jour",
+  "salesCountToday": "Ventes du jour",
+  "monthExpenses": "Dépenses du mois",
+  "closed": "Fermée",
+  "noClient": "Aucun client",
+  "noSale": "Aucune vente sur la période",
+  "salesCount": "Ventes ({count})",
+  "@salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revenue": "Chiffre d'affaires (période)",
+  "exportExcel": "Exporter en Excel",
+  "printReport": "Imprimer le rapport",
+  "theme": "Thème de l'application",
+  "language": "Langue",
+  "keyboard": "Clavier",
+  "appVirtualKeyboard": "Clavier virtuel",
+  "deviceKeyboard": "Clavier du périphérique",
+  "light": "Clair",
+  "dark": "Sombre",
+  "system": "Système"
+}

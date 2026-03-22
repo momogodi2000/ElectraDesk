@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/features/dashboard/data/dashboard_repository.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
+import 'package:electradesk/features/expenses/data/expense_repository.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class DashboardPage extends ConsumerStatefulWidget {
@@ -16,6 +18,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   final _repo = DashboardRepository();
   double _todaySales = 0;
   int _todayCount = 0;
+  double _monthExpenses = 0;
   int _lowStock = 0;
   double _cashBalance = 0;
   bool _hasOpenCash = false;
@@ -29,8 +32,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
+    final now = DateTime.now();
+    final monthStart = DateTime(now.year, now.month, 1);
+    final monthEnd = DateTime(now.year, now.month + 1, 0);
     _todaySales = await _repo.getTodaySales();
     _todayCount = await _repo.getTodaySalesCount();
+    _monthExpenses = await ExpenseRepository().getTotalInRange(monthStart, monthEnd);
     _lowStock = await _repo.getLowStockCount();
     _hasOpenCash = await _repo.hasOpenCashSession();
     _cashBalance = _hasOpenCash ? await _repo.getOpenCashBalance() : 0;
@@ -39,8 +46,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      title: 'Tableau de bord',
+      title: l10n.dashboard,
       child: RefreshIndicator(
         onRefresh: _load,
         child: _loading
@@ -52,7 +60,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bienvenue sur ElectraDesk',
+                      l10n.welcome,
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     if (_lowStock > 0) ...[
@@ -71,7 +79,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
-                                    '$_lowStock produit(s) en stock faible',
+                                    l10n.lowStockWarning(_lowStock),
                                     style: TextStyle(
                                       color: Colors.orange.shade900,
                                       fontWeight: FontWeight.w500,
@@ -80,7 +88,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                 ),
                                 TextButton(
                                   onPressed: () => context.go('/stock'),
-                                  child: const Text('Voir le stock'),
+                                  child: Text(l10n.viewStock),
                                 ),
                               ],
                             ),
@@ -94,12 +102,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       runSpacing: 16,
                       children: [
                         _KpiCard(
-                          title: 'CA du jour',
+                          title: l10n.salesToday,
                           value: CurrencyFormatter.formatXaf(_todaySales),
                           icon: Icons.trending_up,
                         ),
                         _KpiCard(
-                          title: 'Ventes du jour',
+                          title: l10n.salesCountToday,
                           value: '$_todayCount',
                           icon: Icons.shopping_cart,
                         ),
@@ -113,8 +121,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                           title: _hasOpenCash ? 'Solde caisse' : 'Caisse',
                           value: _hasOpenCash
                               ? CurrencyFormatter.formatXaf(_cashBalance)
-                              : 'Fermée',
+                              : l10n.closed,
                           icon: Icons.account_balance_wallet,
+                        ),
+                        _KpiCard(
+                          title: l10n.monthExpenses,
+                          value: CurrencyFormatter.formatXaf(_monthExpenses),
+                          icon: Icons.receipt_long,
                         ),
                       ],
                     ),

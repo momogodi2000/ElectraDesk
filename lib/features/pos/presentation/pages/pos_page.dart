@@ -32,6 +32,8 @@ class _PosPageState extends ConsumerState<PosPage> {
   String _discountType = 'pct';
   int? _clientId;
   List<Client> _clients = [];
+  int _loyaltyPointsRedeemed = 0;
+  double _loyaltyDiscountAmount = 0;
 
   @override
   void initState() {
@@ -96,13 +98,117 @@ class _PosPageState extends ConsumerState<PosPage> {
     } else if (_discountType == 'fixed' && _discountValue > 0) {
       t -= _discountValue;
     }
-    return t;
+    t -= _loyaltyDiscountAmount;
+    return t.clamp(0.0, double.infinity);
+  }
+
+  Client? get _selectedClient {
+    if (_clientId == null) return null;
+    for (final c in _clients) {
+      if (c.id == _clientId) return c;
+    }
+    return null;
   }
 
   @override
   void dispose() {
     _promoCodeController.dispose();
     super.dispose();
+  }
+
+  Future<void> _showRedeemLoyaltyDialog() async {
+    final client = _selectedClient;
+    if (client == null || client.loyaltyPoints <= 0) return;
+    final loyaltyService = LoyaltyService();
+    final maxDiscount = await loyaltyService.maxDiscountFromPoints(client.loyaltyPoints);
+    if (!mounted) return;
+    final subtotal = _cart.fold(0.0, (sum, item) => sum + item.unitPrice * item.qty);
+    double effectiveSubtotal = subtotal;
+    if (_discountType == 'pct' && _discountValue > 0) {
+      effectiveSubtotal *= (1 - _discountValue / 100);
+    } else if (_discountType == 'fixed' && _discountValue > 0) {
+      effectiveSubtotal -= _discountValue;
+    }
+    final maxUsable = maxDiscount.clamp(0.0, effectiveSubtotal);
+    final pointsCtrl = TextEditingController();
+    int pointsToUse = 0;
+    double discountAmount = 0;
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          void updateFromPoints(String v) {
+            final p = int.tryParse(v) ?? 0;
+            pointsToUse = p.clamp(0, client.loyaltyPoints);
+            if (client.loyaltyPoints > 0) {
+              discountAmount = (pointsToUse / client.loyaltyPoints * maxDiscount)
+                  .clamp(0.0, maxUsable);
+            } else {
+              discountAmount = 0;
+            }
+            setDialogState(() {});
+          }
+          return AlertDialog(
+            title: const Text('Utiliser les points fidélité'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${client.name} : ${client.loyaltyPoints} points'),
+                Text(
+                  'Max. ${CurrencyFormatter.formatXaf(maxUsable)} de réduction',
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: pointsCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Points à utiliser',
+                    hintText: '0',
+                  ),
+                  onChanged: updateFromPoints,
+                ),
+                if (pointsToUse > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Réduction: ${CurrencyFormatter.formatXaf(discountAmount)}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Annuler'),
+              ),
+              FilledButton(
+                onPressed: pointsToUse > 0
+                    ? () => Navigator.pop(ctx, true)
+                    : null,
+                child: const Text('Appliquer'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    pointsCtrl.dispose();
+    if (result == true && mounted) {
+      setState(() {
+        _loyaltyPointsRedeemed = pointsToUse;
+        _loyaltyDiscountAmount = discountAmount;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '$pointsToUse pts utilisés - ${CurrencyFormatter.formatXaf(discountAmount)} de réduction',
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _applyPromo() async {
@@ -173,7 +279,8 @@ class _PosPageState extends ConsumerState<PosPage> {
             ],
           ),
         );
-        if (printTicket == true && mounted) {
+        if (printTicket == true) {
+          if (!mounted) return;
           await InvoiceTicketService().printInvoice(
             invoiceNumber: result.invoiceNumber!,
             totalTtc: totalTtc,
@@ -185,6 +292,7 @@ class _PosPageState extends ConsumerState<PosPage> {
             createdAt: DateTime.now(),
           );
         }
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -204,10 +312,19 @@ class _PosPageState extends ConsumerState<PosPage> {
             );
           }
         }
+        if (_loyaltyPointsRedeemed > 0 && _clientId != null) {
+          await LoyaltyService().redeemPoints(
+            clientId: _clientId!,
+            points: _loyaltyPointsRedeemed,
+            discountAmount: _loyaltyDiscountAmount,
+          );
+        }
         setState(() {
           _discountValue = 0;
           _discountType = 'pct';
           _promoCodeController.clear();
+          _loyaltyPointsRedeemed = 0;
+          _loyaltyDiscountAmount = 0;
         });
       }
     } else {
@@ -331,6 +448,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: DropdownButtonFormField<int>(
+                    // ignore: deprecated_member_use
                     value: _clientId,
                     decoration: const InputDecoration(
                       labelText: 'Client (optionnel)',
@@ -346,6 +464,43 @@ class _PosPageState extends ConsumerState<PosPage> {
                     onChanged: (v) => setState(() => _clientId = v),
                   ),
                 ),
+                if (_selectedClient != null && _selectedClient!.loyaltyPoints > 0) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Icon(Icons.stars, size: 18, color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${_selectedClient!.loyaltyPoints} pts • ${_loyaltyPointsRedeemed > 0 ? '${CurrencyFormatter.formatXaf(_loyaltyDiscountAmount)} appliqué' : 'Non utilisés'}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const Spacer(),
+                        if (_loyaltyPointsRedeemed > 0)
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _loyaltyPointsRedeemed = 0;
+                              _loyaltyDiscountAmount = 0;
+                            }),
+                            child: const Text('Retirer'),
+                          )
+                        else
+                          FilledButton.tonal(
+                            onPressed: _showRedeemLoyaltyDialog,
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.card_giftcard, size: 18),
+                                SizedBox(width: 8),
+                                Text('Utiliser les points'),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -370,7 +525,8 @@ class _PosPageState extends ConsumerState<PosPage> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: DropdownButtonFormField<String>(
-                    initialValue: _paymentMode,
+                    // ignore: deprecated_member_use
+                    value: _paymentMode,
                     decoration: const InputDecoration(labelText: 'Mode de paiement'),
                     items: AppConstants.paymentModes
                         .map((m) => DropdownMenuItem(

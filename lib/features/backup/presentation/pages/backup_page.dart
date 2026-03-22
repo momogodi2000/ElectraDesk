@@ -61,6 +61,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       allowedExtensions: ['db'],
     );
     if (result == null || result.files.single.path == null) return;
+    if (!mounted) return;
     final path = result.files.single.path!;
     final ok = await showDialog<bool>(
       context: context,

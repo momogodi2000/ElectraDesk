@@ -76,7 +76,7 @@ class _ExpenseFormDialogState extends ConsumerState<ExpenseFormDialog> {
                           c.toLowerCase().contains(t.text.toLowerCase()))
                       .toList(),
                   onSelected: (v) => _categoryController.text = v,
-                  fieldViewBuilder: (_, c, __, ___) => TextFormField(
+                  fieldViewBuilder: (_, c, focusNode, callback) => TextFormField(
                     controller: _categoryController,
                     decoration: const InputDecoration(labelText: 'Catégorie *'),
                     validator: (v) =>
