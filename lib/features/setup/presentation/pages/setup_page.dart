@@ -1,0 +1,202 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gbe_app/core/di/injection.dart';
+import 'package:gbe_app/core/database/app_database.dart';
+
+/// Initial setup page - creates first admin user when no users exist
+class SetupPage extends StatefulWidget {
+  const SetupPage({super.key});
+
+  @override
+  State<SetupPage> createState() => _SetupPageState();
+}
+
+class _SetupPageState extends State<SetupPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _shopNameController = TextEditingController();
+  final _adminNameController = TextEditingController();
+  final _loginController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _shopNameController.dispose();
+    _adminNameController.dispose();
+    _loginController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  String _hashPassword(String password) {
+    final bytes = utf8.encode(password);
+    final digest = sha256.convert(bytes);
+    return digest.toString();
+  }
+
+  Future<void> _handleSetup() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final db = getIt<AppDatabase>();
+      final now = DateTime.now();
+
+      final employeeId = await db.into(db.employees).insert(
+            EmployeesCompanion.insert(
+              name: _adminNameController.text.trim(),
+              position: 'Administrateur',
+              hireDate: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.users).insert(
+            UsersCompanion.insert(
+              employeeId: employeeId,
+              login: _loginController.text.trim(),
+              passwordHash: _hashPassword(_passwordController.text),
+              role: 'ADMIN',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      await db.into(db.settings).insert(
+            SettingsCompanion.insert(
+              key: 'shop_name',
+              value: _shopNameController.text.trim(),
+            ),
+          );
+
+      if (mounted) {
+        context.go('/login');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erreur: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Icon(
+                    Icons.settings,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Configuration initiale',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Configurez votre boutique et créez le compte administrateur',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+                  TextFormField(
+                    controller: _shopNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Nom de la boutique',
+                      prefixIcon: Icon(Icons.store),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _adminNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Nom de l\'administrateur',
+                      prefixIcon: Icon(Icons.person),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _loginController,
+                    decoration: const InputDecoration(
+                      labelText: 'Identifiant de connexion',
+                      prefixIcon: Icon(Icons.badge),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _passwordController,
+                    decoration: InputDecoration(
+                      labelText: 'Mot de passe',
+                      prefixIcon: const Icon(Icons.lock),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                        ),
+                        onPressed: () {
+                          setState(
+                              () => _obscurePassword = !_obscurePassword);
+                        },
+                      ),
+                    ),
+                    obscureText: _obscurePassword,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return 'Obligatoire';
+                      if (v.length < 6) return 'Minimum 6 caractères';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: _isLoading ? null : _handleSetup,
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Configurer'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
