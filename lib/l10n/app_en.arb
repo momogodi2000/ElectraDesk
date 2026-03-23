@@ -126,5 +126,40 @@
   "stockEntryTitle": "Stock entry",
   "quantity": "Quantity *",
   "reason": "Reason (e.g. Supplier receipt)",
-  "validate": "Validate"
+  "validate": "Validate",
+  "noSupplier": "No supplier",
+  "newSupplier": "New supplier",
+  "editSupplier": "Edit supplier",
+  "deleteSupplier": "Delete supplier",
+  "deleteSupplierConfirm": "Delete {name}?",
+  "@deleteSupplierConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "paymentTerms": "Payment terms",
+  "noExpense": "No expense",
+  "newExpense": "New expense",
+  "editExpense": "Edit",
+  "deleteExpense": "Delete expense",
+  "category": "Category *",
+  "amountFcfa": "Amount (FCFA) *",
+  "details": "Details / Notes",
+  "optional": "Optional",
+  "date": "Date",
+  "invalidNumber": "Invalid number",
+  "noPromotion": "No promotion",
+  "newPromotion": "New promotion",
+  "editPromotion": "Edit",
+  "deletePromotion": "Delete promotion",
+  "deletePromotionConfirm": "Delete code \"{code}\"?",
+  "@deletePromotionConfirm": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "code": "Code *",
+  "type": "Type",
+  "percentage": "Percentage",
+  "fixedAmount": "Fixed amount",
+  "percentageLabel": "Percentage (%)",
+  "start": "Start",
+  "end": "End",
+  "notConnected": "Not connected"
 }

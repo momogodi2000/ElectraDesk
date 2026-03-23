@@ -338,4 +338,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validate => 'Validate';
+
+  @override
+  String get noSupplier => 'No supplier';
+
+  @override
+  String get newSupplier => 'New supplier';
+
+  @override
+  String get editSupplier => 'Edit supplier';
+
+  @override
+  String get deleteSupplier => 'Delete supplier';
+
+  @override
+  String deleteSupplierConfirm(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get paymentTerms => 'Payment terms';
+
+  @override
+  String get noExpense => 'No expense';
+
+  @override
+  String get newExpense => 'New expense';
+
+  @override
+  String get editExpense => 'Edit';
+
+  @override
+  String get deleteExpense => 'Delete expense';
+
+  @override
+  String get category => 'Category *';
+
+  @override
+  String get amountFcfa => 'Amount (FCFA) *';
+
+  @override
+  String get details => 'Details / Notes';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get invalidNumber => 'Invalid number';
+
+  @override
+  String get noPromotion => 'No promotion';
+
+  @override
+  String get newPromotion => 'New promotion';
+
+  @override
+  String get editPromotion => 'Edit';
+
+  @override
+  String get deletePromotion => 'Delete promotion';
+
+  @override
+  String deletePromotionConfirm(String code) {
+    return 'Delete code \"$code\"?';
+  }
+
+  @override
+  String get code => 'Code *';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get percentage => 'Percentage';
+
+  @override
+  String get fixedAmount => 'Fixed amount';
+
+  @override
+  String get percentageLabel => 'Percentage (%)';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get end => 'End';
+
+  @override
+  String get notConnected => 'Not connected';
 }

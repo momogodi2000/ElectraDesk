@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 
 class PromotionFormDialog extends StatefulWidget {
   const PromotionFormDialog({super.key, this.promotion});
@@ -41,8 +43,9 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(widget.promotion == null ? 'Nouvelle promotion' : 'Modifier'),
+      title: Text(widget.promotion == null ? l10n.newPromotion : l10n.editPromotion),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -65,31 +68,31 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                 DropdownButtonFormField<String>(
                   // ignore: deprecated_member_use
                   value: _type,
-                  decoration: const InputDecoration(labelText: 'Type'),
-                  items: const [
-                    DropdownMenuItem(value: 'pct', child: Text('Pourcentage')),
-                    DropdownMenuItem(value: 'fixed', child: Text('Montant fixe')),
+                  decoration: InputDecoration(labelText: l10n.type),
+                  items: [
+                    DropdownMenuItem(value: 'pct', child: Text(l10n.percentage)),
+                    DropdownMenuItem(value: 'fixed', child: Text(l10n.fixedAmount)),
                   ],
                   onChanged: (v) => setState(() => _type = v ?? 'pct'),
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
+                AppTextField(
                   controller: _valueController,
                   decoration: InputDecoration(
-                    labelText: _type == 'pct' ? 'Pourcentage (%)' : 'Montant (FCFA)',
+                    labelText: _type == 'pct' ? l10n.percentageLabel : l10n.amountFcfa,
                   ),
                   keyboardType: TextInputType.number,
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Obligatoire';
+                    if (v == null || v.isEmpty) return l10n.requiredField;
                     final n = double.tryParse(v);
-                    if (n == null || n < 0) return 'Nombre invalide';
+                    if (n == null || n < 0) return l10n.invalidNumber;
                     if (_type == 'pct' && n > 100) return 'Max 100%';
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
                 ListTile(
-                  title: const Text('Début'),
+                  title: Text(l10n.start),
                   subtitle: Text(
                     '${_startDate.day}/${_startDate.month}/${_startDate.year}',
                   ),
@@ -104,7 +107,7 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                   },
                 ),
                 ListTile(
-                  title: const Text('Fin'),
+                  title: Text(l10n.end),
                   subtitle: Text(
                     '${_endDate.day}/${_endDate.month}/${_endDate.year}',
                   ),
@@ -126,7 +129,7 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Annuler'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -159,7 +162,7 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
               );
             }
           },
-          child: const Text('Enregistrer'),
+          child: Text(l10n.save),
         ),
       ],
     );

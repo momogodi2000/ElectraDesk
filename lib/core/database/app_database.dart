@@ -11,6 +11,8 @@ class Categories extends Table {
   IntColumn get parentId => integer().nullable().references(Categories, #id)();
 }
 
+@TableIndex(name: 'idx_products_designation', columns: {#designation})
+@TableIndex(name: 'idx_products_brand', columns: {#brand})
 class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get ref => text().unique()();
@@ -67,6 +69,7 @@ class InventoryCounts extends Table {
   IntColumn get userId => integer().references(Users, #id)();
 }
 
+@TableIndex(name: 'idx_clients_name', columns: {#name})
 class Clients extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -288,7 +291,7 @@ class AppDatabase extends _$AppDatabase {
       : super(NativeDatabase.createInBackground(File(path)));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -309,6 +312,16 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(expenses);
             await m.createTable(warehouses);
             await _seedDefaultWarehouse();
+          }
+          if (from < 4) {
+            await m.database.customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_products_designation ON products (designation)');
+            await m.database.customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_products_brand ON products (brand)');
+            await m.database.customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_clients_name ON clients (name)');
+            await m.database.customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales (created_at)');
           }
         },
       );

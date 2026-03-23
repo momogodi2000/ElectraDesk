@@ -338,4 +338,95 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get validate => 'Valider';
+
+  @override
+  String get noSupplier => 'Aucun fournisseur';
+
+  @override
+  String get newSupplier => 'Nouveau fournisseur';
+
+  @override
+  String get editSupplier => 'Modifier le fournisseur';
+
+  @override
+  String get deleteSupplier => 'Supprimer le fournisseur';
+
+  @override
+  String deleteSupplierConfirm(String name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
+  String get paymentTerms => 'Conditions de paiement';
+
+  @override
+  String get noExpense => 'Aucune dépense';
+
+  @override
+  String get newExpense => 'Nouvelle dépense';
+
+  @override
+  String get editExpense => 'Modifier';
+
+  @override
+  String get deleteExpense => 'Supprimer la dépense';
+
+  @override
+  String get category => 'Catégorie *';
+
+  @override
+  String get amountFcfa => 'Montant (FCFA) *';
+
+  @override
+  String get details => 'Motif / Détails';
+
+  @override
+  String get optional => 'Optionnel';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get invalidNumber => 'Nombre invalide';
+
+  @override
+  String get noPromotion => 'Aucune promotion';
+
+  @override
+  String get newPromotion => 'Nouvelle promotion';
+
+  @override
+  String get editPromotion => 'Modifier';
+
+  @override
+  String get deletePromotion => 'Supprimer la promotion';
+
+  @override
+  String deletePromotionConfirm(String code) {
+    return 'Supprimer le code \"$code\" ?';
+  }
+
+  @override
+  String get code => 'Code *';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get percentage => 'Pourcentage';
+
+  @override
+  String get fixedAmount => 'Montant fixe';
+
+  @override
+  String get percentageLabel => 'Pourcentage (%)';
+
+  @override
+  String get start => 'Début';
+
+  @override
+  String get end => 'Fin';
+
+  @override
+  String get notConnected => 'Non connecté';
 }

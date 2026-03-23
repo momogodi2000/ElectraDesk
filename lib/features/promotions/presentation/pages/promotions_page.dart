@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/promotions/data/promotion_repository.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/features/promotions/presentation/widgets/promotion_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
@@ -46,20 +47,21 @@ class _PromotionsPageState extends ConsumerState<PromotionsPage> {
   }
 
   Future<void> _delete(Promotion p) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer la promotion'),
-        content: Text('Supprimer le code "${p.code}" ?'),
+        title: Text(l10n.deletePromotion),
+        content: Text(l10n.deletePromotionConfirm(p.code)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -77,8 +79,9 @@ class _PromotionsPageState extends ConsumerState<PromotionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      title: 'Promotions',
+      title: l10n.promotions,
       actions: [
         IconButton(
           icon: const Icon(Icons.add),
@@ -88,7 +91,7 @@ class _PromotionsPageState extends ConsumerState<PromotionsPage> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _list.isEmpty
-              ? const Center(child: Text('Aucune promotion'))
+              ? Center(child: Text(l10n.noPromotion))
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: _list.length,

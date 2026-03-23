@@ -2,6 +2,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ExpenseFormDialog extends ConsumerStatefulWidget {
@@ -52,15 +54,16 @@ class _ExpenseFormDialogState extends ConsumerState<ExpenseFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final userId = ref.read(authNotifierProvider).valueOrNull?.id;
     if (userId == null) {
-      return const AlertDialog(
-        title: Text('Erreur'),
-        content: Text('Non connecté'),
+      return AlertDialog(
+        title: Text(l10n.error),
+        content: Text(l10n.notConnected),
       );
     }
     return AlertDialog(
-      title: Text(widget.expense == null ? 'Nouvelle dépense' : 'Modifier'),
+      title: Text(widget.expense == null ? l10n.newExpense : l10n.editExpense),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -76,36 +79,37 @@ class _ExpenseFormDialogState extends ConsumerState<ExpenseFormDialog> {
                           c.toLowerCase().contains(t.text.toLowerCase()))
                       .toList(),
                   onSelected: (v) => _categoryController.text = v,
-                  fieldViewBuilder: (_, c, focusNode, callback) => TextFormField(
-                    controller: _categoryController,
-                    decoration: const InputDecoration(labelText: 'Catégorie *'),
+                  fieldViewBuilder: (_, c, focusNode, callback) => AppTextField(
+                    controller: c,
+                    decoration: InputDecoration(labelText: l10n.category),
+                    onChanged: (v) => _categoryController.text = v,
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                        (v == null || v.isEmpty) ? l10n.requiredField : null,
                   ),
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
+                AppTextField(
                   controller: _amountController,
-                  decoration: const InputDecoration(labelText: 'Montant (FCFA) *'),
+                  decoration: InputDecoration(labelText: l10n.amountFcfa),
                   keyboardType: TextInputType.number,
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Obligatoire';
-                    if (double.tryParse(v) == null) return 'Nombre invalide';
+                    if (v == null || v.isEmpty) return l10n.requiredField;
+                    if (double.tryParse(v) == null) return l10n.invalidNumber;
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
+                AppTextField(
                   controller: _reasonController,
-                  decoration: const InputDecoration(
-                    labelText: 'Motif / Détails',
-                    hintText: 'Optionnel',
+                  decoration: InputDecoration(
+                    labelText: l10n.details,
+                    hintText: l10n.optional,
                   ),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 16),
                 ListTile(
-                  title: const Text('Date'),
+                  title: Text(l10n.date),
                   subtitle: Text(
                     '${_date.day}/${_date.month}/${_date.year}',
                   ),
@@ -127,7 +131,7 @@ class _ExpenseFormDialogState extends ConsumerState<ExpenseFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Annuler'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -162,7 +166,7 @@ class _ExpenseFormDialogState extends ConsumerState<ExpenseFormDialog> {
               );
             }
           },
-          child: const Text('Enregistrer'),
+          child: Text(l10n.save),
         ),
       ],
     );

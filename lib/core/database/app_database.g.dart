@@ -11002,6 +11002,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PurchaseOrderItemsTable(this);
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $WarehousesTable warehouses = $WarehousesTable(this);
+  late final Index idxProductsDesignation = Index(
+    'idx_products_designation',
+    'CREATE INDEX idx_products_designation ON products (designation)',
+  );
+  late final Index idxProductsBrand = Index(
+    'idx_products_brand',
+    'CREATE INDEX idx_products_brand ON products (brand)',
+  );
+  late final Index idxClientsName = Index(
+    'idx_clients_name',
+    'CREATE INDEX idx_clients_name ON clients (name)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11031,6 +11043,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     purchaseOrderItems,
     expenses,
     warehouses,
+    idxProductsDesignation,
+    idxProductsBrand,
+    idxClientsName,
   ];
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/expenses/data/expense_repository.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/features/expenses/presentation/widgets/expense_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
@@ -65,20 +66,21 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
   }
 
   Future<void> _delete(Expense e) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer la dépense'),
+        title: Text(l10n.deleteExpense),
         content: Text('${e.category} - ${CurrencyFormatter.formatXaf(e.amount)} ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -91,8 +93,9 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      title: 'Dépenses',
+      title: l10n.expenses,
       actions: [
         TextButton.icon(
           onPressed: _pickRange,
@@ -137,7 +140,7 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
                 ),
                 Expanded(
                   child: _list.isEmpty
-                      ? const Center(child: Text('Aucune dépense'))
+                      ? Center(child: Text(l10n.noExpense))
                       : ListView.builder(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: _list.length,

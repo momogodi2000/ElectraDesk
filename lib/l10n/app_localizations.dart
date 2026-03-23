@@ -745,6 +745,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Valider'**
   String get validate;
+
+  /// No description provided for @noSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun fournisseur'**
+  String get noSupplier;
+
+  /// No description provided for @newSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau fournisseur'**
+  String get newSupplier;
+
+  /// No description provided for @editSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le fournisseur'**
+  String get editSupplier;
+
+  /// No description provided for @deleteSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le fournisseur'**
+  String get deleteSupplier;
+
+  /// No description provided for @deleteSupplierConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer {name} ?'**
+  String deleteSupplierConfirm(String name);
+
+  /// No description provided for @paymentTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions de paiement'**
+  String get paymentTerms;
+
+  /// No description provided for @noExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dépense'**
+  String get noExpense;
+
+  /// No description provided for @newExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle dépense'**
+  String get newExpense;
+
+  /// No description provided for @editExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editExpense;
+
+  /// No description provided for @deleteExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la dépense'**
+  String get deleteExpense;
+
+  /// No description provided for @category.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie *'**
+  String get category;
+
+  /// No description provided for @amountFcfa.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant (FCFA) *'**
+  String get amountFcfa;
+
+  /// No description provided for @details.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif / Détails'**
+  String get details;
+
+  /// No description provided for @optional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Optionnel'**
+  String get optional;
+
+  /// No description provided for @date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre invalide'**
+  String get invalidNumber;
+
+  /// No description provided for @noPromotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune promotion'**
+  String get noPromotion;
+
+  /// No description provided for @newPromotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle promotion'**
+  String get newPromotion;
+
+  /// No description provided for @editPromotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editPromotion;
+
+  /// No description provided for @deletePromotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la promotion'**
+  String get deletePromotion;
+
+  /// No description provided for @deletePromotionConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le code \"{code}\" ?'**
+  String deletePromotionConfirm(String code);
+
+  /// No description provided for @code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code *'**
+  String get code;
+
+  /// No description provided for @type.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @percentage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourcentage'**
+  String get percentage;
+
+  /// No description provided for @fixedAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant fixe'**
+  String get fixedAmount;
+
+  /// No description provided for @percentageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourcentage (%)'**
+  String get percentageLabel;
+
+  /// No description provided for @start.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get start;
+
+  /// No description provided for @end.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get end;
+
+  /// No description provided for @notConnected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non connecté'**
+  String get notConnected;
 }
 
 class _AppLocalizationsDelegate

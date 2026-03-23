@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/suppliers/data/supplier_repository.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/features/suppliers/presentation/widgets/supplier_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
@@ -66,20 +67,21 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
   }
 
   Future<void> _confirmDelete(Supplier s) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer le fournisseur'),
-        content: Text('Supprimer ${s.name} ?'),
+        title: Text(l10n.deleteSupplier),
+        content: Text(l10n.deleteSupplierConfirm(s.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -92,13 +94,14 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      title: 'Fournisseurs',
+      title: l10n.suppliers,
       actions: [
         IconButton(
           icon: const Icon(Icons.add),
           onPressed: () => _showForm(),
-          tooltip: 'Nouveau fournisseur',
+          tooltip: l10n.newSupplier,
         ),
       ],
       child: Column(
@@ -108,7 +111,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Rechercher...',
+                hintText: l10n.search,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -124,7 +127,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
                 : _filtered.isEmpty
                     ? Center(
                         child: Text(
-                          'Aucun fournisseur',
+                          l10n.noSupplier,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       )
@@ -152,25 +155,25 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
                                   if (v == 'delete') _confirmDelete(s);
                                 },
                                 itemBuilder: (_) => [
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'edit',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.edit),
-                                        SizedBox(width: 8),
-                                        Text('Modifier'),
+                                        const Icon(Icons.edit),
+                                        const SizedBox(width: 8),
+                                        Text(l10n.modify),
                                       ],
                                     ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'delete',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.delete, color: Colors.red),
-                                        SizedBox(width: 8),
-                                        Text('Supprimer',
+                                        const Icon(Icons.delete, color: Colors.red),
+                                        const SizedBox(width: 8),
+                                        Text(l10n.delete,
                                             style:
-                                                TextStyle(color: Colors.red)),
+                                                const TextStyle(color: Colors.red)),
                                       ],
                                     ),
                                   ),

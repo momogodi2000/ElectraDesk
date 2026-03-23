@@ -126,5 +126,40 @@
   "stockEntryTitle": "Entrée de stock",
   "quantity": "Quantité *",
   "reason": "Raison (ex: Réception fournisseur)",
-  "validate": "Valider"
+  "validate": "Valider",
+  "noSupplier": "Aucun fournisseur",
+  "newSupplier": "Nouveau fournisseur",
+  "editSupplier": "Modifier le fournisseur",
+  "deleteSupplier": "Supprimer le fournisseur",
+  "deleteSupplierConfirm": "Supprimer {name} ?",
+  "@deleteSupplierConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "paymentTerms": "Conditions de paiement",
+  "noExpense": "Aucune dépense",
+  "newExpense": "Nouvelle dépense",
+  "editExpense": "Modifier",
+  "deleteExpense": "Supprimer la dépense",
+  "category": "Catégorie *",
+  "amountFcfa": "Montant (FCFA) *",
+  "details": "Motif / Détails",
+  "optional": "Optionnel",
+  "date": "Date",
+  "invalidNumber": "Nombre invalide",
+  "noPromotion": "Aucune promotion",
+  "newPromotion": "Nouvelle promotion",
+  "editPromotion": "Modifier",
+  "deletePromotion": "Supprimer la promotion",
+  "deletePromotionConfirm": "Supprimer le code \"{code}\" ?",
+  "@deletePromotionConfirm": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "code": "Code *",
+  "type": "Type",
+  "percentage": "Pourcentage",
+  "fixedAmount": "Montant fixe",
+  "percentageLabel": "Pourcentage (%)",
+  "start": "Début",
+  "end": "Fin",
+  "notConnected": "Non connecté"
 }

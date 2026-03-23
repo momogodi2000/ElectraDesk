@@ -138,3 +138,35 @@ Ce document identifie les interfaces et modules ElectraDesk à optimiser pour am
 - Temps de génération du rapport PDF
 - Utilisation mémoire avec 500+ produits
 - Fluidité du scroll sur les grandes listes
+
+---
+
+## 5. Profilage avec Flutter DevTools
+
+### Démarrer le profilage
+
+1. Lancez l'app en mode debug : `flutter run -d windows`
+2. Ouvrez DevTools : bouton "Open DevTools" dans la console, ou `dart devtools`
+3. Connectez-vous à l'app en cours d'exécution
+
+### Outils utiles
+
+| Onglet | Usage |
+|--------|-------|
+| **Performance** | Enregistrer une session pour analyser les frames, le temps CPU, les rebuilds |
+| **CPU Profiler** | Identifier les fonctions lentes, les hot spots |
+| **Memory** | Détecter les fuites mémoire, l'utilisation du heap |
+| **Network** | Si l'app fait des appels réseau (email, Drive) |
+
+### Scénarios à profiler
+
+- **POS** : Recherche produit → ajout au panier → validation
+- **Catalogue** : Scroll sur une liste de 200+ produits
+- **Export Excel** : Exporter 500 ventes
+- **Comptabilité** : Charger les ventes sur 1 an
+
+### Bonnes pratiques
+
+- Profiler en **release mode** pour des métriques réalistes
+- Garder 60 FPS (16 ms par frame) pour une UI fluide
+- Surveiller les `setState` excessifs et les rebuilds inutiles
