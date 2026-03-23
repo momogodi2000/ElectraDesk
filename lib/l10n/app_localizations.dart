@@ -331,6 +331,420 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Système'**
   String get system;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock faible'**
+  String get lowStock;
+
+  /// No description provided for @cashBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde caisse'**
+  String get cashBalance;
+
+  /// No description provided for @newClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau client'**
+  String get newClient;
+
+  /// No description provided for @editClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le client'**
+  String get editClient;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom *'**
+  String get nameRequired;
+
+  /// No description provided for @required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Requis'**
+  String get required;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire'**
+  String get requiredField;
+
+  /// No description provided for @phone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get phone;
+
+  /// No description provided for @email.
+  ///
+  /// In fr, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @address.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get address;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @search.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher...'**
+  String get search;
+
+  /// No description provided for @modify.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get modify;
+
+  /// No description provided for @delete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get delete;
+
+  /// No description provided for @loyaltyHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fidélité / Historique'**
+  String get loyaltyHistory;
+
+  /// No description provided for @deleteClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le client'**
+  String get deleteClient;
+
+  /// No description provided for @deleteClientConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer {name} ?'**
+  String deleteClientConfirm(String name);
+
+  /// No description provided for @loyalty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fidélité'**
+  String get loyalty;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des transactions'**
+  String get transactionHistory;
+
+  /// No description provided for @noTransaction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune transaction'**
+  String get noTransaction;
+
+  /// No description provided for @close.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get close;
+
+  /// No description provided for @wrongCredentials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiants incorrects'**
+  String get wrongCredentials;
+
+  /// No description provided for @identifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant'**
+  String get identifier;
+
+  /// No description provided for @password.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get password;
+
+  /// No description provided for @signIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get signIn;
+
+  /// No description provided for @initialSetup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration initiale'**
+  String get initialSetup;
+
+  /// No description provided for @setupDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configurez votre boutique et créez le compte administrateur'**
+  String get setupDescription;
+
+  /// No description provided for @shopName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la boutique *'**
+  String get shopName;
+
+  /// No description provided for @shopAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de la boutique'**
+  String get shopAddress;
+
+  /// No description provided for @shopPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone de la boutique'**
+  String get shopPhone;
+
+  /// No description provided for @advancedOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options avancées'**
+  String get advancedOptions;
+
+  /// No description provided for @shopEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Email de la boutique'**
+  String get shopEmail;
+
+  /// No description provided for @niuNif.
+  ///
+  /// In fr, this message translates to:
+  /// **'NIU / NIF (numéro fiscal)'**
+  String get niuNif;
+
+  /// No description provided for @logoReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo (facturation)'**
+  String get logoReceipt;
+
+  /// No description provided for @logoSelected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo sélectionné'**
+  String get logoSelected;
+
+  /// No description provided for @adminName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'administrateur'**
+  String get adminName;
+
+  /// No description provided for @loginId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant de connexion'**
+  String get loginId;
+
+  /// No description provided for @minChars.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minimum 6 caractères'**
+  String get minChars;
+
+  /// No description provided for @configure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configurer'**
+  String get configure;
+
+  /// No description provided for @shopInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations boutique'**
+  String get shopInfo;
+
+  /// No description provided for @dailyReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport quotidien'**
+  String get dailyReport;
+
+  /// No description provided for @dailyReportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Email (optionnel), Google Drive'**
+  String get dailyReportSubtitle;
+
+  /// No description provided for @choose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get choose;
+
+  /// No description provided for @newLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau logo'**
+  String get newLogo;
+
+  /// No description provided for @currentLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo actuel'**
+  String get currentLogo;
+
+  /// No description provided for @pointOfSale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de vente'**
+  String get pointOfSale;
+
+  /// No description provided for @error.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur'**
+  String get error;
+
+  /// No description provided for @logoReceiptShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo (ticket de caisse)'**
+  String get logoReceiptShort;
+
+  /// No description provided for @noProductStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun produit en stock'**
+  String get noProductStock;
+
+  /// No description provided for @noMovement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement'**
+  String get noMovement;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger plus'**
+  String get loadMore;
+
+  /// No description provided for @searchProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un produit...'**
+  String get searchProduct;
+
+  /// No description provided for @cart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier'**
+  String get cart;
+
+  /// No description provided for @emptyCart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier vide'**
+  String get emptyCart;
+
+  /// No description provided for @optionalClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client (optionnel)'**
+  String get optionalClient;
+
+  /// No description provided for @noClientOption.
+  ///
+  /// In fr, this message translates to:
+  /// **'-- Aucun --'**
+  String get noClientOption;
+
+  /// No description provided for @promoCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code promo'**
+  String get promoCode;
+
+  /// No description provided for @validateSale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider la vente'**
+  String get validateSale;
+
+  /// No description provided for @noProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun produit'**
+  String get noProduct;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un produit'**
+  String get addProduct;
+
+  /// No description provided for @stockManagement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion du Stock'**
+  String get stockManagement;
+
+  /// No description provided for @stockEntry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée stock'**
+  String get stockEntry;
+
+  /// No description provided for @inventory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inventaire'**
+  String get inventory;
+
+  /// No description provided for @movements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mouvements'**
+  String get movements;
+
+  /// No description provided for @stockEntryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée de stock'**
+  String get stockEntryTitle;
+
+  /// No description provided for @quantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité *'**
+  String get quantity;
+
+  /// No description provided for @reason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison (ex: Réception fournisseur)'**
+  String get reason;
+
+  /// No description provided for @validate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get validate;
 }
 
 class _AppLocalizationsDelegate

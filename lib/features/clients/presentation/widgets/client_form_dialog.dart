@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_text_field.dart';
 
 class ClientFormDialog extends ConsumerStatefulWidget {
@@ -44,8 +45,9 @@ class _ClientFormDialogState extends ConsumerState<ClientFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(widget.client == null ? 'Nouveau client' : 'Modifier le client'),
+      title: Text(widget.client == null ? l10n.newClient : l10n.editClient),
       content: SizedBox(
         width: 400,
         child: Form(
@@ -56,30 +58,30 @@ class _ClientFormDialogState extends ConsumerState<ClientFormDialog> {
               children: [
                 AppTextField(
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Nom *'),
+                  decoration: InputDecoration(labelText: l10n.nameRequired),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Requis' : null,
+                      (v == null || v.trim().isEmpty) ? l10n.required : null,
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
                   controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'Téléphone'),
+                  decoration: InputDecoration(labelText: l10n.phone),
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
                   controller: _emailController,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(labelText: l10n.email),
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
                   controller: _addressController,
-                  decoration: const InputDecoration(labelText: 'Adresse'),
+                  decoration: InputDecoration(labelText: l10n.address),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
                   controller: _nifController,
-                  decoration: const InputDecoration(labelText: 'NIF/CNI'),
+                  decoration: InputDecoration(labelText: l10n.niuNif),
                 ),
               ],
             ),
@@ -89,7 +91,7 @@ class _ClientFormDialogState extends ConsumerState<ClientFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Annuler'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -142,7 +144,7 @@ class _ClientFormDialogState extends ConsumerState<ClientFormDialog> {
               }
             }
           },
-          child: const Text('Enregistrer'),
+          child: Text(l10n.save),
         ),
       ],
     );

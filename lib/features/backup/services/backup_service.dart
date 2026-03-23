@@ -1,13 +1,11 @@
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:electradesk/core/config/app_data_path_service.dart';
 
 /// Backup and restore database
 class BackupService {
   Future<String> getDbPath() async {
-    final dir = await getApplicationDocumentsDirectory();
-    return p.join(dir.path, 'electradesk.db');
+    return AppDataPathService.getDatabasePath();
   }
 
   /// Export current DB to a file

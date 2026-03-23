@@ -8,7 +8,7 @@
 #define MyAppURL "https://monthenetwork.com"
 #define MyAppExeName "electradesk.exe"
 #define MyAppCopyright "Copyright (C) 2026 MONTHE NETWORK"
-
+; Replace with your Formspree form ID (https://formspree.io) or API endpoint to receive uninstall feedback
 [Setup]
 AppId={{A3F2B1C4-5D6E-7F8A-9B0C-1D2E3F4A5B6C}
 AppName={#MyAppName}
@@ -49,6 +49,7 @@ Name: "startmenuicon"; Description: "Créer un raccourci dans le menu Démarrer"
 Source: "..\build\windows\x64\runner\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\windows\x64\runner\Release\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\windows\x64\runner\Release\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "uninstall_survey.html"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: startmenuicon
@@ -59,4 +60,20 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
+; Remove application files
 Type: filesandirs; Name: "{app}"
+; Remove app data (database, logo, exports) from OS drive (ProgramData)
+Type: filesandirs; Name: "{commonappdata}\ElectraDesk"
+
+[Code]
+procedure InitializeUninstall;
+var
+  SurveyPath: String;
+begin
+  { Open uninstall feedback survey (HTML form) in default browser.
+    User fills the form; responses are sent to MONTHE NETWORK email via Formspree.
+    Configure: Edit uninstall_survey.html - replace YOUR_FORM_ID with your Formspree form ID. }
+  SurveyPath := ExpandConstant('{app}\uninstall_survey.html');
+  if FileExists(SurveyPath) then
+    ShellExec('open', SurveyPath, '', '', SW_SHOWNORMAL);
+end;

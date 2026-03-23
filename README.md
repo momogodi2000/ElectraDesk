@@ -1,4 +1,4 @@
-﻿# ElectraDesk
+# ElectraDesk
 
 **Logiciel de Gestion de Boutique Électronique** by MONTHE NETWORK
 
@@ -36,6 +36,11 @@ flutter build windows
 flutter test
 flutter analyze
 
-## Documentation complète
+## Documentation
 
-Voir docs/DOCUMENTATION.md
+| Fichier | Description |
+|---------|-------------|
+| [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) | Documentation technique complète |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Guide utilisateur |
+| [docs/OPTIMIZATION_ANALYSIS.md](docs/OPTIMIZATION_ANALYSIS.md) | Analyse des optimisations |
+| [docs/BUSINESS_PROMOTION.md](docs/BUSINESS_PROMOTION.md) | Promotion commerciale et marketing |

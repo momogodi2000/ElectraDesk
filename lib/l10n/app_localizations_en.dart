@@ -128,4 +128,214 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get system => 'System';
+
+  @override
+  String get lowStock => 'Low stock';
+
+  @override
+  String get cashBalance => 'Cash balance';
+
+  @override
+  String get newClient => 'New client';
+
+  @override
+  String get editClient => 'Edit client';
+
+  @override
+  String get nameRequired => 'Name *';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get search => 'Search...';
+
+  @override
+  String get modify => 'Modify';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get loyaltyHistory => 'Loyalty / History';
+
+  @override
+  String get deleteClient => 'Delete client';
+
+  @override
+  String deleteClientConfirm(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get loyalty => 'Loyalty';
+
+  @override
+  String get transactionHistory => 'Transaction history';
+
+  @override
+  String get noTransaction => 'No transaction';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get wrongCredentials => 'Invalid credentials';
+
+  @override
+  String get identifier => 'Identifier';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get initialSetup => 'Initial setup';
+
+  @override
+  String get setupDescription =>
+      'Configure your store and create the admin account';
+
+  @override
+  String get shopName => 'Store name *';
+
+  @override
+  String get shopAddress => 'Store address';
+
+  @override
+  String get shopPhone => 'Store phone';
+
+  @override
+  String get advancedOptions => 'Advanced options';
+
+  @override
+  String get shopEmail => 'Store email';
+
+  @override
+  String get niuNif => 'Tax ID (NIU/NIF)';
+
+  @override
+  String get logoReceipt => 'Logo (receipt)';
+
+  @override
+  String get logoSelected => 'Logo selected';
+
+  @override
+  String get adminName => 'Administrator name';
+
+  @override
+  String get loginId => 'Login ID';
+
+  @override
+  String get minChars => 'Minimum 6 characters';
+
+  @override
+  String get configure => 'Configure';
+
+  @override
+  String get shopInfo => 'Store information';
+
+  @override
+  String get dailyReport => 'Daily report';
+
+  @override
+  String get dailyReportSubtitle => 'Email (optional), Google Drive';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get newLogo => 'New logo';
+
+  @override
+  String get currentLogo => 'Current logo';
+
+  @override
+  String get pointOfSale => 'Point of sale';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get logoReceiptShort => 'Logo (receipt)';
+
+  @override
+  String get noProductStock => 'No product in stock';
+
+  @override
+  String get noMovement => 'No movement';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get searchProduct => 'Search product...';
+
+  @override
+  String get cart => 'Cart';
+
+  @override
+  String get emptyCart => 'Empty cart';
+
+  @override
+  String get optionalClient => 'Client (optional)';
+
+  @override
+  String get noClientOption => '-- None --';
+
+  @override
+  String get promoCode => 'Promo code';
+
+  @override
+  String get validateSale => 'Validate sale';
+
+  @override
+  String get noProduct => 'No product';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get stockManagement => 'Stock Management';
+
+  @override
+  String get stockEntry => 'Stock entry';
+
+  @override
+  String get inventory => 'Inventory';
+
+  @override
+  String get movements => 'Movements';
+
+  @override
+  String get stockEntryTitle => 'Stock entry';
+
+  @override
+  String get quantity => 'Quantity *';
+
+  @override
+  String get reason => 'Reason (e.g. Supplier receipt)';
+
+  @override
+  String get validate => 'Validate';
 }

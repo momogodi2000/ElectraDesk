@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
-import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/features/products/data/repositories/product_repository.dart';
 import 'package:electradesk/features/products/presentation/widgets/product_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
@@ -14,8 +14,13 @@ class ProductsPage extends ConsumerStatefulWidget {
 }
 
 class _ProductsPageState extends ConsumerState<ProductsPage> {
+  final _productRepo = ProductRepository();
   List<Product> _products = [];
   bool _loading = true;
+  static const int _pageSize = 50;
+  int _offset = 0;
+  bool _hasMore = true;
+  bool _loadingMore = false;
 
   @override
   void initState() {
@@ -23,13 +28,37 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     _loadProducts();
   }
 
-  Future<void> _loadProducts() async {
-    final db = getIt<AppDatabase>();
-    final list = await db.select(db.products).get();
-    setState(() {
-      _products = list;
-      _loading = false;
-    });
+  Future<void> _loadProducts({bool reset = true}) async {
+    if (reset) {
+      setState(() {
+        _loading = true;
+        _offset = 0;
+        _hasMore = true;
+      });
+    }
+    final list = await _productRepo.getProductsPage(
+      reset ? 0 : _offset,
+      _pageSize,
+    );
+    if (mounted) {
+      setState(() {
+        if (reset) {
+          _products = list;
+        } else {
+          _products.addAll(list);
+        }
+        _offset += list.length;
+        _hasMore = list.length >= _pageSize;
+        _loading = false;
+        _loadingMore = false;
+      });
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    await _loadProducts(reset: false);
   }
 
   @override
@@ -78,8 +107,27 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                 )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
-                  itemCount: _products.length,
+                  itemCount: _products.length + (_hasMore ? 1 : 0),
                   itemBuilder: (context, index) {
+                    if (index >= _products.length) {
+                      if (_loadingMore) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: OutlinedButton(
+                            onPressed: _loadMore,
+                            child: const Text('Charger plus'),
+                          ),
+                        ),
+                      );
+                    }
                     final p = _products[index];
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),

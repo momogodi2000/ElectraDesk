@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/constants/app_constants.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
-import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
 import 'package:electradesk/features/loyalty/data/loyalty_service.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
 import 'package:electradesk/features/pos/services/invoice_ticket_service.dart';
 import 'package:electradesk/features/clients/data/client_repository.dart';
+import 'package:electradesk/features/products/data/repositories/product_repository.dart';
 import 'package:electradesk/features/promotions/data/promotion_repository.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
@@ -21,13 +21,16 @@ class PosPage extends ConsumerStatefulWidget {
 
 class _PosPageState extends ConsumerState<PosPage> {
   final _posService = PosService();
+  final _productRepo = ProductRepository();
   final List<PosCartItem> _cart = [];
   List<Product> _products = [];
   String _searchQuery = '';
+  String _searchDebounced = '';
   String _paymentMode = AppConstants.paymentModes.first;
   bool _loading = true;
   bool _validating = false;
   final _promoCodeController = TextEditingController();
+  final _searchController = TextEditingController();
   double _discountValue = 0;
   String _discountType = 'pct';
   int? _clientId;
@@ -38,7 +41,7 @@ class _PosPageState extends ConsumerState<PosPage> {
   @override
   void initState() {
     super.initState();
-    _loadProducts();
+    _loadProducts('');
     _loadClients();
   }
 
@@ -47,24 +50,26 @@ class _PosPageState extends ConsumerState<PosPage> {
     setState(() {});
   }
 
-  Future<void> _loadProducts() async {
-    final db = getIt<AppDatabase>();
+  Future<void> _loadProducts(String query) async {
     setState(() => _loading = true);
-    final list = await db.select(db.products).get();
-    setState(() {
-      _products = list.where((p) => p.status == 'actif').toList();
-      _loading = false;
-    });
+    final list = await _productRepo.searchProductsSql(query, limit: 100);
+    if (mounted) {
+      setState(() {
+        _products = list;
+        _loading = false;
+      });
+    }
   }
 
-  List<Product> get _filteredProducts {
-    if (_searchQuery.isEmpty) return _products;
-    final q = _searchQuery.toLowerCase();
-    return _products.where((p) {
-      return p.designation.toLowerCase().contains(q) ||
-          p.ref.toLowerCase().contains(q) ||
-          p.brand.toLowerCase().contains(q);
-    }).toList();
+  void _onSearchChanged(String value) {
+    _searchQuery = value;
+    setState(() {});
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted && _searchQuery == value && _searchDebounced != value) {
+        _searchDebounced = value;
+        _loadProducts(value);
+      }
+    });
   }
 
   void _addToCart(Product p, {int qty = 1}) {
@@ -113,6 +118,7 @@ class _PosPageState extends ConsumerState<PosPage> {
   @override
   void dispose() {
     _promoCodeController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -351,7 +357,8 @@ class _PosPageState extends ConsumerState<PosPage> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: TextField(
-                    onChanged: (v) => setState(() => _searchQuery = v),
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
                     decoration: InputDecoration(
                       hintText: 'Rechercher un produit...',
                       prefixIcon: const Icon(Icons.search),
@@ -366,6 +373,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                       ? const Center(child: CircularProgressIndicator())
                       : GridView.builder(
                           padding: const EdgeInsets.all(16),
+                          cacheExtent: 500,
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 4,
@@ -373,9 +381,9 @@ class _PosPageState extends ConsumerState<PosPage> {
                             crossAxisSpacing: 12,
                             childAspectRatio: 0.8,
                           ),
-                          itemCount: _filteredProducts.length,
+                          itemCount: _products.length,
                           itemBuilder: (context, i) {
-                            final p = _filteredProducts[i];
+                            final p = _products[i];
                             return _ProductCard(
                               product: p,
                               onTap: () => _addToCart(p),

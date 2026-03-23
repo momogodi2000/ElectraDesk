@@ -4,6 +4,7 @@ import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/clients/data/client_repository.dart';
 import 'package:electradesk/features/clients/presentation/widgets/client_form_dialog.dart';
 import 'package:electradesk/features/loyalty/data/loyalty_service.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class ClientsPage extends ConsumerStatefulWidget {
@@ -77,6 +78,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
   Future<void> _showLoyaltyHistory(Client c) async {
     final history = await _loyaltyService.getClientHistory(c.id);
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -84,7 +86,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
           children: [
             const Icon(Icons.card_giftcard),
             const SizedBox(width: 8),
-            Text('Fidélité - ${c.name}'),
+            Text('${l10n.loyalty} - ${c.name}'),
           ],
         ),
         content: SizedBox(
@@ -101,14 +103,14 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Historique des transactions',
+                  l10n.transactionHistory,
                   style: Theme.of(ctx).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 200,
                   child: history.isEmpty
-                      ? const Center(child: Text('Aucune transaction'))
+                      ? Center(child: Text(l10n.noTransaction))
                       : ListView.builder(
                           itemCount: history.length,
                           itemBuilder: (_, i) {
@@ -144,7 +146,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Fermer'),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -152,20 +154,21 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
   }
 
   Future<void> _confirmDelete(Client c) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer le client'),
-        content: Text('Supprimer ${c.name} ?'),
+        title: Text(l10n.deleteClient),
+        content: Text(l10n.deleteClientConfirm(c.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -178,13 +181,14 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      title: 'Clients',
+      title: l10n.clients,
       actions: [
         IconButton(
           icon: const Icon(Icons.add),
           onPressed: () => _showForm(),
-          tooltip: 'Nouveau client',
+          tooltip: l10n.newClient,
         ),
       ],
       child: Column(
@@ -194,7 +198,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Rechercher...',
+                hintText: l10n.search,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -209,7 +213,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                 : _filtered.isEmpty
                     ? Center(
                         child: Text(
-                          'Aucun client',
+                          l10n.noClient,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       )
@@ -262,35 +266,35 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                                   if (v == 'delete') _confirmDelete(c);
                                 },
                                 itemBuilder: (_) => [
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'edit',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.edit),
-                                        SizedBox(width: 8),
-                                        Text('Modifier'),
+                                        const Icon(Icons.edit),
+                                        const SizedBox(width: 8),
+                                        Text(l10n.modify),
                                       ],
                                     ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'loyalty',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.card_giftcard),
-                                        SizedBox(width: 8),
-                                        Text('Fidélité / Historique'),
+                                        const Icon(Icons.card_giftcard),
+                                        const SizedBox(width: 8),
+                                        Text(l10n.loyaltyHistory),
                                       ],
                                     ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'delete',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.delete, color: Colors.red),
-                                        SizedBox(width: 8),
-                                        Text('Supprimer',
+                                        const Icon(Icons.delete, color: Colors.red),
+                                        const SizedBox(width: 8),
+                                        Text(l10n.delete,
                                             style:
-                                                TextStyle(color: Colors.red)),
+                                                const TextStyle(color: Colors.red)),
                                       ],
                                     ),
                                   ),

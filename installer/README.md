@@ -10,6 +10,21 @@ Scripts et configurations pour créer les installateurs ElectraDesk sur Windows,
 - **Site:** https://monthenetwork.com
 - **Description:** Logiciel de gestion de boutique électronique
 
+## Emplacement des données
+
+Au premier lancement, ElectraDesk crée ses données sur le disque du système d'exploitation :
+- **Windows** : `C:\ProgramData\ElectraDesk\` (base de données, logo, exports)
+- Données **hors** du dossier Documents utilisateur
+
+## Désinstallation
+
+Lors de la désinstallation :
+1. Une page de feedback s'ouvre dans le navigateur (questionnaire HTML)
+2. L'application est supprimée
+3. Les données (`C:\ProgramData\ElectraDesk\`) sont supprimées
+
+**Configurer le feedback** : Éditer `uninstall_survey.html`, remplacer `YOUR_FORM_ID` par votre ID Formspree (https://formspree.io). Les réponses seront envoyées à votre email.
+
 ## Windows
 
 ### Build Prerequisites

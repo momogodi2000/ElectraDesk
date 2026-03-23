@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectraDesk - Pourquoi désinstallez-vous ?</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; max-width: 500px; margin: 40px auto; padding: 24px; }
+    h2 { color: #1565C0; }
+    label { display: block; margin-top: 16px; font-weight: 500; }
+    select, textarea, input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    textarea { min-height: 80px; resize: vertical; }
+    button { background: #1565C0; color: white; border: none; padding: 12px 24px; cursor: pointer; margin-top: 20px; font-size: 14px; }
+    button:hover { background: #0D47A1; }
+    .note { font-size: 12px; color: #666; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>ElectraDesk - Retour d'expérience</h2>
+  <p>Merci de prendre quelques secondes pour nous dire pourquoi vous désinstallez ElectraDesk. Vos retours nous aident à améliorer le logiciel.</p>
+
+  <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+    <input type="hidden" name="_subject" value="ElectraDesk - Retour désinstallation">
+    <input type="hidden" name="app" value="ElectraDesk">
+    <input type="hidden" name="version" value="1.0.0">
+
+    <label>Raison principale :</label>
+    <select name="reason" required>
+      <option value="">-- Choisir --</option>
+      <option value="Application trop complexe">Application trop complexe</option>
+      <option value="Manque de fonctionnalités">Manque de fonctionnalités</option>
+      <option value="Problèmes techniques">Problèmes techniques</option>
+      <option value="Prix / Coût">Prix / Coût</option>
+      <option value="Autre solution">J'utilise une autre solution</option>
+      <option value="Plus besoin">Je n'en ai plus besoin</option>
+      <option value="Autre">Autre</option>
+    </select>
+
+    <label>Commentaires (optionnel) :</label>
+    <textarea name="comments" placeholder="Décrivez votre expérience..."></textarea>
+
+    <label>Votre email (optionnel, pour vous recontacter) :</label>
+    <input type="email" name="email" placeholder="email@exemple.com">
+
+    <button type="submit">Envoyer et continuer</button>
+  </form>
+
+  <p class="note">Cette fenêtre s'ouvre au début de la désinstallation. Vous pouvez fermer cette page après envoi. La désinstallation continuera indépendamment.</p>
+
+  <p class="note"><strong>Configuration MONTHE NETWORK :</strong> Remplacez YOUR_FORM_ID dans ce fichier par votre ID Formspree (https://formspree.io). Les réponses seront envoyées à votre email.</p>
+</body>
+</html>

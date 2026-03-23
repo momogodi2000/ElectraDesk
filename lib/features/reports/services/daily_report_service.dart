@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:electradesk/core/config/app_data_path_service.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
-import 'package:path_provider/path_provider.dart';
 
 /// Service for generating daily PDF reports
 class DailyReportService {
@@ -57,7 +57,7 @@ class DailyReportService {
       ),
     );
 
-    final dir = outputDirectory ?? await getApplicationDocumentsDirectory();
+    final dir = outputDirectory ?? await AppDataPathService.getAppDataDirectory();
     final path = '${dir.path}/rapport_${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}.pdf';
     final file = File(path);
     await file.writeAsBytes(await pdf.save());

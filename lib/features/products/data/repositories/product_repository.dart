@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
 
@@ -9,16 +10,37 @@ class ProductRepository {
   Future<Product?> getProductById(int id) =>
       (_db.select(_db.products)..where((p) => p.id.equals(id))).getSingleOrNull();
 
+  /// SQL-based search - no full table load. Use for POS and large catalogs.
+  Future<List<Product>> searchProductsSql(String query, {int limit = 100}) async {
+    if (query.trim().isEmpty) {
+      return (_db.select(_db.products)
+            ..where((p) => p.status.equals('actif'))
+            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+            ..limit(limit))
+          .get();
+    }
+    final escaped = query.trim().replaceAll('%', '\\%').replaceAll('_', '\\_');
+    final q = '%$escaped%';
+    return (_db.select(_db.products)
+          ..where((p) =>
+              p.status.equals('actif') &
+              (p.designation.like(q) | p.ref.like(q) | p.brand.like(q)))
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+          ..limit(limit))
+        .get();
+  }
+
   Future<List<Product>> searchProducts(String query) async {
     if (query.isEmpty) return getAllProducts();
-    final q = query.toLowerCase();
-    final all = await getAllProducts();
-    return all.where((p) {
-      return p.designation.toLowerCase().contains(q) ||
-          p.ref.toLowerCase().contains(q) ||
-          (p.brand.toLowerCase().contains(q));
-    }).toList();
+    return searchProductsSql(query, limit: 500);
   }
+
+  /// Paginated products for catalog (e.g. 50 per page).
+  Future<List<Product>> getProductsPage(int offset, int limit) =>
+      (_db.select(_db.products)
+            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+            ..limit(limit, offset: offset))
+          .get();
 
   Future<List<Product>> getProductsByCategory(int categoryId) =>
       (_db.select(_db.products)

@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:electradesk/core/config/app_data_path_service.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/keyboard/keyboard_mode_provider.dart';
 import 'package:electradesk/core/locale/locale_provider.dart';
@@ -105,19 +106,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             title: Text(l10n.keyboard),
             subtitle: Text(
               ref.watch(keyboardModeProvider)
-                  ? 'Clavier virtuel de l\'app'
-                  : 'Clavier du périphérique',
+                  ? l10n.appVirtualKeyboard
+                  : l10n.deviceKeyboard,
             ),
             trailing: DropdownButton<bool>(
               value: ref.watch(keyboardModeProvider),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: true,
-                  child: Text('Clavier virtuel'),
+                  child: Text(l10n.appVirtualKeyboard),
                 ),
                 DropdownMenuItem(
                   value: false,
-                  child: Text('Clavier du périphérique'),
+                  child: Text(l10n.deviceKeyboard),
                 ),
               ],
               onChanged: (v) {
@@ -130,7 +131,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.palette_outlined),
-            title: const Text('Thème de l\'application'),
+            title: Text(l10n.theme),
             subtitle: Text(_themeModeLabel(ref.watch(themeModeProvider), l10n)),
             trailing: DropdownButton<ThemeMode>(
               value: ref.watch(themeModeProvider),
@@ -149,14 +150,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.store),
-            title: const Text('Informations boutique'),
-            subtitle: Text(_shopName.isEmpty ? 'Nom, adresse, logo...' : _shopName),
+            title: Text(l10n.shopInfo),
+            subtitle: Text(_shopName.isEmpty ? '...' : _shopName),
             onTap: () => _showShopConfigDialog(),
           ),
           ListTile(
             leading: const Icon(Icons.email),
-            title: const Text('Rapport quotidien'),
-            subtitle: const Text('Email (optionnel), Google Drive'),
+            title: Text(l10n.dailyReport),
+            subtitle: Text(l10n.dailyReportSubtitle),
             onTap: () => context.push('/settings/report-config'),
           ),
         ],
@@ -165,6 +166,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _showShopConfigDialog() async {
+    final l10n = AppLocalizations.of(context)!;
     final nameCtrl = TextEditingController(text: _shopName);
     final addressCtrl = TextEditingController(text: _shopAddress);
     final phoneCtrl = TextEditingController(text: _shopPhone);
@@ -177,57 +179,57 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Informations boutique'),
+          title: Text(l10n.shopInfo),
           content: SingleChildScrollView(
             child: SizedBox(
               width: 400,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextField(
+                  AppTextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom de la boutique *',
-                      prefixIcon: Icon(Icons.store),
+                    decoration: InputDecoration(
+                      labelText: l10n.shopName,
+                      prefixIcon: const Icon(Icons.store),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  TextField(
+                  AppTextField(
                     controller: addressCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Adresse',
-                      prefixIcon: Icon(Icons.location_on),
+                    decoration: InputDecoration(
+                      labelText: l10n.address,
+                      prefixIcon: const Icon(Icons.location_on),
                     ),
                     maxLines: 2,
                   ),
                   const SizedBox(height: 12),
-                  TextField(
+                  AppTextField(
                     controller: phoneCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Téléphone',
-                      prefixIcon: Icon(Icons.phone),
+                    decoration: InputDecoration(
+                      labelText: l10n.phone,
+                      prefixIcon: const Icon(Icons.phone),
                     ),
                     keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: 12),
-                  TextField(
+                  AppTextField(
                     controller: emailCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email),
+                    decoration: InputDecoration(
+                      labelText: l10n.email,
+                      prefixIcon: const Icon(Icons.email),
                     ),
                     keyboardType: TextInputType.emailAddress,
                   ),
                   const SizedBox(height: 12),
-                  TextField(
+                  AppTextField(
                     controller: niuCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'NIU / NIF',
-                      prefixIcon: Icon(Icons.badge),
+                    decoration: InputDecoration(
+                      labelText: l10n.niuNif,
+                      prefixIcon: const Icon(Icons.badge),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Logo (ticket de caisse)', style: TextStyle(fontSize: 12)),
+                  Text(l10n.logoReceiptShort, style: const TextStyle(fontSize: 12)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -242,13 +244,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           }
                         },
                         icon: const Icon(Icons.image, size: 18),
-                        label: const Text('Choisir'),
+                        label: Text(l10n.choose),
                       ),
                       if (pickedPath != null || newLogoPath != null)
                         Padding(
                           padding: const EdgeInsets.only(left: 8),
                           child: Text(
-                            pickedPath != null ? 'Nouveau logo' : 'Logo actuel',
+                            pickedPath != null ? l10n.newLogo : l10n.currentLogo,
                             style: const TextStyle(fontSize: 12, color: Colors.green),
                           ),
                         ),
@@ -266,11 +268,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Enregistrer'),
+              child: Text(l10n.save),
             ),
           ],
         ),
@@ -294,11 +296,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             SettingsCompanion.insert(key: 'shop_niu', value: niuCtrl.text.trim()),
           );
       if (pickedPath != null) {
-        final appDir = await getApplicationDocumentsDirectory();
-        final logoDir = Directory('${appDir.path}/electradesk_logo');
-        if (!await logoDir.exists()) await logoDir.create(recursive: true);
+        final logoDirPath = await AppDataPathService.getLogoDirectoryPath();
         final ext = p.extension(pickedPath!) == '' ? '.png' : p.extension(pickedPath!);
-        final destPath = '${logoDir.path}/logo$ext';
+        final destPath = '$logoDirPath/logo$ext';
         await File(pickedPath!).copy(destPath);
         await db.into(db.settings).insertOnConflictUpdate(
               SettingsCompanion.insert(key: 'shop_logo_path', value: destPath),

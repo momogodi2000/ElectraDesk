@@ -8,9 +8,10 @@ class StockRepository {
   Future<List<Product>> getProductsWithStock() =>
       _db.select(_db.products).get();
 
-  Future<List<StockMovement>> getMovements({int? productId}) async {
+  Future<List<StockMovement>> getMovements({int? productId, int limit = 500}) async {
     var q = _db.select(_db.stockMovements)
-      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]);
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+      ..limit(limit);
     if (productId != null) {
       q = q..where((m) => m.productId.equals(productId));
     }

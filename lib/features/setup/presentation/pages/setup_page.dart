@@ -7,9 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:electradesk/core/config/app_data_path_service.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_text_field.dart';
 
 /// Initial setup page - creates first admin user when no users exist
@@ -118,11 +119,9 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             );
       }
       if (_logoPath != null && _logoPath!.isNotEmpty) {
-        final appDir = await getApplicationDocumentsDirectory();
-        final logoDir = Directory('${appDir.path}/electradesk_logo');
-        if (!await logoDir.exists()) await logoDir.create(recursive: true);
+        final logoDirPath = await AppDataPathService.getLogoDirectoryPath();
         final ext = p.extension(_logoPath!) == '' ? '.png' : p.extension(_logoPath!);
-        final destPath = '${logoDir.path}/logo$ext';
+        final destPath = '$logoDirPath/logo$ext';
         await File(_logoPath!).copy(destPath);
         await db.into(db.settings).insertOnConflictUpdate(
               SettingsCompanion.insert(
@@ -139,7 +138,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text('${AppLocalizations.of(context)!.error}: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -153,6 +152,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -172,31 +172,31 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Configuration initiale',
+                    l10n.initialSetup,
                     style: Theme.of(context).textTheme.headlineMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Configurez votre boutique et créez le compte administrateur',
+                    l10n.setupDescription,
                     style: Theme.of(context).textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
                   AppTextField(
                     controller: _shopNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom de la boutique *',
-                      prefixIcon: Icon(Icons.store),
+                    decoration: InputDecoration(
+                      labelText: l10n.shopName,
+                      prefixIcon: const Icon(Icons.store),
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                        (v == null || v.isEmpty) ? l10n.requiredField : null,
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _shopAddressController,
-                    decoration: const InputDecoration(
-                      labelText: 'Adresse de la boutique',
+                    decoration: InputDecoration(
+                      labelText: l10n.shopAddress,
                       prefixIcon: Icon(Icons.location_on),
                     ),
                     maxLines: 2,
@@ -204,8 +204,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _shopPhoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'Téléphone de la boutique',
+                    decoration: InputDecoration(
+                      labelText: l10n.shopPhone,
                       prefixIcon: Icon(Icons.phone),
                     ),
                   ),
@@ -219,16 +219,16 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                           children: [
                             AppTextField(
                               controller: _shopEmailController,
-                              decoration: const InputDecoration(
-                                labelText: 'Email de la boutique',
+                              decoration: InputDecoration(
+                                labelText: l10n.shopEmail,
                                 prefixIcon: Icon(Icons.email),
                               ),
                             ),
                             const SizedBox(height: 12),
                             AppTextField(
                               controller: _shopNiuController,
-                              decoration: const InputDecoration(
-                                labelText: 'NIU / NIF (numéro fiscal)',
+                              decoration: InputDecoration(
+                                labelText: l10n.niuNif,
                                 prefixIcon: Icon(Icons.badge),
                               ),
                             ),
@@ -251,41 +251,41 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                           }
                         },
                         icon: const Icon(Icons.image),
-                        label: Text(_logoPath != null ? 'Logo sélectionné' : 'Logo (facturation)'),
+                        label: Text(_logoPath != null ? l10n.logoSelected : l10n.logoReceipt),
                       ),
                       if (_logoPath != null)
                         IconButton(
                           icon: const Icon(Icons.close),
                           onPressed: () => setState(() => _logoPath = null),
-                          tooltip: 'Supprimer',
+                          tooltip: l10n.delete,
                         ),
                     ],
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _adminNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom de l\'administrateur',
+                    decoration: InputDecoration(
+                      labelText: l10n.adminName,
                       prefixIcon: Icon(Icons.person),
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                        (v == null || v.isEmpty) ? l10n.requiredField : null,
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _loginController,
-                    decoration: const InputDecoration(
-                      labelText: 'Identifiant de connexion',
+                    decoration: InputDecoration(
+                      labelText: l10n.loginId,
                       prefixIcon: Icon(Icons.badge),
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                        (v == null || v.isEmpty) ? l10n.requiredField : null,
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _passwordController,
                     decoration: InputDecoration(
-                      labelText: 'Mot de passe',
+                      labelText: l10n.password,
                       prefixIcon: const Icon(Icons.lock),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -301,8 +301,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                     ),
                     obscureText: _obscurePassword,
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Obligatoire';
-                      if (v.length < 6) return 'Minimum 6 caractères';
+                      if (v == null || v.isEmpty) return l10n.requiredField;
+                      if (v.length < 6) return l10n.minChars;
                       return null;
                     },
                   ),
@@ -315,7 +315,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                             width: 24,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Configurer'),
+                        : Text(l10n.configure),
                   ),
                 ],
               ),

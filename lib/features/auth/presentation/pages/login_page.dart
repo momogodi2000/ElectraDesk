@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_text_field.dart';
 import '../providers/auth_provider.dart';
 
@@ -42,8 +43,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           context.go('/');
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Identifiants incorrects'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.wrongCredentials),
               backgroundColor: Colors.red,
             ),
           );
@@ -58,6 +59,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -77,25 +79,25 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Connexion',
+                    l10n.login,
                     style: Theme.of(context).textTheme.headlineMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
                   AppTextField(
                     controller: _loginController,
-                    decoration: const InputDecoration(
-                      labelText: 'Identifiant',
-                      prefixIcon: Icon(Icons.person),
+                    decoration: InputDecoration(
+                      labelText: l10n.identifier,
+                      prefixIcon: const Icon(Icons.person),
                     ),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                        (v == null || v.isEmpty) ? l10n.requiredField : null,
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _passwordController,
                     decoration: InputDecoration(
-                      labelText: 'Mot de passe',
+                      labelText: l10n.password,
                       prefixIcon: const Icon(Icons.lock),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -112,7 +114,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     obscureText: _obscurePassword,
                     onSubmitted: (_) => _handleLogin(),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obligatoire' : null,
+                        (v == null || v.isEmpty) ? l10n.requiredField : null,
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
@@ -123,7 +125,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             width: 24,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Se connecter'),
+                        : Text(l10n.signIn),
                   ),
                 ],
               ),

@@ -5,6 +5,7 @@ import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
 import 'package:electradesk/features/products/data/repositories/product_repository.dart';
 import 'package:electradesk/features/stock/data/stock_repository.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class StockPage extends ConsumerStatefulWidget {
@@ -257,6 +258,7 @@ class _StockPageState extends ConsumerState<StockPage> {
   }
 
   Widget _buildProductsList() {
+    final l10n = AppLocalizations.of(context)!;
     if (_products.isEmpty) {
       return Center(
         child: Column(
@@ -265,7 +267,7 @@ class _StockPageState extends ConsumerState<StockPage> {
             Icon(Icons.inventory_2, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              'Aucun produit en stock',
+              l10n.noProductStock,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ],
@@ -295,8 +297,9 @@ class _StockPageState extends ConsumerState<StockPage> {
   }
 
   Widget _buildMovementsList() {
+    final l10n = AppLocalizations.of(context)!;
     if (_movements.isEmpty) {
-      return const Center(child: Text('Aucun mouvement'));
+      return Center(child: Text(l10n.noMovement));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
