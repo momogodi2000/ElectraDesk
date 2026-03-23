@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/test_database.dart';
 
 void main() {
@@ -9,7 +9,7 @@ void main() {
       final db = await createTestDatabase();
       addTearDown(() => db.close());
 
-      expect(db.schemaVersion, 4);
+      expect(db.schemaVersion, 6);
       expect(db.migration, isNotNull);
 
       final cats = await db.select(db.categories).get();

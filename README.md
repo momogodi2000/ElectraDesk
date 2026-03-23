@@ -1,40 +1,131 @@
 # ElectraDesk
 
-**Logiciel de Gestion de Boutique Électronique** by MONTHE NETWORK
+ElectraDesk est une application Flutter desktop (offline-first) pour la gestion complète d'une boutique d'électronique: POS, stock, clients, rapports, impression de tickets et étiquettes.
 
-ElectraDesk est une application de caisse et gestion de stock pour boutiques d'électronique, conçue pour Windows avec Flutter.
+## Project Overview
 
-## Fonctionnalités principales
+- Offline-first avec SQLite (Drift), sans backend obligatoire
+- Flux POS orienté productivité caisse (clavier/scanner)
+- Gestion catalogue produits, stock et alertes
+- Reporting PDF, envoi email SMTP optionnel, sauvegarde Drive optionnelle
 
-- **Point de vente (POS)** : Encaissement, panier, modes de paiement (Espèces, MTN MoMo, Orange Money, virement, crédit)
-- **Gestion des produits** : Catalogue, catégories, stock, alertes de seuil
-- **Clients** : Fiche client, crédit, points de fidélité
-- **Rapports** : Rapport quotidien PDF, envoi par email (SMTP optionnel), sauvegarde Google Drive
-- **Caisse** : Ouverture/fermeture de caisse, mouvements
-- **Facturation** : Tickets professionnels avec QR code, logo boutique, statut PAYÉ, détail commande
-- **Paramètres** : Informations boutique (nom, adresse, téléphone, logo), configuration des rapports
+## Architecture
 
-## Prérequis
+L'application suit une architecture modulaire:
 
-- Flutter SDK ^3.11.0
-- Windows 10/11 (application desktop)
+- `lib/core`: configuration, base de données, DI, services transverses
+- `lib/features/*`: modules métier par domaine (POS, produits, clients, etc.)
+- `lib/shared`: widgets partagés et composants UI communs
+- `lib/app`: bootstrap applicatif et routing
 
-## Installation
+Flux principal:
+`UI (pages/widgets) -> data services/repositories -> Drift (SQLite local)`
 
-1. Cloner le dépôt et entrer dans le dossier
-2. Créer un fichier .env à la racine (voir .env.example) - l'envoi d'email est optionnel
-3. flutter pub get
-4. dart run build_runner build --delete-conflicting-outputs
-5. flutter run -d windows
+## QR / Barcode System
 
-## Build
+Le module produit supporte désormais:
 
-flutter build windows
+- `barcode` (EAN-13 recommandé, généré automatiquement)
+- `qrCode` (payload QR optionnel)
 
-## Tests et analyse
+Principes:
 
-flutter test
+- Génération automatique à la création d'un produit
+- Persistance locale SQLite
+- Index de performance pour lookup rapide en caisse:
+  - `idx_products_barcode`
+  - `idx_products_qr_code`
+
+## POS Workflow With Scan Integration
+
+Le POS supporte un workflow scanner-first:
+
+- Champ scan dédié en autofocus continu (USB scanner clavier)
+- Validation scanner: code + Entrée
+- Lookup immédiat produit par `barcode` ou `qrCode`
+- Ajout automatique au panier
+- Feedback visuel + sonore (succès/échec)
+- **Scan caméra**: sur Android/iOS, le bouton caméra ouvre un scanner live (`mobile_scanner`); sur Windows, fallback dialog de saisie manuelle du code
+
+Objectif opérationnel: minimiser les interactions souris en caisse.
+
+## Label Printing Module
+
+Le module étiquettes produit est intégré:
+
+- Prévisualisation PDF avant impression
+- Impression unitaire (par produit) ou en lot (page catalogue)
+- Contenu étiquette:
+  - Nom produit
+  - Prix (XAF/FCFA)
+  - Code-barres
+  - QR code (si présent)
+
+## Database Strategy (Dev vs Production)
+
+L'emplacement de la base de données dépend de l'environnement:
+
+| Mode | Chemin |
+|------|--------|
+| **Développement** (`kDebugMode`) | `C:\Users\<USER>\Documents\ElectraDesk\dev\` (Windows) ou équivalent sur autres plateformes |
+| **Production** (release .exe) | `C:\ProgramData\ElectraDesk\` (Windows) ou répertoire documents applicatif |
+
+La séparation permet: tests sans polluer le projet, inspection manuelle en dev, et données de production persistantes et nettoyables à la désinstallation.
+
+## Setup / Onboarding
+
+Au premier lancement (aucun utilisateur), l'écran de configuration initiale permet de définir:
+
+- Informations boutique: nom, adresse, téléphone, email
+- **Informations légales**: pays, NIU/NIF, RCCM, TVA (adaptées au pays sélectionné)
+- Logo (optionnel)
+- Compte administrateur
+
+Ces données alimentent les **tickets de caisse** et les rapports de manière automatique.
+
+## Legal Compliance & Receipt System
+
+Le module **Business Profile** (table `business_profiles`) stocke:
+
+- Nom boutique, propriétaire, coordonnées, adresse, pays
+- Numéros légaux: NIU/NIF, RCCM, TVA (optionnels selon pays)
+
+Les **tickets/factures** générés incluent automatiquement:
+
+- Logo, nom boutique, adresse, téléphone, email
+- NIU/NIF, RCCM, TVA, pays
+- Date/heure, caissier, détail des lignes, totaux HT/TVA/TTC, mode de paiement
+
+Layout optimisé pour imprimantes thermiques (58mm/80mm) et A4.
+
+## Setup
+
+```bash
+flutter clean
+flutter pub get
 flutter analyze
+flutter test
+```
+
+Pour Drift après modifications de schéma:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## Supported Hardware
+
+- Barcode scanner USB (keyboard emulation)
+- **Scanner caméra** (Android/iOS) via `mobile_scanner` pour scan live
+- Thermal printers (58mm/80mm) pour tickets
+- Imprimantes standard (A4) pour étiquettes PDF
+
+## Contribution Guidelines
+
+- Respecter l'architecture modulaire existante
+- Éviter les refactors non nécessaires
+- Ajouter/mettre à jour les tests avec chaque évolution métier
+- Garantir `flutter analyze` propre et tests verts avant merge
 
 ## Documentation
 

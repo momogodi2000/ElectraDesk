@@ -11,6 +11,12 @@ import 'package:electradesk/features/pos/data/pos_service.dart';
 
 /// Generates and prints professional invoice tickets
 class InvoiceTicketService {
+  Future<BusinessProfile?> _getBusinessProfile() async {
+    final db = getIt<AppDatabase>();
+    return (db.select(db.businessProfiles)..where((b) => b.id.equals(1)))
+        .getSingleOrNull();
+  }
+
   Future<String?> _getSetting(String key) async {
     final db = getIt<AppDatabase>();
     final settings = await db.select(db.settings).get();
@@ -59,11 +65,17 @@ class InvoiceTicketService {
     required List<PosCartItem> items,
     required DateTime createdAt,
   }) async {
-    final shopName = await _getShopName();
-    final shopAddress = await _getShopAddress();
-    final shopPhone = await _getShopPhone();
-    final shopEmail = await _getShopEmail();
-    final shopNiu = await _getShopNiu();
+    final bp = await _getBusinessProfile();
+
+    final shopName = bp?.shopName ?? await _getShopName();
+    final shopAddress = bp?.address ?? await _getShopAddress();
+    final shopPhone = bp?.phone ?? await _getShopPhone();
+    final shopEmail = bp?.email ?? await _getShopEmail();
+    final shopNiu = bp?.taxNumber ?? await _getShopNiu();
+
+    final shopCountry = bp?.country ?? 'CM';
+    final shopRccm = bp?.businessRegistrationNumber;
+    final shopVat = bp?.vatNumber;
     final logoPath = await _getShopLogoPath();
 
     pw.ImageProvider? logoImage;
@@ -112,7 +124,22 @@ class InvoiceTicketService {
             if (shopEmail.isNotEmpty)
               pw.Text(shopEmail, style: const pw.TextStyle(fontSize: 9)),
             if (shopNiu.isNotEmpty)
-              pw.Text('NIU/NIF: $shopNiu', style: const pw.TextStyle(fontSize: 8)),
+              pw.Text('NIU/NIF: $shopNiu',
+                  style: const pw.TextStyle(fontSize: 8)),
+            pw.Text(
+              'Pays: $shopCountry',
+              style: const pw.TextStyle(fontSize: 8),
+            ),
+            if (shopRccm != null && shopRccm.trim().isNotEmpty)
+              pw.Text(
+                'RCCM: ${shopRccm.trim()}',
+                style: const pw.TextStyle(fontSize: 8),
+              ),
+            if (shopVat != null && shopVat.trim().isNotEmpty)
+              pw.Text(
+                'TVA: ${shopVat.trim()}',
+                style: const pw.TextStyle(fontSize: 8),
+              ),
             pw.SizedBox(height: 8),
             pw.Divider(thickness: 1),
             pw.Text(

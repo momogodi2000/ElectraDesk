@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -13,11 +14,29 @@ class AppDataPathService {
   static Future<Directory> getAppDataDirectory() async {
     Directory dir;
     if (Platform.isWindows) {
-      final programData = Platform.environment['ProgramData'] ?? r'C:\ProgramData';
-      dir = Directory(p.join(programData, _appDataFolder));
+      if (kDebugMode) {
+        try {
+          final docs = await getApplicationDocumentsDirectory();
+          // Dev DB: C:\Users\<USER>\Documents\ElectraDesk\dev\
+          dir = Directory(p.join(docs.path, _appDataFolder, 'dev'));
+        } catch (_) {
+          // Unit tests may run without `path_provider` plugin registration.
+          // Keep tests hermetic by using a temp fallback.
+          dir = Directory(p.join(Directory.systemTemp.path, _appDataFolder, 'dev'));
+        }
+      } else {
+        // Prod DB: C:\ProgramData\ElectraDesk\
+        final programData = Platform.environment['ProgramData'] ?? r'C:\ProgramData';
+        dir = Directory(p.join(programData, _appDataFolder));
+      }
     } else {
-      final base = await getApplicationDocumentsDirectory();
-      dir = Directory(p.join(base.path, _appDataFolder));
+      try {
+        final base = await getApplicationDocumentsDirectory();
+        // Keep behavior identical on non-Windows platforms.
+        dir = Directory(p.join(base.path, _appDataFolder));
+      } catch (_) {
+        dir = Directory(p.join(Directory.systemTemp.path, _appDataFolder));
+      }
     }
     if (!await dir.exists()) {
       await dir.create(recursive: true);

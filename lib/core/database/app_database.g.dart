@@ -283,6 +283,26 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _qrCodeMeta = const VerificationMeta('qrCode');
+  @override
+  late final GeneratedColumn<String> qrCode = GeneratedColumn<String>(
+    'qr_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta(
     'categoryId',
   );
@@ -456,6 +476,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   List<GeneratedColumn> get $columns => [
     id,
     ref,
+    barcode,
+    qrCode,
     categoryId,
     designation,
     brand,
@@ -495,6 +517,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       );
     } else if (isInserting) {
       context.missing(_refMeta);
+    }
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
+      );
+    }
+    if (data.containsKey('qr_code')) {
+      context.handle(
+        _qrCodeMeta,
+        qrCode.isAcceptableOrUnknown(data['qr_code']!, _qrCodeMeta),
+      );
     }
     if (data.containsKey('category_id')) {
       context.handle(
@@ -648,6 +682,14 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}ref'],
       )!,
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      ),
+      qrCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}qr_code'],
+      ),
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}category_id'],
@@ -724,6 +766,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
 class Product extends DataClass implements Insertable<Product> {
   final int id;
   final String ref;
+  final String? barcode;
+  final String? qrCode;
   final int? categoryId;
   final String designation;
   final String brand;
@@ -743,6 +787,8 @@ class Product extends DataClass implements Insertable<Product> {
   const Product({
     required this.id,
     required this.ref,
+    this.barcode,
+    this.qrCode,
     this.categoryId,
     required this.designation,
     required this.brand,
@@ -765,6 +811,12 @@ class Product extends DataClass implements Insertable<Product> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['ref'] = Variable<String>(ref);
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
+    }
+    if (!nullToAbsent || qrCode != null) {
+      map['qr_code'] = Variable<String>(qrCode);
+    }
     if (!nullToAbsent || categoryId != null) {
       map['category_id'] = Variable<int>(categoryId);
     }
@@ -796,6 +848,12 @@ class Product extends DataClass implements Insertable<Product> {
     return ProductsCompanion(
       id: Value(id),
       ref: Value(ref),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
+      qrCode: qrCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(qrCode),
       categoryId: categoryId == null && nullToAbsent
           ? const Value.absent()
           : Value(categoryId),
@@ -831,6 +889,8 @@ class Product extends DataClass implements Insertable<Product> {
     return Product(
       id: serializer.fromJson<int>(json['id']),
       ref: serializer.fromJson<String>(json['ref']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
+      qrCode: serializer.fromJson<String?>(json['qrCode']),
       categoryId: serializer.fromJson<int?>(json['categoryId']),
       designation: serializer.fromJson<String>(json['designation']),
       brand: serializer.fromJson<String>(json['brand']),
@@ -855,6 +915,8 @@ class Product extends DataClass implements Insertable<Product> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'ref': serializer.toJson<String>(ref),
+      'barcode': serializer.toJson<String?>(barcode),
+      'qrCode': serializer.toJson<String?>(qrCode),
       'categoryId': serializer.toJson<int?>(categoryId),
       'designation': serializer.toJson<String>(designation),
       'brand': serializer.toJson<String>(brand),
@@ -877,6 +939,8 @@ class Product extends DataClass implements Insertable<Product> {
   Product copyWith({
     int? id,
     String? ref,
+    Value<String?> barcode = const Value.absent(),
+    Value<String?> qrCode = const Value.absent(),
     Value<int?> categoryId = const Value.absent(),
     String? designation,
     String? brand,
@@ -896,6 +960,8 @@ class Product extends DataClass implements Insertable<Product> {
   }) => Product(
     id: id ?? this.id,
     ref: ref ?? this.ref,
+    barcode: barcode.present ? barcode.value : this.barcode,
+    qrCode: qrCode.present ? qrCode.value : this.qrCode,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     designation: designation ?? this.designation,
     brand: brand ?? this.brand,
@@ -917,6 +983,8 @@ class Product extends DataClass implements Insertable<Product> {
     return Product(
       id: data.id.present ? data.id.value : this.id,
       ref: data.ref.present ? data.ref.value : this.ref,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      qrCode: data.qrCode.present ? data.qrCode.value : this.qrCode,
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
@@ -953,6 +1021,8 @@ class Product extends DataClass implements Insertable<Product> {
     return (StringBuffer('Product(')
           ..write('id: $id, ')
           ..write('ref: $ref, ')
+          ..write('barcode: $barcode, ')
+          ..write('qrCode: $qrCode, ')
           ..write('categoryId: $categoryId, ')
           ..write('designation: $designation, ')
           ..write('brand: $brand, ')
@@ -977,6 +1047,8 @@ class Product extends DataClass implements Insertable<Product> {
   int get hashCode => Object.hash(
     id,
     ref,
+    barcode,
+    qrCode,
     categoryId,
     designation,
     brand,
@@ -1000,6 +1072,8 @@ class Product extends DataClass implements Insertable<Product> {
       (other is Product &&
           other.id == this.id &&
           other.ref == this.ref &&
+          other.barcode == this.barcode &&
+          other.qrCode == this.qrCode &&
           other.categoryId == this.categoryId &&
           other.designation == this.designation &&
           other.brand == this.brand &&
@@ -1021,6 +1095,8 @@ class Product extends DataClass implements Insertable<Product> {
 class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> id;
   final Value<String> ref;
+  final Value<String?> barcode;
+  final Value<String?> qrCode;
   final Value<int?> categoryId;
   final Value<String> designation;
   final Value<String> brand;
@@ -1040,6 +1116,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   const ProductsCompanion({
     this.id = const Value.absent(),
     this.ref = const Value.absent(),
+    this.barcode = const Value.absent(),
+    this.qrCode = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.designation = const Value.absent(),
     this.brand = const Value.absent(),
@@ -1060,6 +1138,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   ProductsCompanion.insert({
     this.id = const Value.absent(),
     required String ref,
+    this.barcode = const Value.absent(),
+    this.qrCode = const Value.absent(),
     this.categoryId = const Value.absent(),
     required String designation,
     required String brand,
@@ -1092,6 +1172,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   static Insertable<Product> custom({
     Expression<int>? id,
     Expression<String>? ref,
+    Expression<String>? barcode,
+    Expression<String>? qrCode,
     Expression<int>? categoryId,
     Expression<String>? designation,
     Expression<String>? brand,
@@ -1112,6 +1194,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (ref != null) 'ref': ref,
+      if (barcode != null) 'barcode': barcode,
+      if (qrCode != null) 'qr_code': qrCode,
       if (categoryId != null) 'category_id': categoryId,
       if (designation != null) 'designation': designation,
       if (brand != null) 'brand': brand,
@@ -1134,6 +1218,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   ProductsCompanion copyWith({
     Value<int>? id,
     Value<String>? ref,
+    Value<String?>? barcode,
+    Value<String?>? qrCode,
     Value<int?>? categoryId,
     Value<String>? designation,
     Value<String>? brand,
@@ -1154,6 +1240,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return ProductsCompanion(
       id: id ?? this.id,
       ref: ref ?? this.ref,
+      barcode: barcode ?? this.barcode,
+      qrCode: qrCode ?? this.qrCode,
       categoryId: categoryId ?? this.categoryId,
       designation: designation ?? this.designation,
       brand: brand ?? this.brand,
@@ -1181,6 +1269,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     }
     if (ref.present) {
       map['ref'] = Variable<String>(ref.value);
+    }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
+    if (qrCode.present) {
+      map['qr_code'] = Variable<String>(qrCode.value);
     }
     if (categoryId.present) {
       map['category_id'] = Variable<int>(categoryId.value);
@@ -1238,6 +1332,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return (StringBuffer('ProductsCompanion(')
           ..write('id: $id, ')
           ..write('ref: $ref, ')
+          ..write('barcode: $barcode, ')
+          ..write('qrCode: $qrCode, ')
           ..write('categoryId: $categoryId, ')
           ..write('designation: $designation, ')
           ..write('brand: $brand, ')
@@ -10970,6 +11066,714 @@ class WarehousesCompanion extends UpdateCompanion<Warehouse> {
   }
 }
 
+class $BusinessProfilesTable extends BusinessProfiles
+    with TableInfo<$BusinessProfilesTable, BusinessProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BusinessProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shopNameMeta = const VerificationMeta(
+    'shopName',
+  );
+  @override
+  late final GeneratedColumn<String> shopName = GeneratedColumn<String>(
+    'shop_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerNameMeta = const VerificationMeta(
+    'ownerName',
+  );
+  @override
+  late final GeneratedColumn<String> ownerName = GeneratedColumn<String>(
+    'owner_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _taxNumberMeta = const VerificationMeta(
+    'taxNumber',
+  );
+  @override
+  late final GeneratedColumn<String> taxNumber = GeneratedColumn<String>(
+    'tax_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _businessRegistrationNumberMeta =
+      const VerificationMeta('businessRegistrationNumber');
+  @override
+  late final GeneratedColumn<String> businessRegistrationNumber =
+      GeneratedColumn<String>(
+        'business_registration_number',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _vatNumberMeta = const VerificationMeta(
+    'vatNumber',
+  );
+  @override
+  late final GeneratedColumn<String> vatNumber = GeneratedColumn<String>(
+    'vat_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shopName,
+    ownerName,
+    phone,
+    email,
+    address,
+    country,
+    taxNumber,
+    businessRegistrationNumber,
+    vatNumber,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'business_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BusinessProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('shop_name')) {
+      context.handle(
+        _shopNameMeta,
+        shopName.isAcceptableOrUnknown(data['shop_name']!, _shopNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shopNameMeta);
+    }
+    if (data.containsKey('owner_name')) {
+      context.handle(
+        _ownerNameMeta,
+        ownerName.isAcceptableOrUnknown(data['owner_name']!, _ownerNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerNameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addressMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('tax_number')) {
+      context.handle(
+        _taxNumberMeta,
+        taxNumber.isAcceptableOrUnknown(data['tax_number']!, _taxNumberMeta),
+      );
+    }
+    if (data.containsKey('business_registration_number')) {
+      context.handle(
+        _businessRegistrationNumberMeta,
+        businessRegistrationNumber.isAcceptableOrUnknown(
+          data['business_registration_number']!,
+          _businessRegistrationNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vat_number')) {
+      context.handle(
+        _vatNumberMeta,
+        vatNumber.isAcceptableOrUnknown(data['vat_number']!, _vatNumberMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BusinessProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BusinessProfile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      shopName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_name'],
+      )!,
+      ownerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      )!,
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      taxNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tax_number'],
+      ),
+      businessRegistrationNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_registration_number'],
+      ),
+      vatNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vat_number'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BusinessProfilesTable createAlias(String alias) {
+    return $BusinessProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
+  final int id;
+  final String shopName;
+  final String ownerName;
+  final String phone;
+  final String? email;
+  final String address;
+  final String country;
+  final String? taxNumber;
+  final String? businessRegistrationNumber;
+  final String? vatNumber;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const BusinessProfile({
+    required this.id,
+    required this.shopName,
+    required this.ownerName,
+    required this.phone,
+    this.email,
+    required this.address,
+    required this.country,
+    this.taxNumber,
+    this.businessRegistrationNumber,
+    this.vatNumber,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['shop_name'] = Variable<String>(shopName);
+    map['owner_name'] = Variable<String>(ownerName);
+    map['phone'] = Variable<String>(phone);
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    map['address'] = Variable<String>(address);
+    map['country'] = Variable<String>(country);
+    if (!nullToAbsent || taxNumber != null) {
+      map['tax_number'] = Variable<String>(taxNumber);
+    }
+    if (!nullToAbsent || businessRegistrationNumber != null) {
+      map['business_registration_number'] = Variable<String>(
+        businessRegistrationNumber,
+      );
+    }
+    if (!nullToAbsent || vatNumber != null) {
+      map['vat_number'] = Variable<String>(vatNumber);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  BusinessProfilesCompanion toCompanion(bool nullToAbsent) {
+    return BusinessProfilesCompanion(
+      id: Value(id),
+      shopName: Value(shopName),
+      ownerName: Value(ownerName),
+      phone: Value(phone),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      address: Value(address),
+      country: Value(country),
+      taxNumber: taxNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taxNumber),
+      businessRegistrationNumber:
+          businessRegistrationNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessRegistrationNumber),
+      vatNumber: vatNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vatNumber),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory BusinessProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BusinessProfile(
+      id: serializer.fromJson<int>(json['id']),
+      shopName: serializer.fromJson<String>(json['shopName']),
+      ownerName: serializer.fromJson<String>(json['ownerName']),
+      phone: serializer.fromJson<String>(json['phone']),
+      email: serializer.fromJson<String?>(json['email']),
+      address: serializer.fromJson<String>(json['address']),
+      country: serializer.fromJson<String>(json['country']),
+      taxNumber: serializer.fromJson<String?>(json['taxNumber']),
+      businessRegistrationNumber: serializer.fromJson<String?>(
+        json['businessRegistrationNumber'],
+      ),
+      vatNumber: serializer.fromJson<String?>(json['vatNumber']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'shopName': serializer.toJson<String>(shopName),
+      'ownerName': serializer.toJson<String>(ownerName),
+      'phone': serializer.toJson<String>(phone),
+      'email': serializer.toJson<String?>(email),
+      'address': serializer.toJson<String>(address),
+      'country': serializer.toJson<String>(country),
+      'taxNumber': serializer.toJson<String?>(taxNumber),
+      'businessRegistrationNumber': serializer.toJson<String?>(
+        businessRegistrationNumber,
+      ),
+      'vatNumber': serializer.toJson<String?>(vatNumber),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  BusinessProfile copyWith({
+    int? id,
+    String? shopName,
+    String? ownerName,
+    String? phone,
+    Value<String?> email = const Value.absent(),
+    String? address,
+    String? country,
+    Value<String?> taxNumber = const Value.absent(),
+    Value<String?> businessRegistrationNumber = const Value.absent(),
+    Value<String?> vatNumber = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => BusinessProfile(
+    id: id ?? this.id,
+    shopName: shopName ?? this.shopName,
+    ownerName: ownerName ?? this.ownerName,
+    phone: phone ?? this.phone,
+    email: email.present ? email.value : this.email,
+    address: address ?? this.address,
+    country: country ?? this.country,
+    taxNumber: taxNumber.present ? taxNumber.value : this.taxNumber,
+    businessRegistrationNumber: businessRegistrationNumber.present
+        ? businessRegistrationNumber.value
+        : this.businessRegistrationNumber,
+    vatNumber: vatNumber.present ? vatNumber.value : this.vatNumber,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  BusinessProfile copyWithCompanion(BusinessProfilesCompanion data) {
+    return BusinessProfile(
+      id: data.id.present ? data.id.value : this.id,
+      shopName: data.shopName.present ? data.shopName.value : this.shopName,
+      ownerName: data.ownerName.present ? data.ownerName.value : this.ownerName,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      address: data.address.present ? data.address.value : this.address,
+      country: data.country.present ? data.country.value : this.country,
+      taxNumber: data.taxNumber.present ? data.taxNumber.value : this.taxNumber,
+      businessRegistrationNumber: data.businessRegistrationNumber.present
+          ? data.businessRegistrationNumber.value
+          : this.businessRegistrationNumber,
+      vatNumber: data.vatNumber.present ? data.vatNumber.value : this.vatNumber,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BusinessProfile(')
+          ..write('id: $id, ')
+          ..write('shopName: $shopName, ')
+          ..write('ownerName: $ownerName, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('address: $address, ')
+          ..write('country: $country, ')
+          ..write('taxNumber: $taxNumber, ')
+          ..write('businessRegistrationNumber: $businessRegistrationNumber, ')
+          ..write('vatNumber: $vatNumber, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    shopName,
+    ownerName,
+    phone,
+    email,
+    address,
+    country,
+    taxNumber,
+    businessRegistrationNumber,
+    vatNumber,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BusinessProfile &&
+          other.id == this.id &&
+          other.shopName == this.shopName &&
+          other.ownerName == this.ownerName &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.address == this.address &&
+          other.country == this.country &&
+          other.taxNumber == this.taxNumber &&
+          other.businessRegistrationNumber == this.businessRegistrationNumber &&
+          other.vatNumber == this.vatNumber &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
+  final Value<int> id;
+  final Value<String> shopName;
+  final Value<String> ownerName;
+  final Value<String> phone;
+  final Value<String?> email;
+  final Value<String> address;
+  final Value<String> country;
+  final Value<String?> taxNumber;
+  final Value<String?> businessRegistrationNumber;
+  final Value<String?> vatNumber;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const BusinessProfilesCompanion({
+    this.id = const Value.absent(),
+    this.shopName = const Value.absent(),
+    this.ownerName = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.address = const Value.absent(),
+    this.country = const Value.absent(),
+    this.taxNumber = const Value.absent(),
+    this.businessRegistrationNumber = const Value.absent(),
+    this.vatNumber = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  BusinessProfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required String shopName,
+    required String ownerName,
+    required String phone,
+    this.email = const Value.absent(),
+    required String address,
+    required String country,
+    this.taxNumber = const Value.absent(),
+    this.businessRegistrationNumber = const Value.absent(),
+    this.vatNumber = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+  }) : shopName = Value(shopName),
+       ownerName = Value(ownerName),
+       phone = Value(phone),
+       address = Value(address),
+       country = Value(country),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<BusinessProfile> custom({
+    Expression<int>? id,
+    Expression<String>? shopName,
+    Expression<String>? ownerName,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<String>? address,
+    Expression<String>? country,
+    Expression<String>? taxNumber,
+    Expression<String>? businessRegistrationNumber,
+    Expression<String>? vatNumber,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shopName != null) 'shop_name': shopName,
+      if (ownerName != null) 'owner_name': ownerName,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (address != null) 'address': address,
+      if (country != null) 'country': country,
+      if (taxNumber != null) 'tax_number': taxNumber,
+      if (businessRegistrationNumber != null)
+        'business_registration_number': businessRegistrationNumber,
+      if (vatNumber != null) 'vat_number': vatNumber,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  BusinessProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? shopName,
+    Value<String>? ownerName,
+    Value<String>? phone,
+    Value<String?>? email,
+    Value<String>? address,
+    Value<String>? country,
+    Value<String?>? taxNumber,
+    Value<String?>? businessRegistrationNumber,
+    Value<String?>? vatNumber,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return BusinessProfilesCompanion(
+      id: id ?? this.id,
+      shopName: shopName ?? this.shopName,
+      ownerName: ownerName ?? this.ownerName,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      address: address ?? this.address,
+      country: country ?? this.country,
+      taxNumber: taxNumber ?? this.taxNumber,
+      businessRegistrationNumber:
+          businessRegistrationNumber ?? this.businessRegistrationNumber,
+      vatNumber: vatNumber ?? this.vatNumber,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (shopName.present) {
+      map['shop_name'] = Variable<String>(shopName.value);
+    }
+    if (ownerName.present) {
+      map['owner_name'] = Variable<String>(ownerName.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (taxNumber.present) {
+      map['tax_number'] = Variable<String>(taxNumber.value);
+    }
+    if (businessRegistrationNumber.present) {
+      map['business_registration_number'] = Variable<String>(
+        businessRegistrationNumber.value,
+      );
+    }
+    if (vatNumber.present) {
+      map['vat_number'] = Variable<String>(vatNumber.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BusinessProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('shopName: $shopName, ')
+          ..write('ownerName: $ownerName, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('address: $address, ')
+          ..write('country: $country, ')
+          ..write('taxNumber: $taxNumber, ')
+          ..write('businessRegistrationNumber: $businessRegistrationNumber, ')
+          ..write('vatNumber: $vatNumber, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11002,6 +11806,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PurchaseOrderItemsTable(this);
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $WarehousesTable warehouses = $WarehousesTable(this);
+  late final $BusinessProfilesTable businessProfiles = $BusinessProfilesTable(
+    this,
+  );
   late final Index idxProductsDesignation = Index(
     'idx_products_designation',
     'CREATE INDEX idx_products_designation ON products (designation)',
@@ -11043,6 +11850,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     purchaseOrderItems,
     expenses,
     warehouses,
+    businessProfiles,
     idxProductsDesignation,
     idxProductsBrand,
     idxClientsName,
@@ -11413,6 +12221,8 @@ typedef $$ProductsTableCreateCompanionBuilder =
     ProductsCompanion Function({
       Value<int> id,
       required String ref,
+      Value<String?> barcode,
+      Value<String?> qrCode,
       Value<int?> categoryId,
       required String designation,
       required String brand,
@@ -11434,6 +12244,8 @@ typedef $$ProductsTableUpdateCompanionBuilder =
     ProductsCompanion Function({
       Value<int> id,
       Value<String> ref,
+      Value<String?> barcode,
+      Value<String?> qrCode,
       Value<int?> categoryId,
       Value<String> designation,
       Value<String> brand,
@@ -11624,6 +12436,16 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get ref => $composableBuilder(
     column: $table.ref,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get qrCode => $composableBuilder(
+    column: $table.qrCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11895,6 +12717,16 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get qrCode => $composableBuilder(
+    column: $table.qrCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get designation => $composableBuilder(
     column: $table.designation,
     builder: (column) => ColumnOrderings(column),
@@ -12008,6 +12840,12 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<String> get ref =>
       $composableBuilder(column: $table.ref, builder: (column) => column);
+
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
+
+  GeneratedColumn<String> get qrCode =>
+      $composableBuilder(column: $table.qrCode, builder: (column) => column);
 
   GeneratedColumn<String> get designation => $composableBuilder(
     column: $table.designation,
@@ -12278,6 +13116,8 @@ class $$ProductsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> ref = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
+                Value<String?> qrCode = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
                 Value<String> designation = const Value.absent(),
                 Value<String> brand = const Value.absent(),
@@ -12297,6 +13137,8 @@ class $$ProductsTableTableManager
               }) => ProductsCompanion(
                 id: id,
                 ref: ref,
+                barcode: barcode,
+                qrCode: qrCode,
                 categoryId: categoryId,
                 designation: designation,
                 brand: brand,
@@ -12318,6 +13160,8 @@ class $$ProductsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String ref,
+                Value<String?> barcode = const Value.absent(),
+                Value<String?> qrCode = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
                 required String designation,
                 required String brand,
@@ -12337,6 +13181,8 @@ class $$ProductsTableTableManager
               }) => ProductsCompanion.insert(
                 id: id,
                 ref: ref,
+                barcode: barcode,
+                qrCode: qrCode,
                 categoryId: categoryId,
                 designation: designation,
                 brand: brand,
@@ -21652,6 +22498,343 @@ typedef $$WarehousesTableProcessedTableManager =
       Warehouse,
       PrefetchHooks Function()
     >;
+typedef $$BusinessProfilesTableCreateCompanionBuilder =
+    BusinessProfilesCompanion Function({
+      Value<int> id,
+      required String shopName,
+      required String ownerName,
+      required String phone,
+      Value<String?> email,
+      required String address,
+      required String country,
+      Value<String?> taxNumber,
+      Value<String?> businessRegistrationNumber,
+      Value<String?> vatNumber,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+    });
+typedef $$BusinessProfilesTableUpdateCompanionBuilder =
+    BusinessProfilesCompanion Function({
+      Value<int> id,
+      Value<String> shopName,
+      Value<String> ownerName,
+      Value<String> phone,
+      Value<String?> email,
+      Value<String> address,
+      Value<String> country,
+      Value<String?> taxNumber,
+      Value<String?> businessRegistrationNumber,
+      Value<String?> vatNumber,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$BusinessProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $BusinessProfilesTable> {
+  $$BusinessProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerName => $composableBuilder(
+    column: $table.ownerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taxNumber => $composableBuilder(
+    column: $table.taxNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessRegistrationNumber => $composableBuilder(
+    column: $table.businessRegistrationNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vatNumber => $composableBuilder(
+    column: $table.vatNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BusinessProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BusinessProfilesTable> {
+  $$BusinessProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerName => $composableBuilder(
+    column: $table.ownerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taxNumber => $composableBuilder(
+    column: $table.taxNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessRegistrationNumber => $composableBuilder(
+    column: $table.businessRegistrationNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vatNumber => $composableBuilder(
+    column: $table.vatNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BusinessProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BusinessProfilesTable> {
+  $$BusinessProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get shopName =>
+      $composableBuilder(column: $table.shopName, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerName =>
+      $composableBuilder(column: $table.ownerName, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get taxNumber =>
+      $composableBuilder(column: $table.taxNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get businessRegistrationNumber => $composableBuilder(
+    column: $table.businessRegistrationNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get vatNumber =>
+      $composableBuilder(column: $table.vatNumber, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$BusinessProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BusinessProfilesTable,
+          BusinessProfile,
+          $$BusinessProfilesTableFilterComposer,
+          $$BusinessProfilesTableOrderingComposer,
+          $$BusinessProfilesTableAnnotationComposer,
+          $$BusinessProfilesTableCreateCompanionBuilder,
+          $$BusinessProfilesTableUpdateCompanionBuilder,
+          (
+            BusinessProfile,
+            BaseReferences<
+              _$AppDatabase,
+              $BusinessProfilesTable,
+              BusinessProfile
+            >,
+          ),
+          BusinessProfile,
+          PrefetchHooks Function()
+        > {
+  $$BusinessProfilesTableTableManager(
+    _$AppDatabase db,
+    $BusinessProfilesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BusinessProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BusinessProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BusinessProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> shopName = const Value.absent(),
+                Value<String> ownerName = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String> address = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<String?> taxNumber = const Value.absent(),
+                Value<String?> businessRegistrationNumber =
+                    const Value.absent(),
+                Value<String?> vatNumber = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => BusinessProfilesCompanion(
+                id: id,
+                shopName: shopName,
+                ownerName: ownerName,
+                phone: phone,
+                email: email,
+                address: address,
+                country: country,
+                taxNumber: taxNumber,
+                businessRegistrationNumber: businessRegistrationNumber,
+                vatNumber: vatNumber,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String shopName,
+                required String ownerName,
+                required String phone,
+                Value<String?> email = const Value.absent(),
+                required String address,
+                required String country,
+                Value<String?> taxNumber = const Value.absent(),
+                Value<String?> businessRegistrationNumber =
+                    const Value.absent(),
+                Value<String?> vatNumber = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+              }) => BusinessProfilesCompanion.insert(
+                id: id,
+                shopName: shopName,
+                ownerName: ownerName,
+                phone: phone,
+                email: email,
+                address: address,
+                country: country,
+                taxNumber: taxNumber,
+                businessRegistrationNumber: businessRegistrationNumber,
+                vatNumber: vatNumber,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BusinessProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BusinessProfilesTable,
+      BusinessProfile,
+      $$BusinessProfilesTableFilterComposer,
+      $$BusinessProfilesTableOrderingComposer,
+      $$BusinessProfilesTableAnnotationComposer,
+      $$BusinessProfilesTableCreateCompanionBuilder,
+      $$BusinessProfilesTableUpdateCompanionBuilder,
+      (
+        BusinessProfile,
+        BaseReferences<_$AppDatabase, $BusinessProfilesTable, BusinessProfile>,
+      ),
+      BusinessProfile,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21704,4 +22887,6 @@ class $AppDatabaseManager {
       $$ExpensesTableTableManager(_db, _db.expenses);
   $$WarehousesTableTableManager get warehouses =>
       $$WarehousesTableTableManager(_db, _db.warehouses);
+  $$BusinessProfilesTableTableManager get businessProfiles =>
+      $$BusinessProfilesTableTableManager(_db, _db.businessProfiles);
 }

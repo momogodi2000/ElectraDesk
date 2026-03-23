@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/constants/app_constants.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
@@ -11,6 +14,7 @@ import 'package:electradesk/features/clients/data/client_repository.dart';
 import 'package:electradesk/features/products/data/repositories/product_repository.dart';
 import 'package:electradesk/features/promotions/data/promotion_repository.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import '../widgets/camera_scanner_dialog.dart';
 
 class PosPage extends ConsumerStatefulWidget {
   const PosPage({super.key});
@@ -31,6 +35,8 @@ class _PosPageState extends ConsumerState<PosPage> {
   bool _validating = false;
   final _promoCodeController = TextEditingController();
   final _searchController = TextEditingController();
+  final _scanController = TextEditingController();
+  final _scanFocusNode = FocusNode();
   double _discountValue = 0;
   String _discountType = 'pct';
   int? _clientId;
@@ -119,7 +125,87 @@ class _PosPageState extends ConsumerState<PosPage> {
   void dispose() {
     _promoCodeController.dispose();
     _searchController.dispose();
+    _scanController.dispose();
+    _scanFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleScanCode(String raw) async {
+    final code = raw.trim();
+    if (code.isEmpty) return;
+    final startedAt = DateTime.now();
+    final product = await _productRepo.getProductByScanCode(code);
+    final elapsed = DateTime.now().difference(startedAt).inMilliseconds;
+    if (!mounted) return;
+
+    if (product == null) {
+      SystemSound.play(SystemSoundType.alert);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Produit introuvable pour ce code.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    _addToCart(product);
+    SystemSound.play(SystemSoundType.click);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+            '${product.designation} ajouté (${CurrencyFormatter.formatXaf(product.salePriceTtc)}) • ${elapsed}ms'),
+        backgroundColor: Colors.green,
+      ),
+    );
+  }
+
+  Future<void> _showCameraFallbackDialog() async {
+    // Real camera scanning only on mobile platforms supported by the plugin.
+    if (Platform.isAndroid || Platform.isIOS) {
+      final code = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => const CameraScannerDialog(),
+      );
+      if (code != null && code.trim().isNotEmpty) {
+        await _handleScanCode(code);
+      }
+      _scanFocusNode.requestFocus();
+      return;
+    }
+
+    final tempController = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Scan caméra (fallback)'),
+        content: TextField(
+          controller: tempController,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Code scanné',
+            hintText: 'EAN-13 / Code128 / QR payload',
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(tempController.text),
+            child: const Text('Valider'),
+          ),
+        ],
+      ),
+    );
+    tempController.dispose();
+    if (code != null && code.trim().isNotEmpty) {
+      await _handleScanCode(code);
+      _scanFocusNode.requestFocus();
+    }
   }
 
   Future<void> _showRedeemLoyaltyDialog() async {
@@ -356,15 +442,52 @@ class _PosPageState extends ConsumerState<PosPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    decoration: InputDecoration(
-                      hintText: 'Rechercher un produit...',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _scanController,
+                        focusNode: _scanFocusNode,
+                        autofocus: true,
+                        onSubmitted: (v) async {
+                          await _handleScanCode(v);
+                          _scanController.clear();
+                          _scanFocusNode.requestFocus();
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Scanner code-barres / QR puis Entrée',
+                          prefixIcon: const Icon(Icons.qr_code_scanner),
+                          suffixIcon: IconButton(
+                            icon: const Icon(Icons.photo_camera_outlined),
+                            tooltip: 'Fallback caméra',
+                            onPressed: _showCameraFallbackDialog,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
                       ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _searchController,
+                        onChanged: _onSearchChanged,
+                        decoration: InputDecoration(
+                          hintText: 'Rechercher un produit...',
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Mode caisse: scan continu actif (lookup cible < 100ms).',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
                 ),

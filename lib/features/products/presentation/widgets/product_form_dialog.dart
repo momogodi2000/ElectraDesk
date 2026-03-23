@@ -19,6 +19,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   final _designationController = TextEditingController();
   final _brandController = TextEditingController();
   final _modelController = TextEditingController();
+  final _barcodeController = TextEditingController();
+  final _qrCodeController = TextEditingController();
   final _colorController = TextEditingController();
   final _specsController = TextEditingController();
   final _purchasePriceController = TextEditingController();
@@ -39,6 +41,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       _designationController.text = p.designation;
       _brandController.text = p.brand;
       _modelController.text = p.model;
+      _barcodeController.text = p.barcode ?? '';
+      _qrCodeController.text = p.qrCode ?? '';
       _colorController.text = p.color ?? '';
       _specsController.text = p.specs ?? '';
       _purchasePriceController.text = p.purchasePriceHt.toString();
@@ -56,6 +60,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   Future<void> _loadRef() async {
     _ref = await _repo.generateProductRef();
+    _barcodeController.text = await _repo.generateUniqueBarcode();
+    _qrCodeController.text =
+        await _repo.generateQrCodePayload(ref: _ref ?? 'UNKNOWN');
     setState(() {});
   }
 
@@ -74,6 +81,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     _designationController.dispose();
     _brandController.dispose();
     _modelController.dispose();
+    _barcodeController.dispose();
+    _qrCodeController.dispose();
     _colorController.dispose();
     _specsController.dispose();
     _purchasePriceController.dispose();
@@ -105,6 +114,12 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             designation: _designationController.text.trim(),
             brand: _brandController.text.trim(),
             model: _modelController.text.trim(),
+            barcode: _barcodeController.text.trim().isEmpty
+                ? const Value.absent()
+                : Value(_barcodeController.text.trim()),
+            qrCode: _qrCodeController.text.trim().isEmpty
+                ? const Value.absent()
+                : Value(_qrCodeController.text.trim()),
             color: _colorController.text.trim().isEmpty
                 ? const Value.absent()
                 : Value(_colorController.text.trim()),
@@ -128,6 +143,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             designation: _designationController.text.trim(),
             brand: _brandController.text.trim(),
             model: _modelController.text.trim(),
+            barcode: Value(
+                _barcodeController.text.trim().isEmpty ? null : _barcodeController.text.trim()),
+            qrCode: Value(
+                _qrCodeController.text.trim().isEmpty ? null : _qrCodeController.text.trim()),
             color: Value(_colorController.text.trim().isEmpty
                 ? null
                 : _colorController.text.trim()),
@@ -209,6 +228,34 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _barcodeController,
+                        decoration: const InputDecoration(labelText: 'Code-barres (EAN-13)'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Générer',
+                      onPressed: () async {
+                        _barcodeController.text = await _repo.generateUniqueBarcode();
+                        _qrCodeController.text = await _repo.generateQrCodePayload(
+                          ref: _ref ?? await _repo.generateProductRef(),
+                        );
+                        if (mounted) setState(() {});
+                      },
+                      icon: const Icon(Icons.autorenew),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _qrCodeController,
+                  decoration: const InputDecoration(labelText: 'QR payload (optionnel)'),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(

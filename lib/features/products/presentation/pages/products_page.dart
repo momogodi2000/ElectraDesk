@@ -4,6 +4,8 @@ import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/products/data/repositories/product_repository.dart';
 import 'package:electradesk/features/products/presentation/widgets/product_form_dialog.dart';
+import 'package:electradesk/features/products/services/product_label_service.dart';
+import 'package:printing/printing.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class ProductsPage extends ConsumerStatefulWidget {
@@ -15,6 +17,7 @@ class ProductsPage extends ConsumerStatefulWidget {
 
 class _ProductsPageState extends ConsumerState<ProductsPage> {
   final _productRepo = ProductRepository();
+  final _labelService = ProductLabelService();
   List<Product> _products = [];
   bool _loading = true;
   static const int _pageSize = 50;
@@ -66,6 +69,28 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     return AppScaffold(
       title: 'Catalogue Produits',
       actions: [
+        IconButton(
+          icon: const Icon(Icons.print_outlined),
+          tooltip: 'Imprimer étiquettes (page)',
+          onPressed: _products.isEmpty
+              ? null
+              : () async {
+                  final pdf = await _labelService.buildLabelsPdf(_products);
+                  if (!context.mounted) return;
+                  await showDialog<void>(
+                    context: context,
+                    builder: (_) => Dialog(
+                      child: SizedBox(
+                        width: 900,
+                        height: 700,
+                        child: PdfPreview(
+                          build: (_) async => pdf.save(),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+        ),
         IconButton(
           icon: const Icon(Icons.add),
           onPressed: () async {
@@ -140,6 +165,26 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                             Text(
                               CurrencyFormatter.formatXaf(p.salePriceTtc),
                               style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.qr_code_2),
+                              tooltip: 'Imprimer étiquette',
+                              onPressed: () async {
+                                final pdf = await _labelService.buildLabelsPdf([p]);
+                                if (!context.mounted) return;
+                                await showDialog<void>(
+                                  context: context,
+                                  builder: (_) => Dialog(
+                                    child: SizedBox(
+                                      width: 800,
+                                      height: 600,
+                                      child: PdfPreview(
+                                        build: (_) async => pdf.save(),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                             IconButton(
                               icon: const Icon(Icons.edit),

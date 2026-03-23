@@ -16,6 +16,8 @@ class Categories extends Table {
 class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get ref => text().unique()();
+  TextColumn get barcode => text().nullable()();
+  TextColumn get qrCode => text().nullable()();
   IntColumn get categoryId => integer().nullable().references(Categories, #id)();
   TextColumn get designation => text()();
   TextColumn get brand => text()();
@@ -258,6 +260,29 @@ class Warehouses extends Table {
   IntColumn get isDefault => integer().withDefault(const Constant(0))();
 }
 
+/// Business identity / legal profile used by receipts (singleton row: id=1).
+class BusinessProfiles extends Table {
+  IntColumn get id => integer()();
+
+  TextColumn get shopName => text()();
+  TextColumn get ownerName => text()();
+  TextColumn get phone => text()();
+  TextColumn get email => text().nullable()();
+  TextColumn get address => text()();
+  TextColumn get country => text()();
+
+  // Legal identifiers (optional depending on country)
+  TextColumn get taxNumber => text().nullable()(); // NIU/NIF or Tax ID
+  TextColumn get businessRegistrationNumber => text().nullable()(); // RCCM
+  TextColumn get vatNumber => text().nullable()();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Categories,
@@ -284,6 +309,7 @@ class Warehouses extends Table {
     PurchaseOrderItems,
     Expenses,
     Warehouses,
+    BusinessProfiles,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -291,7 +317,7 @@ class AppDatabase extends _$AppDatabase {
       : super(NativeDatabase.createInBackground(File(path)));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -322,6 +348,17 @@ class AppDatabase extends _$AppDatabase {
                 'CREATE INDEX IF NOT EXISTS idx_clients_name ON clients (name)');
             await m.database.customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales (created_at)');
+          }
+          if (from < 5) {
+            await m.addColumn(products, products.barcode);
+            await m.addColumn(products, products.qrCode);
+            await m.database.customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode)');
+            await m.database.customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_products_qr_code ON products (qr_code)');
+          }
+          if (from < 6) {
+            await m.createTable(businessProfiles);
           }
         },
       );

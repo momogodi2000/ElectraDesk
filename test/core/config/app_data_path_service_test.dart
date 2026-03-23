@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:electradesk/core/config/app_data_path_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('AppDataPathService', () {
     test('getAppDataDirectory returns a directory', () async {
       final dir = await AppDataPathService.getAppDataDirectory();

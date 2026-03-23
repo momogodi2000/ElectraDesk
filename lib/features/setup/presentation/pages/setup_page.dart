@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,9 @@ class _SetupPageState extends ConsumerState<SetupPage> {
   final _shopPhoneController = TextEditingController();
   final _shopEmailController = TextEditingController();
   final _shopNiuController = TextEditingController();
+  final _shopRccmController = TextEditingController();
+  final _shopVatController = TextEditingController();
+  String _countryCode = 'CM'; // Cameroon
   final _adminNameController = TextEditingController();
   final _loginController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -42,6 +46,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     _shopPhoneController.dispose();
     _shopEmailController.dispose();
     _shopNiuController.dispose();
+    _shopRccmController.dispose();
+    _shopVatController.dispose();
     _adminNameController.dispose();
     _loginController.dispose();
     _passwordController.dispose();
@@ -118,6 +124,33 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               ),
             );
       }
+
+      // Business legal profile (singleton row id=1) used by receipts.
+      await db.into(db.businessProfiles).insert(
+            BusinessProfilesCompanion(
+              id: const Value(1),
+              shopName: Value(_shopNameController.text.trim()),
+              ownerName: Value(_adminNameController.text.trim()),
+              phone: Value(_shopPhoneController.text.trim()),
+              email: _shopEmailController.text.trim().isEmpty
+                  ? const Value.absent()
+                  : Value(_shopEmailController.text.trim()),
+              address: Value(_shopAddressController.text.trim()),
+              country: Value(_countryCode),
+              taxNumber: _shopNiuController.text.trim().isEmpty
+                  ? const Value.absent()
+                  : Value(_shopNiuController.text.trim()),
+              businessRegistrationNumber:
+                  _shopRccmController.text.trim().isEmpty
+                      ? const Value.absent()
+                      : Value(_shopRccmController.text.trim()),
+              vatNumber: _shopVatController.text.trim().isEmpty
+                  ? const Value.absent()
+                  : Value(_shopVatController.text.trim()),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
       if (_logoPath != null && _logoPath!.isNotEmpty) {
         final logoDirPath = await AppDataPathService.getLogoDirectoryPath();
         final ext = p.extension(_logoPath!) == '' ? '.png' : p.extension(_logoPath!);
@@ -217,6 +250,24 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Column(
                           children: [
+                            DropdownButtonFormField<String>(
+                              // ignore: deprecated_member_use
+                              value: _countryCode,
+                              decoration: InputDecoration(
+                                labelText: 'Pays',
+                                prefixIcon: const Icon(Icons.language),
+                              ),
+                              items: const [
+                                DropdownMenuItem(value: 'CM', child: Text('Cameroun')),
+                                DropdownMenuItem(value: 'SN', child: Text('Sénégal')),
+                                DropdownMenuItem(
+                                  value: 'CI',
+                                  child: Text("Côte d'Ivoire"),
+                                ),
+                              ],
+                              onChanged: (v) => setState(() => _countryCode = v ?? 'CM'),
+                            ),
+                            const SizedBox(height: 12),
                             AppTextField(
                               controller: _shopEmailController,
                               decoration: InputDecoration(
@@ -230,6 +281,22 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                               decoration: InputDecoration(
                                 labelText: l10n.niuNif,
                                 prefixIcon: Icon(Icons.badge),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              controller: _shopRccmController,
+                              decoration: const InputDecoration(
+                                labelText: 'RCCM (enregistrement)',
+                                prefixIcon: Icon(Icons.badge_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              controller: _shopVatController,
+                              decoration: const InputDecoration(
+                                labelText: 'TVA (optionnel)',
+                                prefixIcon: Icon(Icons.receipt_long),
                               ),
                             ),
                           ],
