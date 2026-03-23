@@ -10,16 +10,24 @@ void main() {
   });
 
   group('EnvConfig', () {
-    test('smtpPort returns 587 as default', () {
+    test('smtpPort returns 587 as default when env not set', () {
       expect(EnvConfig.smtpPort, 587);
     });
 
     test('smtpUseTls returns true by default', () {
-      expect(EnvConfig.smtpUseTls, true);
+      expect(EnvConfig.smtpUseTls, isTrue);
     });
 
-    test('appName returns ElectraDesk as default', () {
+    test('appName returns ElectraDesk as default when env not set', () {
       expect(EnvConfig.appName, 'ElectraDesk');
+    });
+
+    test('smtpHost returns string', () {
+      expect(EnvConfig.smtpHost, isA<String>());
+    });
+
+    test('googleClientId returns string', () {
+      expect(EnvConfig.googleClientId, isA<String>());
     });
   });
 }

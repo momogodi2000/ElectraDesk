@@ -1,3 +1,4 @@
+﻿import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
@@ -44,21 +45,61 @@ void main() {
       expect(list.first.name, 'Client Test');
     });
 
-    test('searchClients filters by name', () async {
+    test('getClientById returns inserted client', () async {
+      final now = DateTime.now();
+      final id = await repo.insertClient(ClientsCompanion.insert(
+        name: 'ById Client',
+        createdAt: now,
+        updatedAt: now,
+      ));
+      final client = await repo.getClientById(id);
+      expect(client, isNotNull);
+      expect(client!.name, 'ById Client');
+    });
+
+    test('searchClients filters by name, phone, email', () async {
       final now = DateTime.now();
       await repo.insertClient(ClientsCompanion.insert(
         name: 'Jean Dupont',
+        phone: const Value('690000000'),
+        email: const Value('jean@example.com'),
         createdAt: now,
         updatedAt: now,
       ));
       await repo.insertClient(ClientsCompanion.insert(
         name: 'Marie Martin',
+        phone: const Value('680000000'),
+        email: const Value('marie@example.com'),
         createdAt: now,
         updatedAt: now,
       ));
-      final found = await repo.searchClients('Jean');
-      expect(found.length, 1);
-      expect(found.first.name, 'Jean Dupont');
+
+      final byName = await repo.searchClients('Jean');
+      final byPhone = await repo.searchClients('6800');
+      final byMail = await repo.searchClients('jean@');
+
+      expect(byName.length, 1);
+      expect(byPhone.length, 1);
+      expect(byMail.length, 1);
+    });
+
+    test('updateClient and deleteClient', () async {
+      final now = DateTime.now();
+      final id = await repo.insertClient(ClientsCompanion.insert(
+        name: 'To Update',
+        createdAt: now,
+        updatedAt: now,
+      ));
+
+      final c = (await repo.getAllClients()).first;
+      final ok = await repo.updateClient(c.copyWith(name: 'Updated Name'));
+      expect(ok, isTrue);
+      expect((await repo.getClientById(id))!.name, 'Updated Name');
+
+      final deleted = await repo.deleteClient(id);
+      expect(deleted, 1);
+      expect(await repo.getClientById(id), isNull);
     });
   });
 }
+

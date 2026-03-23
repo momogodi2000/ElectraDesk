@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
@@ -21,7 +21,6 @@ void main() {
     getIt.registerSingleton<AppDatabase>(db, dispose: (d) => d.close());
     repo = AuthRepository();
 
-    // Seed employee and user for login tests
     final now = DateTime.now();
     final empId = await db.into(db.employees).insert(
           EmployeesCompanion.insert(
@@ -36,10 +35,10 @@ void main() {
           UsersCompanion.insert(
             employeeId: empId,
             login: 'admin',
-            passwordHash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', // sha256 of 'admin'
+            passwordHash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
             role: 'ADMIN',
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
+            createdAt: now,
+            updatedAt: now,
           ),
         );
   });
@@ -67,6 +66,25 @@ void main() {
       expect(user, isNotNull);
       expect(user!.login, 'admin');
       expect(user.role.toString(), contains('admin'));
+    });
+
+    test('getCurrentUser returns null when not logged in', () async {
+      final current = await repo.getCurrentUser();
+      expect(current, isNull);
+    });
+
+    test('getCurrentUser returns user after login and logout clears session', () async {
+      final logged = await repo.login('admin', 'admin');
+      expect(logged, isNotNull);
+
+      final current = await repo.getCurrentUser();
+      expect(current, isNotNull);
+      expect(current!.login, 'admin');
+
+      repo.logout();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final afterLogout = await repo.getCurrentUser();
+      expect(afterLogout, isNull);
     });
   });
 }

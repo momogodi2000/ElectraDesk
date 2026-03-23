@@ -3,9 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
-import 'package:electradesk/features/accounting/data/accounting_repository.dart';
 import 'package:electradesk/features/products/data/repositories/product_repository.dart';
-import 'package:electradesk/features/accounting/data/sales_export_service.dart';
 
 /// Load tests with large volumes to verify performance.
 /// Run with: flutter test test/load/load_test.dart
@@ -28,7 +26,9 @@ void main() {
       await db.close();
       getIt.unregister<AppDatabase>();
     }
-    await File(dbPath).delete().catchError((_) {});
+    try {
+      await File(dbPath).delete();
+    } catch (_) {}
   });
 
   group('Load tests', () {
@@ -36,7 +36,7 @@ void main() {
       final stopwatch = Stopwatch()..start();
       for (var i = 0; i < 500; i++) {
         await db.into(db.products).insert(
-          db.products.companion.insert(
+          ProductsCompanion.insert(
             ref: 'REF${i.toString().padLeft(5, '0')}',
             designation: 'Product $i',
             brand: 'Brand ${i % 10}',

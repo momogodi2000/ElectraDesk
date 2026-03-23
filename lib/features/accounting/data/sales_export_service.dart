@@ -18,7 +18,7 @@ class SalesExportService {
 
     final dir = await AppDataPathService.getAppDataDirectory();
     final fileName =
-        'Ventes_${start.year}${start.month.toString().padLeft(2, '0')}${start.day}_${end.year}${end.month.toString().padLeft(2, '0')}${end.day}.xlsx';
+        'Ventes_${start.year}${start.month.toString().padLeft(2, '0')}${start.day.toString().padLeft(2, '0')}_${end.year}${end.month.toString().padLeft(2, '0')}${end.day.toString().padLeft(2, '0')}.xlsx';
     final path = '${dir.path}/$fileName';
     await File(path).writeAsBytes(bytes);
     return path;
@@ -30,7 +30,7 @@ class SalesExportService {
     if (bytes == null || bytes.isEmpty) return null;
 
     final fileName =
-        'Ventes_${start.year}${start.month.toString().padLeft(2, '0')}${start.day}_${end.year}${end.month.toString().padLeft(2, '0')}${end.day}.xlsx';
+        'Ventes_${start.year}${start.month.toString().padLeft(2, '0')}${start.day.toString().padLeft(2, '0')}_${end.year}${end.month.toString().padLeft(2, '0')}${end.day.toString().padLeft(2, '0')}.xlsx';
     final result = await FilePicker.platform.saveFile(
       dialogTitle: 'Exporter les ventes en Excel',
       fileName: fileName,
