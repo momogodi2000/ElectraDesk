@@ -117,47 +117,48 @@ class _VirtualKeyboardOverlayWidgetState
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-      child: GestureDetector(
-        onTap: _dismiss,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          color: Colors.black38,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              GestureDetector(
-                onTap: () {},
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: _dismiss,
+              behavior: HitTestBehavior.opaque,
+              child: Container(color: Colors.black38),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.keyboard_hide),
-                              onPressed: _dismiss,
-                              tooltip: 'Fermer le clavier',
-                            ),
-                          ],
-                        ),
-                        VirtualKeyboard(
-                          obscureText: widget.obscureText,
-                          maxHeight: MediaQuery.of(context).size.height * 0.4,
-                          onKey: _insertText,
-                          onBackspace: _backspace,
+                        IconButton(
+                          icon: const Icon(Icons.keyboard_hide),
+                          onPressed: _dismiss,
+                          tooltip: 'Fermer le clavier',
                         ),
                       ],
                     ),
-                  ),
+                    VirtualKeyboard(
+                      obscureText: widget.obscureText,
+                      maxHeight: MediaQuery.of(context).size.height * 0.4,
+                      onKey: _insertText,
+                      onBackspace: _backspace,
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

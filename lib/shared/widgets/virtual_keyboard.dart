@@ -152,13 +152,11 @@ class _VirtualKeyboardState extends State<VirtualKeyboard>
         else
           const SizedBox(width: 48),
         const SizedBox(width: 6),
-        Expanded(
-          child: _KeyButton(
-            label: ' ',
-            onTap: () => _onKeyTap(' '),
-            theme: theme,
-            flex: 3,
-          ),
+        _KeyButton(
+          label: ' ',
+          onTap: () => _onKeyTap(' '),
+          theme: theme,
+          flex: 3,
         ),
         const SizedBox(width: 6),
         _SpecialKey(
