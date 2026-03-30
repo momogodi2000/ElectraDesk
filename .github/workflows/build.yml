@@ -1,4 +1,4 @@
-name: Build
+name: CI-CD
 
 on:
   push:
@@ -7,8 +7,8 @@ on:
     branches: [main, master]
 
 jobs:
-  build:
-    runs-on: windows-latest
+  quality:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -21,11 +21,45 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Enforce no hardcoded UI strings on new lines
+        run: dart run tool/check_no_hardcoded_ui_strings.dart
+
       - name: Analyze
         run: flutter analyze
 
       - name: Run tests
         run: flutter test
 
+  build_windows:
+    runs-on: windows-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+      - name: Get dependencies
+        run: flutter pub get
+
       - name: Build Windows
         run: flutter build windows --release
+
+  deploy_server:
+    runs-on: ubuntu-latest
+    needs: [quality, build_windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.DEPLOY_HOST != '' && secrets.DEPLOY_USER != '' && secrets.DEPLOY_PATH != '' && secrets.DEPLOY_SSH_KEY != ''
+    steps:
+      - name: Deploy only after green tests/build
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            set -e
+            cd "${{ secrets.DEPLOY_PATH }}"
+            git fetch --all
+            git checkout main
+            git pull --ff-only origin main

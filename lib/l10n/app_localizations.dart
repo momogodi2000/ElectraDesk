@@ -1196,6 +1196,630 @@ abstract class AppLocalizations {
   /// **'Fin'**
   String get end;
 
+  /// No description provided for @accountingExportSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Export Excel reussi : {path}'**
+  String accountingExportSuccess(String path);
+
+  /// No description provided for @backupExportDialogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter la sauvegarde'**
+  String get backupExportDialogTitle;
+
+  /// No description provided for @backupImportDialogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le fichier de restauration'**
+  String get backupImportDialogTitle;
+
+  /// No description provided for @backupExportSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde exportee vers {path}'**
+  String backupExportSuccess(String path);
+
+  /// No description provided for @backupExportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter une sauvegarde'**
+  String get backupExportTitle;
+
+  /// No description provided for @backupExportDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrez une copie de votre base locale dans un fichier .db.'**
+  String get backupExportDescription;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter'**
+  String get backupExport;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer une sauvegarde'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplace les donnees actuelles par un fichier de sauvegarde precedent.'**
+  String get backupRestoreDescription;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette operation remplacera toutes les donnees actuelles. Continuer ?'**
+  String get backupRestoreWarning;
+
+  /// No description provided for @backupRestoreDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restauration terminee. Redemarrez l\'application.'**
+  String get backupRestoreDone;
+
+  /// No description provided for @cashNoOpenSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune caisse ouverte'**
+  String get cashNoOpenSession;
+
+  /// No description provided for @cashOpenSessionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez une session pour commencer les operations de caisse.'**
+  String get cashOpenSessionHint;
+
+  /// No description provided for @cashOpenSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session de caisse ouverte'**
+  String get cashOpenSession;
+
+  /// No description provided for @cashOpenedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverture'**
+  String get cashOpenedAt;
+
+  /// No description provided for @cashOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la caisse'**
+  String get cashOpen;
+
+  /// No description provided for @cashClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer la caisse'**
+  String get cashClose;
+
+  /// No description provided for @cashOpeningBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fond de caisse'**
+  String get cashOpeningBalance;
+
+  /// No description provided for @cashClosingBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de cloture'**
+  String get cashClosingBalance;
+
+  /// No description provided for @cashNoMovement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement pour cette session'**
+  String get cashNoMovement;
+
+  /// No description provided for @posScanNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun produit trouve pour ce code scanne.'**
+  String get posScanNotFound;
+
+  /// No description provided for @posScanAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} ajoute ({price}) - {elapsedMs}ms'**
+  String posScanAdded(String name, String price, int elapsedMs);
+
+  /// No description provided for @posScanHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner code-barres / QR puis Entree'**
+  String get posScanHint;
+
+  /// No description provided for @posScanModeActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode scan continu actif'**
+  String get posScanModeActive;
+
+  /// No description provided for @posCameraFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Camera de secours'**
+  String get posCameraFallback;
+
+  /// No description provided for @posScannedCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code scanne'**
+  String get posScannedCode;
+
+  /// No description provided for @posMaxDiscount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reduction maximale : {amount}'**
+  String posMaxDiscount(String amount);
+
+  /// No description provided for @posPointsToUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points a utiliser'**
+  String get posPointsToUse;
+
+  /// No description provided for @posClientPoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}: {points} pts'**
+  String posClientPoints(String name, int points);
+
+  /// No description provided for @posClientOption.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}{suffix}'**
+  String posClientOption(String name, String suffix);
+
+  /// No description provided for @posPointsSuffix.
+  ///
+  /// In fr, this message translates to:
+  /// **' ({points} pts)'**
+  String posPointsSuffix(int points);
+
+  /// No description provided for @posDiscountAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reduction : {amount}'**
+  String posDiscountAmount(String amount);
+
+  /// No description provided for @posPointsApplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'{points} points appliques - {amount}'**
+  String posPointsApplied(int points, String amount);
+
+  /// No description provided for @posPromoInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code promo invalide ou expire'**
+  String get posPromoInvalid;
+
+  /// No description provided for @posPromoApplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Promo appliquee : {code}'**
+  String posPromoApplied(String code);
+
+  /// No description provided for @posSaleValidated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente validee'**
+  String get posSaleValidated;
+
+  /// No description provided for @posInvoiceSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture {invoiceNumber}\nTotal: {total}\n\nImprimer le ticket ?'**
+  String posInvoiceSummary(String invoiceNumber, String total);
+
+  /// No description provided for @posPrintTicket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get posPrintTicket;
+
+  /// No description provided for @posPrintThermal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impression thermique'**
+  String get posPrintThermal;
+
+  /// No description provided for @posPrintA4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impression A4'**
+  String get posPrintA4;
+
+  /// No description provided for @posNoDefaultPrinter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune imprimante par défaut configurée'**
+  String get posNoDefaultPrinter;
+
+  /// No description provided for @posDefaultPrinter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimante par défaut : {name}'**
+  String posDefaultPrinter(String name);
+
+  /// No description provided for @posSaleDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente confirmee - {invoiceNumber} - {total}'**
+  String posSaleDone(String invoiceNumber, String total);
+
+  /// No description provided for @posLoyaltyApplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'{points} pts - {amount} applique'**
+  String posLoyaltyApplied(int points, String amount);
+
+  /// No description provided for @posLoyaltyUnused.
+  ///
+  /// In fr, this message translates to:
+  /// **'{points} pts - non utilises'**
+  String posLoyaltyUnused(int points);
+
+  /// No description provided for @posRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get posRemove;
+
+  /// No description provided for @posUsePoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser les points'**
+  String get posUsePoints;
+
+  /// No description provided for @posApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer'**
+  String get posApply;
+
+  /// No description provided for @posPaymentMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get posPaymentMode;
+
+  /// No description provided for @posSubtotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-total'**
+  String get posSubtotal;
+
+  /// No description provided for @posDiscount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reduction'**
+  String get posDiscount;
+
+  /// No description provided for @posTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get posTotal;
+
+  /// No description provided for @posPaymentCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Especes'**
+  String get posPaymentCash;
+
+  /// No description provided for @posPaymentMomo.
+  ///
+  /// In fr, this message translates to:
+  /// **'MTN Mobile Money'**
+  String get posPaymentMomo;
+
+  /// No description provided for @posPaymentOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange Money'**
+  String get posPaymentOrange;
+
+  /// No description provided for @posPaymentTransfer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Virement bancaire'**
+  String get posPaymentTransfer;
+
+  /// No description provided for @posPaymentCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Credit'**
+  String get posPaymentCredit;
+
+  /// No description provided for @reportEmailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration email (SMTP)'**
+  String get reportEmailTitle;
+
+  /// No description provided for @reportEmailSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Optionnel. Activez seulement si vous voulez les rapports par email.'**
+  String get reportEmailSubtitle;
+
+  /// No description provided for @reportEnableEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer l\'envoi par email'**
+  String get reportEnableEmail;
+
+  /// No description provided for @reportSmtpHost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur SMTP'**
+  String get reportSmtpHost;
+
+  /// No description provided for @reportSmtpPort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Port SMTP'**
+  String get reportSmtpPort;
+
+  /// No description provided for @reportSmtpUser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur SMTP'**
+  String get reportSmtpUser;
+
+  /// No description provided for @reportTls.
+  ///
+  /// In fr, this message translates to:
+  /// **'TLS'**
+  String get reportTls;
+
+  /// No description provided for @reportRecipient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Email destinataire'**
+  String get reportRecipient;
+
+  /// No description provided for @reportDriveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde Google Drive'**
+  String get reportDriveTitle;
+
+  /// No description provided for @reportDriveSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copie cloud optionnelle des rapports quotidiens.'**
+  String get reportDriveSubtitle;
+
+  /// No description provided for @reportEnableDrive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer la sauvegarde Google Drive'**
+  String get reportEnableDrive;
+
+  /// No description provided for @reportGoogleConnected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecte a Google'**
+  String get reportGoogleConnected;
+
+  /// No description provided for @reportGoogleConnect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecter Google'**
+  String get reportGoogleConnect;
+
+  /// No description provided for @reportGoogleDisconnect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deconnecter Google'**
+  String get reportGoogleDisconnect;
+
+  /// No description provided for @reportScheduleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport planifie'**
+  String get reportScheduleTitle;
+
+  /// No description provided for @reportScheduleSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genere et envoie le rapport chaque jour a heure fixe.'**
+  String get reportScheduleSubtitle;
+
+  /// No description provided for @reportScheduleEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer le rapport planifie'**
+  String get reportScheduleEnable;
+
+  /// No description provided for @reportScheduleTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure (HH:mm)'**
+  String get reportScheduleTime;
+
+  /// No description provided for @reportSettingsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parametres enregistres'**
+  String get reportSettingsSaved;
+
+  /// No description provided for @reportRunTest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Test (rapport du jour)'**
+  String get reportRunTest;
+
+  /// No description provided for @setupPrintingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration impression'**
+  String get setupPrintingTitle;
+
+  /// No description provided for @setupRefreshPrinters.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser les imprimantes'**
+  String get setupRefreshPrinters;
+
+  /// No description provided for @setupPrinterDetected.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} imprimante(s) détectée(s)'**
+  String setupPrinterDetected(int count);
+
+  /// No description provided for @setupNoPrinterDetected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune imprimante détectée sur cette machine'**
+  String get setupNoPrinterDetected;
+
+  /// No description provided for @setupDefaultTicketFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format ticket par défaut'**
+  String get setupDefaultTicketFormat;
+
+  /// No description provided for @setupThermalPrinter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimante thermique par défaut'**
+  String get setupThermalPrinter;
+
+  /// No description provided for @setupA4Printer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimante A4 par défaut'**
+  String get setupA4Printer;
+
+  /// No description provided for @setupNoPrinterSelected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune imprimante sélectionnée'**
+  String get setupNoPrinterSelected;
+
+  /// No description provided for @userGuideTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide utilisateur'**
+  String get userGuideTitle;
+
+  /// No description provided for @userGuideSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide détaillée pour setup, authentification, POS, mode LAN et sauvegardes.'**
+  String get userGuideSubtitle;
+
+  /// No description provided for @guideOverviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vue d\'ensemble'**
+  String get guideOverviewTitle;
+
+  /// No description provided for @guideOverviewBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'ElectraDesk permet de gérer produits, ventes, stock, dépenses, clients et rapports depuis une interface desktop.'**
+  String get guideOverviewBody;
+
+  /// No description provided for @guideSetupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration initiale'**
+  String get guideSetupTitle;
+
+  /// No description provided for @guideSetupBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complétez toutes les étapes: boutique, options business, imprimantes par défaut, compte admin, questions de sécurité et mode LAN.'**
+  String get guideSetupBody;
+
+  /// No description provided for @guideAuthTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Authentification et rôles'**
+  String get guideAuthTitle;
+
+  /// No description provided for @guideAuthBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les utilisateurs se connectent avec identifiant/mot de passe. Les admins peuvent récupérer l\'accès via les questions de sécurité.'**
+  String get guideAuthBody;
+
+  /// No description provided for @guidePosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'POS et impression'**
+  String get guidePosTitle;
+
+  /// No description provided for @guidePosBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au paiement, choisissez thermique ou A4, prévisualisez avant impression et utilisez les imprimantes par défaut configurées.'**
+  String get guidePosBody;
+
+  /// No description provided for @guideLanTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'LAN Master/Client'**
+  String get guideLanTitle;
+
+  /// No description provided for @guideLanBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le MASTER héberge SQLite et l\'API locale. Les CLIENTS se connectent par IP/token et partagent les données en temps réel.'**
+  String get guideLanBody;
+
+  /// No description provided for @guideBackupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde et restauration'**
+  String get guideBackupTitle;
+
+  /// No description provided for @guideBackupBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exportez des sauvegardes régulières, testez la restauration et gardez au moins une copie externe.'**
+  String get guideBackupBody;
+
+  /// No description provided for @guideDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger le guide PDF'**
+  String get guideDownload;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Anglais'**
+  String get languageEnglish;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
+  /// No description provided for @reportTestSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport envoye (Email: {emailSent}, Drive: {driveBackedUp})'**
+  String reportTestSuccess(bool emailSent, bool driveBackedUp);
+
   /// No description provided for @notConnected.
   ///
   /// In fr, this message translates to:

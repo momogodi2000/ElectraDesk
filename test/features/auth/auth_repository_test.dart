@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/auth/data/repositories/auth_repository.dart';
+import 'package:electradesk/features/auth/data/services/security_service.dart';
+import 'package:electradesk/features/auth/domain/entities/user_entity.dart';
 import '../../helpers/test_database.dart';
 
 void main() {
@@ -10,6 +12,7 @@ void main() {
 
   late AppDatabase db;
   late AuthRepository repo;
+  const securityService = SecurityService();
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -85,6 +88,54 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       final afterLogout = await repo.getCurrentUser();
       expect(afterLogout, isNull);
+    });
+
+    test('maps CAISSIER role to UserRole.caissier', () async {
+      final now = DateTime.now();
+      final empId = await db.into(db.employees).insert(
+            EmployeesCompanion.insert(
+              name: 'Cashier User',
+              position: 'Cashier',
+              hireDate: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await db.into(db.users).insert(
+            UsersCompanion.insert(
+              employeeId: empId,
+              login: 'cashier',
+              passwordHash: securityService.hashPassword('cashier123'),
+              role: 'CAISSIER',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      final user = await repo.login('cashier', 'cashier123');
+      expect(user, isNotNull);
+      expect(user!.role, equals(UserRole.caissier));
+    });
+
+    test('verifySecurityQuestionsAndResetPassword resets when 2/3 answers are valid', () async {
+      final user = await (db.select(db.users)..where((u) => u.login.equals('admin')))
+          .getSingle();
+      await securityService.saveAdminSecurityQuestions(
+        db: db,
+        userId: user.id,
+        questions: const ['Q1', 'Q2', 'Q3'],
+        answers: const ['Paris', 'Blue', 'Pizza'],
+      );
+
+      final success = await repo.verifySecurityQuestionsAndResetPassword(
+        login: 'admin',
+        answers: const ['paris', 'wrong', 'pizza'],
+        newPassword: 'newpass123',
+      );
+      expect(success, isTrue);
+
+      final relogin = await repo.login('admin', 'newpass123');
+      expect(relogin, isNotNull);
     });
   });
 }

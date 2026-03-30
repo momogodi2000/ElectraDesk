@@ -208,6 +208,256 @@
   "percentageLabel": "Pourcentage (%)",
   "start": "Début",
   "end": "Fin",
+  "accountingExportSuccess": "Export Excel reussi : {path}",
+  "@accountingExportSuccess": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "backupExportDialogTitle": "Exporter la sauvegarde",
+  "backupImportDialogTitle": "Choisir le fichier de restauration",
+  "backupExportSuccess": "Sauvegarde exportee vers {path}",
+  "@backupExportSuccess": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "backupExportTitle": "Exporter une sauvegarde",
+  "backupExportDescription": "Enregistrez une copie de votre base locale dans un fichier .db.",
+  "backupExport": "Exporter",
+  "backupRestoreTitle": "Restaurer une sauvegarde",
+  "backupRestoreDescription": "Remplace les donnees actuelles par un fichier de sauvegarde precedent.",
+  "backupRestore": "Restaurer",
+  "backupRestoreWarning": "Cette operation remplacera toutes les donnees actuelles. Continuer ?",
+  "backupRestoreDone": "Restauration terminee. Redemarrez l'application.",
+  "cashNoOpenSession": "Aucune caisse ouverte",
+  "cashOpenSessionHint": "Ouvrez une session pour commencer les operations de caisse.",
+  "cashOpenSession": "Session de caisse ouverte",
+  "cashOpenedAt": "Ouverture",
+  "cashOpen": "Ouvrir la caisse",
+  "cashClose": "Fermer la caisse",
+  "cashOpeningBalance": "Fond de caisse",
+  "cashClosingBalance": "Solde de cloture",
+  "cashNoMovement": "Aucun mouvement pour cette session",
+  "posScanNotFound": "Aucun produit trouve pour ce code scanne.",
+  "posScanAdded": "{name} ajoute ({price}) - {elapsedMs}ms",
+  "@posScanAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "elapsedMs": {
+        "type": "int"
+      }
+    }
+  },
+  "posScanHint": "Scanner code-barres / QR puis Entree",
+  "posScanModeActive": "Mode scan continu actif",
+  "posCameraFallback": "Camera de secours",
+  "posScannedCode": "Code scanne",
+  "posMaxDiscount": "Reduction maximale : {amount}",
+  "@posMaxDiscount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "posPointsToUse": "Points a utiliser",
+  "posClientPoints": "{name}: {points} pts",
+  "@posClientPoints": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "posClientOption": "{name}{suffix}",
+  "@posClientOption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "posPointsSuffix": " ({points} pts)",
+  "@posPointsSuffix": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "posDiscountAmount": "Reduction : {amount}",
+  "@posDiscountAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "posPointsApplied": "{points} points appliques - {amount}",
+  "@posPointsApplied": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "posPromoInvalid": "Code promo invalide ou expire",
+  "posPromoApplied": "Promo appliquee : {code}",
+  "@posPromoApplied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "posSaleValidated": "Vente validee",
+  "posInvoiceSummary": "Facture {invoiceNumber}\nTotal: {total}\n\nImprimer le ticket ?",
+  "@posInvoiceSummary": {
+    "placeholders": {
+      "invoiceNumber": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "posPrintTicket": "Imprimer",
+  "posPrintThermal": "Impression thermique",
+  "posPrintA4": "Impression A4",
+  "posNoDefaultPrinter": "Aucune imprimante par défaut configurée",
+  "posDefaultPrinter": "Imprimante par défaut : {name}",
+  "@posDefaultPrinter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posSaleDone": "Vente confirmee - {invoiceNumber} - {total}",
+  "@posSaleDone": {
+    "placeholders": {
+      "invoiceNumber": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "posLoyaltyApplied": "{points} pts - {amount} applique",
+  "@posLoyaltyApplied": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "posLoyaltyUnused": "{points} pts - non utilises",
+  "@posLoyaltyUnused": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "posRemove": "Retirer",
+  "posUsePoints": "Utiliser les points",
+  "posApply": "Appliquer",
+  "posPaymentMode": "Mode de paiement",
+  "posSubtotal": "Sous-total",
+  "posDiscount": "Reduction",
+  "posTotal": "Total",
+  "posPaymentCash": "Especes",
+  "posPaymentMomo": "MTN Mobile Money",
+  "posPaymentOrange": "Orange Money",
+  "posPaymentTransfer": "Virement bancaire",
+  "posPaymentCredit": "Credit",
+  "reportEmailTitle": "Configuration email (SMTP)",
+  "reportEmailSubtitle": "Optionnel. Activez seulement si vous voulez les rapports par email.",
+  "reportEnableEmail": "Activer l'envoi par email",
+  "reportSmtpHost": "Serveur SMTP",
+  "reportSmtpPort": "Port SMTP",
+  "reportSmtpUser": "Utilisateur SMTP",
+  "reportTls": "TLS",
+  "reportRecipient": "Email destinataire",
+  "reportDriveTitle": "Sauvegarde Google Drive",
+  "reportDriveSubtitle": "Copie cloud optionnelle des rapports quotidiens.",
+  "reportEnableDrive": "Activer la sauvegarde Google Drive",
+  "reportGoogleConnected": "Connecte a Google",
+  "reportGoogleConnect": "Connecter Google",
+  "reportGoogleDisconnect": "Deconnecter Google",
+  "reportScheduleTitle": "Rapport planifie",
+  "reportScheduleSubtitle": "Genere et envoie le rapport chaque jour a heure fixe.",
+  "reportScheduleEnable": "Activer le rapport planifie",
+  "reportScheduleTime": "Heure (HH:mm)",
+  "reportSettingsSaved": "Parametres enregistres",
+  "reportRunTest": "Test (rapport du jour)",
+  "setupPrintingTitle": "Configuration impression",
+  "setupRefreshPrinters": "Actualiser les imprimantes",
+  "setupPrinterDetected": "{count} imprimante(s) détectée(s)",
+  "@setupPrinterDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupNoPrinterDetected": "Aucune imprimante détectée sur cette machine",
+  "setupDefaultTicketFormat": "Format ticket par défaut",
+  "setupThermalPrinter": "Imprimante thermique par défaut",
+  "setupA4Printer": "Imprimante A4 par défaut",
+  "setupNoPrinterSelected": "Aucune imprimante sélectionnée",
+  "userGuideTitle": "Guide utilisateur",
+  "userGuideSubtitle": "Aide détaillée pour setup, authentification, POS, mode LAN et sauvegardes.",
+  "guideOverviewTitle": "Vue d'ensemble",
+  "guideOverviewBody": "ElectraDesk permet de gérer produits, ventes, stock, dépenses, clients et rapports depuis une interface desktop.",
+  "guideSetupTitle": "Configuration initiale",
+  "guideSetupBody": "Complétez toutes les étapes: boutique, options business, imprimantes par défaut, compte admin, questions de sécurité et mode LAN.",
+  "guideAuthTitle": "Authentification et rôles",
+  "guideAuthBody": "Les utilisateurs se connectent avec identifiant/mot de passe. Les admins peuvent récupérer l'accès via les questions de sécurité.",
+  "guidePosTitle": "POS et impression",
+  "guidePosBody": "Au paiement, choisissez thermique ou A4, prévisualisez avant impression et utilisez les imprimantes par défaut configurées.",
+  "guideLanTitle": "LAN Master/Client",
+  "guideLanBody": "Le MASTER héberge SQLite et l'API locale. Les CLIENTS se connectent par IP/token et partagent les données en temps réel.",
+  "guideBackupTitle": "Sauvegarde et restauration",
+  "guideBackupBody": "Exportez des sauvegardes régulières, testez la restauration et gardez au moins une copie externe.",
+  "guideDownload": "Télécharger le guide PDF",
+  "languageEnglish": "Anglais",
+  "languageFrench": "Français",
+  "reportTestSuccess": "Rapport envoye (Email: {emailSent}, Drive: {driveBackedUp})",
+  "@reportTestSuccess": {
+    "placeholders": {
+      "emailSent": {
+        "type": "bool"
+      },
+      "driveBackedUp": {
+        "type": "bool"
+      }
+    }
+  },
   "notConnected": "Non connecté",
   "offlineLocalOnly": "Mode hors ligne - Données locales uniquement",
   "mainSection": "PRINCIPAL",

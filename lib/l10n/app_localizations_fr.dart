@@ -579,6 +579,368 @@ class AppLocalizationsFr extends AppLocalizations {
   String get end => 'Fin';
 
   @override
+  String accountingExportSuccess(String path) {
+    return 'Export Excel reussi : $path';
+  }
+
+  @override
+  String get backupExportDialogTitle => 'Exporter la sauvegarde';
+
+  @override
+  String get backupImportDialogTitle => 'Choisir le fichier de restauration';
+
+  @override
+  String backupExportSuccess(String path) {
+    return 'Sauvegarde exportee vers $path';
+  }
+
+  @override
+  String get backupExportTitle => 'Exporter une sauvegarde';
+
+  @override
+  String get backupExportDescription =>
+      'Enregistrez une copie de votre base locale dans un fichier .db.';
+
+  @override
+  String get backupExport => 'Exporter';
+
+  @override
+  String get backupRestoreTitle => 'Restaurer une sauvegarde';
+
+  @override
+  String get backupRestoreDescription =>
+      'Remplace les donnees actuelles par un fichier de sauvegarde precedent.';
+
+  @override
+  String get backupRestore => 'Restaurer';
+
+  @override
+  String get backupRestoreWarning =>
+      'Cette operation remplacera toutes les donnees actuelles. Continuer ?';
+
+  @override
+  String get backupRestoreDone =>
+      'Restauration terminee. Redemarrez l\'application.';
+
+  @override
+  String get cashNoOpenSession => 'Aucune caisse ouverte';
+
+  @override
+  String get cashOpenSessionHint =>
+      'Ouvrez une session pour commencer les operations de caisse.';
+
+  @override
+  String get cashOpenSession => 'Session de caisse ouverte';
+
+  @override
+  String get cashOpenedAt => 'Ouverture';
+
+  @override
+  String get cashOpen => 'Ouvrir la caisse';
+
+  @override
+  String get cashClose => 'Fermer la caisse';
+
+  @override
+  String get cashOpeningBalance => 'Fond de caisse';
+
+  @override
+  String get cashClosingBalance => 'Solde de cloture';
+
+  @override
+  String get cashNoMovement => 'Aucun mouvement pour cette session';
+
+  @override
+  String get posScanNotFound => 'Aucun produit trouve pour ce code scanne.';
+
+  @override
+  String posScanAdded(String name, String price, int elapsedMs) {
+    return '$name ajoute ($price) - ${elapsedMs}ms';
+  }
+
+  @override
+  String get posScanHint => 'Scanner code-barres / QR puis Entree';
+
+  @override
+  String get posScanModeActive => 'Mode scan continu actif';
+
+  @override
+  String get posCameraFallback => 'Camera de secours';
+
+  @override
+  String get posScannedCode => 'Code scanne';
+
+  @override
+  String posMaxDiscount(String amount) {
+    return 'Reduction maximale : $amount';
+  }
+
+  @override
+  String get posPointsToUse => 'Points a utiliser';
+
+  @override
+  String posClientPoints(String name, int points) {
+    return '$name: $points pts';
+  }
+
+  @override
+  String posClientOption(String name, String suffix) {
+    return '$name$suffix';
+  }
+
+  @override
+  String posPointsSuffix(int points) {
+    return ' ($points pts)';
+  }
+
+  @override
+  String posDiscountAmount(String amount) {
+    return 'Reduction : $amount';
+  }
+
+  @override
+  String posPointsApplied(int points, String amount) {
+    return '$points points appliques - $amount';
+  }
+
+  @override
+  String get posPromoInvalid => 'Code promo invalide ou expire';
+
+  @override
+  String posPromoApplied(String code) {
+    return 'Promo appliquee : $code';
+  }
+
+  @override
+  String get posSaleValidated => 'Vente validee';
+
+  @override
+  String posInvoiceSummary(String invoiceNumber, String total) {
+    return 'Facture $invoiceNumber\nTotal: $total\n\nImprimer le ticket ?';
+  }
+
+  @override
+  String get posPrintTicket => 'Imprimer';
+
+  @override
+  String get posPrintThermal => 'Impression thermique';
+
+  @override
+  String get posPrintA4 => 'Impression A4';
+
+  @override
+  String get posNoDefaultPrinter => 'Aucune imprimante par défaut configurée';
+
+  @override
+  String posDefaultPrinter(String name) {
+    return 'Imprimante par défaut : $name';
+  }
+
+  @override
+  String posSaleDone(String invoiceNumber, String total) {
+    return 'Vente confirmee - $invoiceNumber - $total';
+  }
+
+  @override
+  String posLoyaltyApplied(int points, String amount) {
+    return '$points pts - $amount applique';
+  }
+
+  @override
+  String posLoyaltyUnused(int points) {
+    return '$points pts - non utilises';
+  }
+
+  @override
+  String get posRemove => 'Retirer';
+
+  @override
+  String get posUsePoints => 'Utiliser les points';
+
+  @override
+  String get posApply => 'Appliquer';
+
+  @override
+  String get posPaymentMode => 'Mode de paiement';
+
+  @override
+  String get posSubtotal => 'Sous-total';
+
+  @override
+  String get posDiscount => 'Reduction';
+
+  @override
+  String get posTotal => 'Total';
+
+  @override
+  String get posPaymentCash => 'Especes';
+
+  @override
+  String get posPaymentMomo => 'MTN Mobile Money';
+
+  @override
+  String get posPaymentOrange => 'Orange Money';
+
+  @override
+  String get posPaymentTransfer => 'Virement bancaire';
+
+  @override
+  String get posPaymentCredit => 'Credit';
+
+  @override
+  String get reportEmailTitle => 'Configuration email (SMTP)';
+
+  @override
+  String get reportEmailSubtitle =>
+      'Optionnel. Activez seulement si vous voulez les rapports par email.';
+
+  @override
+  String get reportEnableEmail => 'Activer l\'envoi par email';
+
+  @override
+  String get reportSmtpHost => 'Serveur SMTP';
+
+  @override
+  String get reportSmtpPort => 'Port SMTP';
+
+  @override
+  String get reportSmtpUser => 'Utilisateur SMTP';
+
+  @override
+  String get reportTls => 'TLS';
+
+  @override
+  String get reportRecipient => 'Email destinataire';
+
+  @override
+  String get reportDriveTitle => 'Sauvegarde Google Drive';
+
+  @override
+  String get reportDriveSubtitle =>
+      'Copie cloud optionnelle des rapports quotidiens.';
+
+  @override
+  String get reportEnableDrive => 'Activer la sauvegarde Google Drive';
+
+  @override
+  String get reportGoogleConnected => 'Connecte a Google';
+
+  @override
+  String get reportGoogleConnect => 'Connecter Google';
+
+  @override
+  String get reportGoogleDisconnect => 'Deconnecter Google';
+
+  @override
+  String get reportScheduleTitle => 'Rapport planifie';
+
+  @override
+  String get reportScheduleSubtitle =>
+      'Genere et envoie le rapport chaque jour a heure fixe.';
+
+  @override
+  String get reportScheduleEnable => 'Activer le rapport planifie';
+
+  @override
+  String get reportScheduleTime => 'Heure (HH:mm)';
+
+  @override
+  String get reportSettingsSaved => 'Parametres enregistres';
+
+  @override
+  String get reportRunTest => 'Test (rapport du jour)';
+
+  @override
+  String get setupPrintingTitle => 'Configuration impression';
+
+  @override
+  String get setupRefreshPrinters => 'Actualiser les imprimantes';
+
+  @override
+  String setupPrinterDetected(int count) {
+    return '$count imprimante(s) détectée(s)';
+  }
+
+  @override
+  String get setupNoPrinterDetected =>
+      'Aucune imprimante détectée sur cette machine';
+
+  @override
+  String get setupDefaultTicketFormat => 'Format ticket par défaut';
+
+  @override
+  String get setupThermalPrinter => 'Imprimante thermique par défaut';
+
+  @override
+  String get setupA4Printer => 'Imprimante A4 par défaut';
+
+  @override
+  String get setupNoPrinterSelected => 'Aucune imprimante sélectionnée';
+
+  @override
+  String get userGuideTitle => 'Guide utilisateur';
+
+  @override
+  String get userGuideSubtitle =>
+      'Aide détaillée pour setup, authentification, POS, mode LAN et sauvegardes.';
+
+  @override
+  String get guideOverviewTitle => 'Vue d\'ensemble';
+
+  @override
+  String get guideOverviewBody =>
+      'ElectraDesk permet de gérer produits, ventes, stock, dépenses, clients et rapports depuis une interface desktop.';
+
+  @override
+  String get guideSetupTitle => 'Configuration initiale';
+
+  @override
+  String get guideSetupBody =>
+      'Complétez toutes les étapes: boutique, options business, imprimantes par défaut, compte admin, questions de sécurité et mode LAN.';
+
+  @override
+  String get guideAuthTitle => 'Authentification et rôles';
+
+  @override
+  String get guideAuthBody =>
+      'Les utilisateurs se connectent avec identifiant/mot de passe. Les admins peuvent récupérer l\'accès via les questions de sécurité.';
+
+  @override
+  String get guidePosTitle => 'POS et impression';
+
+  @override
+  String get guidePosBody =>
+      'Au paiement, choisissez thermique ou A4, prévisualisez avant impression et utilisez les imprimantes par défaut configurées.';
+
+  @override
+  String get guideLanTitle => 'LAN Master/Client';
+
+  @override
+  String get guideLanBody =>
+      'Le MASTER héberge SQLite et l\'API locale. Les CLIENTS se connectent par IP/token et partagent les données en temps réel.';
+
+  @override
+  String get guideBackupTitle => 'Sauvegarde et restauration';
+
+  @override
+  String get guideBackupBody =>
+      'Exportez des sauvegardes régulières, testez la restauration et gardez au moins une copie externe.';
+
+  @override
+  String get guideDownload => 'Télécharger le guide PDF';
+
+  @override
+  String get languageEnglish => 'Anglais';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String reportTestSuccess(bool emailSent, bool driveBackedUp) {
+    return 'Rapport envoye (Email: $emailSent, Drive: $driveBackedUp)';
+  }
+
+  @override
   String get notConnected => 'Non connecté';
 
   @override

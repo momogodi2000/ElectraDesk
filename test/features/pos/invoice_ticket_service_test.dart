@@ -48,6 +48,7 @@ void main() {
         userName: 'Admin',
         items: items,
         createdAt: DateTime(2025, 3, 22, 14, 30),
+        format: TicketPrintFormat.thermal,
       );
       expect(pdf, isNotNull);
       final bytes = await pdf.save();
@@ -68,10 +69,39 @@ void main() {
         userName: 'Admin',
         items: [],
         createdAt: DateTime.now(),
+        format: TicketPrintFormat.a4,
       );
       expect(pdf, isNotNull);
       final bytes = await pdf.save();
       expect(bytes.length, greaterThan(50));
+    });
+
+    test('buildInvoicePdf supports A4 format', () async {
+      final items = [
+        PosCartItem(
+          productId: 1,
+          ref: 'REF001',
+          designation: 'Laptop',
+          unitPrice: 450000,
+          qty: 1,
+        ),
+      ];
+      final bytes = await service.buildInvoicePdfBytes(
+        invoiceNumber: 'FAC-20250322-0003',
+        totalTtc: 450000,
+        totalHt: 377358.49,
+        tvaAmount: 72641.51,
+        paymentMode: 'virement',
+        userName: 'Admin',
+        items: items,
+        createdAt: DateTime.now(),
+        format: TicketPrintFormat.a4,
+      );
+      expect(bytes.length, greaterThan(100));
+      expect(bytes[0], 0x25);
+      expect(bytes[1], 0x50);
+      expect(bytes[2], 0x44);
+      expect(bytes[3], 0x46);
     });
   });
 }

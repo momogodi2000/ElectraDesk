@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -79,6 +80,7 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Scaffold(
@@ -148,7 +150,7 @@ class _SplashPageState extends State<SplashPage>
                     child: Column(
                       children: [
                         Text(
-                          'ElectraDesk',
+                          l10n.appName,
                           style: theme.textTheme.headlineLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.surface,
@@ -157,7 +159,7 @@ class _SplashPageState extends State<SplashPage>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Gestion Boutique Électronique',
+                          l10n.appFullName,
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: colorScheme.surface.withValues(alpha: 0.9),
                           ),

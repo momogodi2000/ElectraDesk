@@ -1,12 +1,14 @@
 import 'package:drift/drift.dart' hide Column;
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/features/auth/presentation/providers/auth_provider.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CashPage extends ConsumerStatefulWidget {
   const CashPage({super.key});
@@ -30,12 +32,14 @@ class _CashPageState extends ConsumerState<CashPage> {
   Future<void> _loadSession() async {
     setState(() => _loading = true);
     final session = await _posService.getOpenCashSession();
-    List<CashMovement> movements = [];
+    var movements = <CashMovement>[];
     if (session != null) {
-      movements = await (getIt<AppDatabase>().select(getIt<AppDatabase>().cashMovements)
+      final db = getIt<AppDatabase>();
+      movements = await (db.select(db.cashMovements)
             ..where((m) => m.sessionId.equals(session.id)))
           .get();
     }
+    if (!mounted) return;
     setState(() {
       _openSession = session;
       _movements = movements;
@@ -46,139 +50,133 @@ class _CashPageState extends ConsumerState<CashPage> {
   Future<void> _openCash(double openingBalance) async {
     final userId = ref.read(authNotifierProvider).valueOrNull?.id;
     if (userId == null) return;
+
     final db = getIt<AppDatabase>();
-    final now = DateTime.now();
     await db.into(db.cashSessions).insert(
           CashSessionsCompanion.insert(
-            openedAt: now,
+            openedAt: DateTime.now(),
             openingBalance: openingBalance,
             userId: userId,
             status: 'open',
           ),
         );
+
     await _loadSession();
   }
 
   Future<void> _closeCash(double closingBalance) async {
-    if (_openSession == null) return;
+    final session = _openSession;
+    if (session == null) return;
+
     final db = getIt<AppDatabase>();
-    final now = DateTime.now();
-    await (db.update(db.cashSessions)
-          ..where((s) => s.id.equals(_openSession!.id)))
-        .write(CashSessionsCompanion(
-      closedAt: Value(now),
-      closingBalance: Value(closingBalance),
-      status: Value('closed'),
-    ));
+    await (db.update(db.cashSessions)..where((s) => s.id.equals(session.id))).write(
+      CashSessionsCompanion(
+        closedAt: Value(DateTime.now()),
+        closingBalance: Value(closingBalance),
+        status: const Value('closed'),
+      ),
+    );
+
     await _loadSession();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return AppScaffold(
-      title: 'Gestion de la Caisse',
+      title: l10n.cash,
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (_openSession == null) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Aucune caisse ouverte',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'Ouvrez une session de caisse pour enregistrer les transactions.',
-                            ),
-                            const SizedBox(height: 24),
-                            _OpenCashDialog(
-                              onOpen: (bal) async {
-                                await _openCash(bal);
-                                _loadSession();
-                              },
-                            ),
-                          ],
-                        ),
+                    PageSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PageHeader(
+                            title: l10n.cashNoOpenSession,
+                            subtitle: l10n.cashOpenSessionHint,
+                          ),
+                          const SizedBox(height: 14),
+                          _OpenCashSection(onOpen: _openCash),
+                        ],
                       ),
                     ),
                   ] else ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Caisse ouverte',
-                                  style: Theme.of(context).textTheme.titleLarge,
+                    PageSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: PageHeader(
+                                  title: l10n.cashOpenSession,
+                                  subtitle:
+                                      '${l10n.cashOpenedAt}: ${_formatDate(_openSession!.openedAt)}',
                                 ),
-                                FilledButton(
-                                  onPressed: () => _showCloseDialog(context),
-                                  child: const Text('Fermer la caisse'),
-                                ),
-                              ],
+                              ),
+                              FilledButton(
+                                onPressed: () => _showCloseDialog(context),
+                                child: Text(l10n.cashClose),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          MetricTile(
+                            title: l10n.cashOpeningBalance,
+                            value: CurrencyFormatter.formatXaf(
+                              _openSession!.openingBalance,
                             ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Ouverture: ${_formatDate(_openSession!.openedAt)}',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            Text(
-                              'Fond de caisse: ${CurrencyFormatter.formatXaf(_openSession!.openingBalance)}',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
+                            icon: Icons.account_balance_wallet_rounded,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Mouvements',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
                     const SizedBox(height: 8),
-                    _movements.isEmpty
-                        ? const Card(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text('Aucun mouvement'),
-                            ),
-                          )
-                        : Card(
-                            child: ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: _movements.length,
-                              separatorBuilder: (_, _) => const Divider(height: 1),
-                              itemBuilder: (context, i) {
-                                final m = _movements[i];
-                                return ListTile(
-                                  title: Text(m.reason ?? m.type),
-                                  trailing: Text(
-                                    '${m.type == 'in' ? '+' : '-'} ${CurrencyFormatter.formatXaf(m.amount)}',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: m.type == 'in'
-                                          ? Colors.green
-                                          : Colors.red,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
+                    PageSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PageHeader(
+                            title: l10n.movements,
+                            subtitle: '${_movements.length} ${l10n.movements.toLowerCase()}',
                           ),
+                          const SizedBox(height: 8),
+                          _movements.isEmpty
+                              ? EmptyStatePanel(
+                                  icon: Icons.swap_horiz_rounded,
+                                  title: l10n.cashNoMovement,
+                                )
+                              : ListView.separated(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: _movements.length,
+                                  separatorBuilder: (_, _) => const Divider(height: 1),
+                                  itemBuilder: (context, i) {
+                                    final movement = _movements[i];
+                                    final isIn = movement.type == 'in';
+                                    return ListTile(
+                                      title: Text(movement.reason ?? movement.type),
+                                      subtitle: Text(_formatDate(movement.createdAt)),
+                                      trailing: Text(
+                                        '${isIn ? '+' : '-'} ${CurrencyFormatter.formatXaf(movement.amount)}',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: isIn ? Colors.green : Colors.red,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ],
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -187,24 +185,24 @@ class _CashPageState extends ConsumerState<CashPage> {
   }
 
   void _showCloseDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(
-      text: _openSession!.openingBalance.toString(),
+      text: _openSession?.openingBalance.toString() ?? '0',
     );
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Fermer la caisse'),
+        title: Text(l10n.cashClose),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Solde de clôture (FCFA)',
-          ),
+          decoration: InputDecoration(labelText: l10n.cashClosingBalance),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -212,27 +210,28 @@ class _CashPageState extends ConsumerState<CashPage> {
               Navigator.pop(ctx);
               await _closeCash(balance);
             },
-            child: const Text('Fermer'),
+            child: Text(l10n.cashClose),
           ),
         ],
       ),
     );
   }
 
-  String _formatDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  String _formatDate(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} '
+      '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }
 
-class _OpenCashDialog extends StatefulWidget {
-  const _OpenCashDialog({required this.onOpen});
+class _OpenCashSection extends StatefulWidget {
+  const _OpenCashSection({required this.onOpen});
 
   final Future<void> Function(double balance) onOpen;
 
   @override
-  State<_OpenCashDialog> createState() => _OpenCashDialogState();
+  State<_OpenCashSection> createState() => _OpenCashSectionState();
 }
 
-class _OpenCashDialogState extends State<_OpenCashDialog> {
+class _OpenCashSectionState extends State<_OpenCashSection> {
   final _controller = TextEditingController(text: '0');
   bool _loading = false;
 
@@ -244,19 +243,19 @@ class _OpenCashDialogState extends State<_OpenCashDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Row(
       children: [
         SizedBox(
-          width: 200,
+          width: 240,
           child: TextField(
             controller: _controller,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Fond de caisse (FCFA)',
-            ),
+            decoration: InputDecoration(labelText: l10n.cashOpeningBalance),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         FilledButton(
           onPressed: _loading
               ? null
@@ -264,15 +263,15 @@ class _OpenCashDialogState extends State<_OpenCashDialog> {
                   setState(() => _loading = true);
                   final balance = double.tryParse(_controller.text) ?? 0;
                   await widget.onOpen(balance);
-                  setState(() => _loading = false);
+                  if (mounted) setState(() => _loading = false);
                 },
           child: _loading
               ? const SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: 18,
+                  height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Ouvrir la caisse'),
+              : Text(l10n.cashOpen),
         ),
       ],
     );

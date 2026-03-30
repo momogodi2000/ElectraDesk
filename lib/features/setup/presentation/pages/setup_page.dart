@@ -6,11 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
+import 'package:printing/printing.dart';
 
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/config/app_data_path_service.dart';
 import 'package:electradesk/features/auth/data/services/security_service.dart';
+import 'package:electradesk/features/pos/data/pos_service.dart';
+import 'package:electradesk/features/pos/services/invoice_ticket_service.dart';
+import 'package:electradesk/features/setup/services/user_guide_service.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_text_field.dart';
 
@@ -57,8 +61,22 @@ class _SetupPageState extends ConsumerState<SetupPage> {
   final _sharedTokenController = TextEditingController();
   final _deviceNameController = TextEditingController();
   final _securityService = const SecurityService();
+  final _userGuideService = const UserGuideService();
+  final _invoiceTicketService = InvoiceTicketService();
+
+  List<Printer> _detectedPrinters = [];
+  bool _loadingPrinters = false;
+  String _defaultTicketFormat = 'thermal';
+  String? _thermalPrinterName;
+  String? _a4PrinterName;
 
   static const _totalSteps = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPrinters();
+  }
 
   @override
   void dispose() {
@@ -101,6 +119,143 @@ class _SetupPageState extends ConsumerState<SetupPage> {
   void _goPrevious() {
     if (_currentStep == 0) return;
     setState(() => _currentStep--);
+  }
+
+  Future<void> _loadPrinters() async {
+    setState(() => _loadingPrinters = true);
+    try {
+      final printers = await Printing.listPrinters();
+      if (!mounted) return;
+      setState(() {
+        _detectedPrinters = printers;
+        if (printers.isNotEmpty) {
+          _thermalPrinterName ??= printers.first.name;
+          _a4PrinterName ??= printers.first.name;
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _detectedPrinters = []);
+    } finally {
+      if (mounted) setState(() => _loadingPrinters = false);
+    }
+  }
+
+  Future<void> _downloadGuidePdf() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final bytes = await _userGuideService.buildUserGuidePdf(l10n);
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: l10n.guideDownload,
+        fileName: 'electradesk_user_guide.pdf',
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+      );
+      if (path == null || path.isEmpty) return;
+      await File(path).writeAsBytes(bytes, flush: true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.backupExportSuccess(path))),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${l10n.error}: $e')),
+      );
+    }
+  }
+
+  Future<void> _testPrint(TicketPrintFormat format) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final sampleItems = [
+        PosCartItem(
+          productId: 0,
+          ref: 'TEST-001',
+          designation: 'ElectraDesk Test Item',
+          unitPrice: 1500,
+          qty: 2,
+        ),
+      ];
+      await _invoiceTicketService.printInvoice(
+        invoiceNumber: 'TEST-${DateTime.now().millisecondsSinceEpoch}',
+        totalTtc: 3000,
+        totalHt: 2515.72,
+        tvaAmount: 484.28,
+        paymentMode: 'especes',
+        userName: 'Setup',
+        items: sampleItems,
+        createdAt: DateTime.now(),
+        format: format,
+        preferredPrinterName: format == TicketPrintFormat.thermal
+            ? _thermalPrinterName
+            : _a4PrinterName,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${l10n.error}: $e')),
+      );
+    }
+  }
+
+  Future<void> _openGuideDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.userGuideTitle),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.userGuideSubtitle,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                _guideSection(l10n.guideOverviewTitle, l10n.guideOverviewBody),
+                _guideSection(l10n.guideSetupTitle, l10n.guideSetupBody),
+                _guideSection(l10n.guideAuthTitle, l10n.guideAuthBody),
+                _guideSection(l10n.guidePosTitle, l10n.guidePosBody),
+                _guideSection(l10n.guideLanTitle, l10n.guideLanBody),
+                _guideSection(l10n.guideBackupTitle, l10n.guideBackupBody),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.close),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _downloadGuidePdf();
+            },
+            icon: const Icon(Icons.download_rounded),
+            label: Text(l10n.guideDownload),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _guideSection(String title, String body) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 3),
+          Text(body),
+        ],
+      ),
+    );
   }
 
   Future<void> _handleSetup() async {
@@ -226,6 +381,24 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           value: _deviceNameController.text.trim().isEmpty
               ? Platform.localHostname
               : _deviceNameController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'default_ticket_format',
+          value: _defaultTicketFormat,
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'thermal_printer_name',
+          value: _thermalPrinterName ?? '',
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'a4_printer_name',
+          value: _a4PrinterName ?? '',
         ),
       );
 
@@ -432,8 +605,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              const Spacer(),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -478,6 +651,12 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                     ),
                   ),
                 ],
+              ),
+              const Spacer(),
+              IconButton.filledTonal(
+                onPressed: _openGuideDialog,
+                tooltip: l10n.userGuideTitle,
+                icon: const Icon(Icons.help_outline_rounded),
               ),
             ],
           ),
@@ -762,6 +941,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             ),
           ),
           const SizedBox(height: 20),
+          _buildPrintingSection(l10n, theme, colorScheme),
+          const SizedBox(height: 20),
           _buildLogoPicker(l10n, colorScheme),
         ],
       ),
@@ -827,6 +1008,136 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     );
   }
 
+  Widget _buildPrintingSection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme colorScheme,
+  ) {
+    final printerNames = _detectedPrinters.map((p) => p.name).toList();
+    final hasPrinters = printerNames.isNotEmpty;
+
+    return _buildSectionCard(
+      colorScheme,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.print_rounded, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              Text(
+                l10n.setupPrintingTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                onPressed: _loadingPrinters ? null : _loadPrinters,
+                tooltip: l10n.setupRefreshPrinters,
+                icon: _loadingPrinters
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            hasPrinters
+                ? l10n.setupPrinterDetected(printerNames.length)
+                : l10n.setupNoPrinterDetected,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 14),
+          DropdownButtonFormField<String>(
+            initialValue: _defaultTicketFormat,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.receipt_long_rounded,
+            ).copyWith(labelText: l10n.setupDefaultTicketFormat),
+            items: [
+              DropdownMenuItem(
+                value: 'thermal',
+                child: Text(l10n.posPrintThermal),
+              ),
+              DropdownMenuItem(
+                value: 'a4',
+                child: Text(l10n.posPrintA4),
+              ),
+            ],
+            onChanged: (v) => setState(() => _defaultTicketFormat = v ?? 'thermal'),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String?>(
+            initialValue: _thermalPrinterName,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.print_outlined,
+            ).copyWith(labelText: l10n.setupThermalPrinter),
+            items: [
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(l10n.setupNoPrinterSelected),
+              ),
+              ...printerNames.map(
+                (name) => DropdownMenuItem<String?>(
+                  value: name,
+                  child: Text(name),
+                ),
+              ),
+            ],
+            onChanged: (v) => setState(() => _thermalPrinterName = v),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String?>(
+            initialValue: _a4PrinterName,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.picture_as_pdf_rounded,
+            ).copyWith(labelText: l10n.setupA4Printer),
+            items: [
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(l10n.setupNoPrinterSelected),
+              ),
+              ...printerNames.map(
+                (name) => DropdownMenuItem<String?>(
+                  value: name,
+                  child: Text(name),
+                ),
+              ),
+            ],
+            onChanged: (v) => setState(() => _a4PrinterName = v),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: () => _testPrint(TicketPrintFormat.thermal),
+                icon: const Icon(Icons.receipt_long_rounded),
+                label: Text(l10n.posPrintThermal),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => _testPrint(TicketPrintFormat.a4),
+                icon: const Icon(Icons.picture_as_pdf_rounded),
+                label: Text(l10n.posPrintA4),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSecurityQuestionField(
     AppLocalizations l10n,
     ColorScheme colorScheme,
@@ -849,7 +1160,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           decoration: _inputDecoration(
             colorScheme,
             icon: Icons.question_mark_rounded,
-          ).copyWith(labelText: 'Choisir une question'),
+          ).copyWith(labelText: l10n.chooseSecurityQuestion),
           items: const [
             DropdownMenuItem(
               value: 'Quel est le nom de votre premier animal de compagnie?',
@@ -890,7 +1201,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           decoration: _inputDecoration(
             colorScheme,
             icon: Icons.edit_rounded,
-          ).copyWith(labelText: 'Votre réponse'),
+          ).copyWith(labelText: l10n.yourAnswer),
         ),
       ],
     );

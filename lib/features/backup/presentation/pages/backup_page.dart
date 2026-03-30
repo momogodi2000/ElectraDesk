@@ -1,10 +1,12 @@
+import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/features/backup/services/backup_service.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
+import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:electradesk/core/di/injection.dart';
-import 'package:electradesk/core/database/app_database.dart';
-import 'package:electradesk/features/backup/services/backup_service.dart';
-import 'package:electradesk/shared/widgets/app_scaffold.dart';
 
 class BackupPage extends ConsumerStatefulWidget {
   const BackupPage({super.key});
@@ -20,193 +22,173 @@ class _BackupPageState extends ConsumerState<BackupPage> {
   bool _isError = false;
 
   Future<void> _export() async {
+    final l10n = AppLocalizations.of(context)!;
+
     setState(() {
       _loading = true;
       _message = null;
     });
+
     try {
       final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Exporter la sauvegarde',
+        dialogTitle: l10n.backupExportDialogTitle,
         fileName: 'electradesk_backup_${DateTime.now().millisecondsSinceEpoch}.db',
         type: FileType.custom,
         allowedExtensions: ['db'],
       );
+
       if (path == null || path.isEmpty) {
-        setState(() => _loading = false);
+        if (mounted) setState(() => _loading = false);
         return;
       }
+
       await _service.exportTo(path);
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _message = 'Sauvegarde exportée vers $path';
-          _isError = false;
-        });
-      }
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+        _message = l10n.backupExportSuccess(path);
+        _isError = false;
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _message = 'Erreur: $e';
-          _isError = true;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _message = '${l10n.error}: $e';
+        _isError = true;
+      });
     }
   }
 
   Future<void> _import() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final result = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Choisir le fichier de restauration',
+      dialogTitle: l10n.backupImportDialogTitle,
       type: FileType.custom,
       allowedExtensions: ['db'],
     );
     if (result == null || result.files.single.path == null) return;
+
     if (!mounted) return;
     final path = result.files.single.path!;
+
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restaurer'),
-        content: const Text(
-          'Cela remplacera toutes les données actuelles. Voulez-vous continuer ?',
-        ),
+        title: Text(l10n.backupRestore),
+        content: Text(l10n.backupRestoreWarning),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.orange),
-            child: const Text('Restaurer'),
+            child: Text(l10n.backupRestore),
           ),
         ],
       ),
     );
+
     if (ok != true || !mounted) return;
+
     setState(() {
       _loading = true;
       _message = null;
     });
+
     try {
       final db = getIt<AppDatabase>();
       await db.close();
       getIt.unregister<AppDatabase>();
+
       await _service.restoreFrom(path);
+
       final dbPath = await _service.getDbPath();
       final newDb = AppDatabase(path: dbPath);
       getIt.registerSingleton<AppDatabase>(newDb, dispose: (d) => d.close());
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _message = 'Restauration terminée. Redémarrez l\'application.';
-          _isError = false;
-        });
-      }
+
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _message = l10n.backupRestoreDone;
+        _isError = false;
+      });
     } catch (e) {
       await initDependencies();
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _message = 'Erreur: $e';
-          _isError = true;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _message = '${l10n.error}: $e';
+        _isError = true;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return AppScaffold(
-      title: 'Sauvegarde / Restauration',
+      title: l10n.backup,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_message != null)
-              Card(
-                color: _isError ? Colors.red.shade50 : Colors.green.shade50,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(_message!),
+            if (_message != null) ...[
+              PageSectionCard(
+                child: Text(
+                  _message!,
+                  style: TextStyle(
+                    color: _isError ? Colors.red : Colors.green,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            if (_message != null) const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Sauvegarder les données',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Exportez une copie de la base de données vers un fichier.',
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: _loading ? null : _export,
-                      child: _loading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.save),
-                                SizedBox(width: 8),
-                                Text('Exporter'),
-                              ],
-                            ),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 8),
+            ],
+            PageSectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PageHeader(
+                    title: l10n.backupExportTitle,
+                    subtitle: l10n.backupExportDescription,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _loading ? null : _export,
+                    icon: const Icon(Icons.save_alt_rounded),
+                    label: _loading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.backupExport),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Restaurer les données',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Remplace toutes les données par une sauvegarde précédente.',
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.tonal(
-                      onPressed: _loading ? null : _import,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.orange.shade100,
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.restore),
-                          SizedBox(width: 8),
-                          Text('Restaurer depuis fichier'),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+            const SizedBox(height: 8),
+            PageSectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PageHeader(
+                    title: l10n.backupRestoreTitle,
+                    subtitle: l10n.backupRestoreDescription,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.tonalIcon(
+                    onPressed: _loading ? null : _import,
+                    icon: const Icon(Icons.restore),
+                    label: Text(l10n.backupRestore),
+                  ),
+                ],
               ),
             ),
           ],
