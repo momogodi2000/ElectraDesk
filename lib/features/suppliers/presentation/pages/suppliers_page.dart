@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/suppliers/data/supplier_repository.dart';
-import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/features/suppliers/presentation/widgets/supplier_form_dialog.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
 
 class SuppliersPage extends ConsumerStatefulWidget {
   const SuppliersPage({super.key});
@@ -35,6 +37,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final list = await _repo.getAllSuppliers();
+    if (!mounted) return;
     setState(() {
       _suppliers = list;
       _filtered = _filter(list);
@@ -63,7 +66,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
     } else if (result is Supplier) {
       await _repo.updateSupplier(result);
     }
-    _load();
+    await _load();
   }
 
   Future<void> _confirmDelete(Supplier s) async {
@@ -74,10 +77,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
         title: Text(l10n.deleteSupplier),
         content: Text(l10n.deleteSupplierConfirm(s.name)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -88,7 +88,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
     );
     if (ok == true && mounted) {
       await _repo.deleteSupplier(s.id);
-      _load();
+      await _load();
     }
   }
 
@@ -98,56 +98,41 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
     return AppScaffold(
       title: l10n.suppliers,
       actions: [
-        IconButton(
-          icon: const Icon(Icons.add),
-          onPressed: () => _showForm(),
-          tooltip: l10n.newSupplier,
-        ),
+        IconButton(icon: const Icon(Icons.add), onPressed: () => _showForm(), tooltip: l10n.newSupplier),
       ],
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
+          PageSectionCard(
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: l10n.search,
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
-              onChanged: (_) =>
-                  setState(() => _filtered = _filter(_suppliers)),
+              onChanged: (_) => setState(() => _filtered = _filter(_suppliers)),
             ),
           ),
+          const SizedBox(height: 8),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _filtered.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.noSupplier,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                    ? EmptyStatePanel(icon: Icons.business_outlined, title: l10n.noSupplier)
+                    : ListView.separated(
                         itemCount: _filtered.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (_, i) {
                           final s = _filtered[i];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
+                          return PageSectionCard(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             child: ListTile(
-                              leading: const CircleAvatar(
-                                child: Icon(Icons.business),
-                              ),
+                              leading: const CircleAvatar(child: Icon(Icons.business)),
                               title: Text(s.name),
                               subtitle: Text(
                                 [s.phone, s.email]
                                     .whereType<String>()
                                     .where((e) => e.isNotEmpty)
-                                    .join(' • '),
+                                    .join(' | '),
                               ),
                               trailing: PopupMenuButton<String>(
                                 onSelected: (v) {
@@ -155,28 +140,8 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
                                   if (v == 'delete') _confirmDelete(s);
                                 },
                                 itemBuilder: (_) => [
-                                  PopupMenuItem(
-                                    value: 'edit',
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.edit),
-                                        const SizedBox(width: 8),
-                                        Text(l10n.modify),
-                                      ],
-                                    ),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'delete',
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.delete, color: Colors.red),
-                                        const SizedBox(width: 8),
-                                        Text(l10n.delete,
-                                            style:
-                                                const TextStyle(color: Colors.red)),
-                                      ],
-                                    ),
-                                  ),
+                                  PopupMenuItem(value: 'edit', child: Text(l10n.modify)),
+                                  PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
                                 ],
                               ),
                               onTap: () => _showForm(s),

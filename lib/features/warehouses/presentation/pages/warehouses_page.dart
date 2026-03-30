@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/features/warehouses/data/warehouse_repository.dart';
 import 'package:electradesk/features/warehouses/presentation/widgets/warehouse_form_dialog.dart';
+import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
 
 class WarehousesPage extends ConsumerStatefulWidget {
   const WarehousesPage({super.key});
@@ -26,13 +28,14 @@ class _WarehousesPageState extends ConsumerState<WarehousesPage> {
   Future<void> _load() async {
     setState(() => _loading = true);
     _list = await _repo.getAllWarehouses();
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 
-  Future<void> _showForm([Warehouse? w]) async {
+  Future<void> _showForm([Warehouse? warehouse]) async {
     final result = await showDialog<Object>(
       context: context,
-      builder: (_) => WarehouseFormDialog(warehouse: w),
+      builder: (_) => WarehouseFormDialog(warehouse: warehouse),
     );
     if (result == null || !mounted) return;
     if (result is WarehousesCompanion) {
@@ -40,47 +43,50 @@ class _WarehousesPageState extends ConsumerState<WarehousesPage> {
     } else if (result is Warehouse) {
       await _repo.updateWarehouse(result);
     }
-    _load();
+    await _load();
   }
 
-  Future<void> _delete(Warehouse w) async {
+  Future<void> _delete(Warehouse warehouse) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer l\'entrepôt'),
-        content: Text('Supprimer "${w.name}" ?'),
+        title: Text(l10n.delete),
+        content: Text('Delete "${warehouse.name}" ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
     );
     if (ok == true && mounted) {
-      await _repo.deleteWarehouse(w.id);
-      _load();
+      await _repo.deleteWarehouse(warehouse.id);
+      await _load();
     }
   }
 
-  Future<void> _setDefault(Warehouse w) async {
-    for (final x in _list) {
+  Future<void> _setDefault(Warehouse warehouse) async {
+    for (final item in _list) {
       await _repo.updateWarehouse(
-        x.copyWith(isDefault: x.id == w.id ? 1 : 0),
+        item.copyWith(isDefault: item.id == warehouse.id ? 1 : 0),
       );
     }
-    if (mounted) _load();
+    if (mounted) {
+      await _load();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Entrepôts / Boutiques',
+      title: 'Warehouses',
       actions: [
         IconButton(
           icon: const Icon(Icons.add),
@@ -90,58 +96,90 @@ class _WarehousesPageState extends ConsumerState<WarehousesPage> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _list.isEmpty
-              ? const Center(child: Text('Aucun entrepôt'))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _list.length,
-                  itemBuilder: (_, i) {
-                    final w = _list[i];
-                    return Card(
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          child: Icon(
-                            w.isDefault == 1 ? Icons.store : Icons.warehouse,
-                          ),
-                        ),
-                        title: Row(
-                          children: [
-                            Text(w.name),
-                            if (w.isDefault == 1)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8),
-                                child: Chip(
-                                  label: const Text('Par défaut'),
-                                  padding: EdgeInsets.zero,
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              ),
-                          ],
-                        ),
-                        subtitle: w.address != null && w.address!.isNotEmpty
-                            ? Text(w.address!)
-                            : null,
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (w.isDefault != 1)
-                              TextButton(
-                                onPressed: () => _setDefault(w),
-                                child: const Text('Définir par défaut'),
-                              ),
-                            IconButton(
-                              icon: const Icon(Icons.edit),
-                              onPressed: () => _showForm(w),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.delete),
-                              onPressed: () => _delete(w),
-                            ),
-                          ],
-                        ),
-                        onTap: () => _showForm(w),
+              ? EmptyStatePanel(
+                  icon: Icons.warehouse_outlined,
+                  title: 'No warehouse configured',
+                  action: FilledButton.icon(
+                    onPressed: () => _showForm(),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add warehouse'),
+                  ),
+                )
+              : Column(
+                  children: [
+                    PageSectionCard(
+                      child: PageHeader(
+                        title: 'Warehouses and stores',
+                        subtitle:
+                            '${_list.length} configured location(s), ${_list.where((w) => w.isDefault == 1).length} default',
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(8),
+                        itemCount: _list.length,
+                        itemBuilder: (_, i) {
+                          final warehouse = _list[i];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: PageSectionCard(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  child: Icon(
+                                    warehouse.isDefault == 1
+                                        ? Icons.store
+                                        : Icons.warehouse,
+                                  ),
+                                ),
+                                title: Row(
+                                  children: [
+                                    Text(warehouse.name),
+                                    if (warehouse.isDefault == 1)
+                                      const Padding(
+                                        padding: EdgeInsets.only(left: 8),
+                                        child: Chip(
+                                          label: Text('Default'),
+                                          padding: EdgeInsets.zero,
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                subtitle: warehouse.address != null &&
+                                        warehouse.address!.isNotEmpty
+                                    ? Text(warehouse.address!)
+                                    : null,
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (warehouse.isDefault != 1)
+                                      TextButton(
+                                        onPressed: () => _setDefault(warehouse),
+                                        child: const Text('Set default'),
+                                      ),
+                                    IconButton(
+                                      icon: const Icon(Icons.edit),
+                                      onPressed: () => _showForm(warehouse),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete),
+                                      onPressed: () => _delete(warehouse),
+                                    ),
+                                  ],
+                                ),
+                                onTap: () => _showForm(warehouse),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
     );
   }

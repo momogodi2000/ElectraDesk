@@ -7,6 +7,7 @@ import 'package:electradesk/features/products/data/repositories/product_reposito
 import 'package:electradesk/features/stock/data/stock_repository.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
 
 class StockPage extends ConsumerStatefulWidget {
   const StockPage({super.key});
@@ -33,6 +34,7 @@ class _StockPageState extends ConsumerState<StockPage> {
     setState(() => _loading = true);
     _products = await _productRepo.getAllProducts();
     _movements = await _stockRepo.getMovements();
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 
@@ -41,7 +43,7 @@ class _StockPageState extends ConsumerState<StockPage> {
     if (products.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Aucun produit. Créez-en d\'abord.')),
+          const SnackBar(content: Text('No product found. Create one first.')),
         );
       }
       return;
@@ -53,36 +55,38 @@ class _StockPageState extends ConsumerState<StockPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: const Text('Entrée de stock'),
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Stock entry'),
           content: SizedBox(
-            width: 400,
+            width: 420,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<Product>(
-                  // ignore: deprecated_member_use
-                  value: selected,
+                  initialValue: selected,
                   items: products
-                      .map((p) => DropdownMenuItem(
-                            value: p,
-                            child: Text('${p.ref} - ${p.designation}'),
-                          ))
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p,
+                          child: Text('${p.ref} - ${p.designation}'),
+                        ),
+                      )
                       .toList(),
-                  onChanged: (v) => setState(() => selected = v),
-                  decoration: const InputDecoration(labelText: 'Produit'),
+                  onChanged: (v) => setDialogState(() => selected = v),
+                  decoration: const InputDecoration(labelText: 'Product'),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: qtyController,
-                  decoration: const InputDecoration(labelText: 'Quantité *'),
+                  decoration: const InputDecoration(labelText: 'Quantity *'),
                   keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: reasonController,
                   decoration: const InputDecoration(
-                      labelText: 'Raison (ex: Réception fournisseur)'),
+                    labelText: 'Reason (ex: Supplier reception)',
+                  ),
                 ),
               ],
             ),
@@ -90,40 +94,40 @@ class _StockPageState extends ConsumerState<StockPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler'),
+              child: const Text('Cancel'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Valider'),
+              child: const Text('Save'),
             ),
           ],
         ),
       ),
     );
-    final sel = selected;
+    final selectedProduct = selected;
     if (ok == true &&
-        sel != null &&
+        selectedProduct != null &&
         mounted &&
         ref.read(authNotifierProvider).valueOrNull != null) {
       final qty = int.tryParse(qtyController.text) ?? 0;
       if (qty <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Quantité invalide')),
+          const SnackBar(content: Text('Invalid quantity')),
         );
         return;
       }
       await _stockRepo.addStockEntry(
-        productId: sel.id,
+        productId: selectedProduct.id,
         qty: qty,
         reason: reasonController.text.trim().isEmpty
-            ? 'Entrée manuelle'
+            ? 'Manual stock entry'
             : reasonController.text.trim(),
         userId: ref.read(authNotifierProvider).valueOrNull!.id,
       );
-      _load();
+      await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Entrée enregistrée')),
+          const SnackBar(content: Text('Stock entry saved')),
         );
       }
     }
@@ -134,7 +138,7 @@ class _StockPageState extends ConsumerState<StockPage> {
     if (products.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Aucun produit')),
+          const SnackBar(content: Text('No product found')),
         );
       }
       return;
@@ -142,47 +146,49 @@ class _StockPageState extends ConsumerState<StockPage> {
     if (!mounted) return;
     Product? selected = products.first;
     final countController = TextEditingController(
-        text: selected.qtyStock.toString());
+      text: selected.qtyStock.toString(),
+    );
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: const Text('Inventaire'),
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Inventory count'),
           content: SizedBox(
-            width: 400,
+            width: 420,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<Product>(
-                  // ignore: deprecated_member_use
-                  value: selected,
+                  initialValue: selected,
                   items: products
-                      .map((p) => DropdownMenuItem(
-                            value: p,
-                            child: Text(
-                                '${p.ref} - ${p.designation} (système: ${p.qtyStock})'),
-                          ))
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p,
+                          child: Text(
+                            '${p.ref} - ${p.designation} (system: ${p.qtyStock})',
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
-                    setState(() {
+                    setDialogState(() {
                       selected = v;
                       countController.text = v?.qtyStock.toString() ?? '0';
                     });
                   },
-                  decoration: const InputDecoration(labelText: 'Produit'),
+                  decoration: const InputDecoration(labelText: 'Product'),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: countController,
-                  decoration: const InputDecoration(
-                      labelText: 'Quantité comptée *'),
+                  decoration: const InputDecoration(labelText: 'Counted quantity *'),
                   keyboardType: TextInputType.number,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setDialogState(() {}),
                 ),
                 if (selected != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Écart: ${(int.tryParse(countController.text) ?? 0) - selected!.qtyStock}',
+                    'Difference: ${(int.tryParse(countController.text) ?? 0) - selected!.qtyStock}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -192,37 +198,37 @@ class _StockPageState extends ConsumerState<StockPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler'),
+              child: const Text('Cancel'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Valider'),
+              child: const Text('Save'),
             ),
           ],
         ),
       ),
     );
-    final selInv = selected;
+    final selectedProduct = selected;
     if (ok == true &&
-        selInv != null &&
+        selectedProduct != null &&
         mounted &&
         ref.read(authNotifierProvider).valueOrNull != null) {
       final count = int.tryParse(countController.text) ?? 0;
       if (count < 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Quantité invalide')),
+          const SnackBar(content: Text('Invalid quantity')),
         );
         return;
       }
       await _stockRepo.recordInventory(
-        productId: selInv.id,
+        productId: selectedProduct.id,
         countedQty: count,
         userId: ref.read(authNotifierProvider).valueOrNull!.id,
       );
-      _load();
+      await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Inventaire enregistré')),
+          const SnackBar(content: Text('Inventory saved')),
         );
       }
     }
@@ -231,64 +237,88 @@ class _StockPageState extends ConsumerState<StockPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Gestion du Stock',
+      title: 'Stock',
       actions: [
         TextButton.icon(
           onPressed: _showEntryDialog,
           icon: const Icon(Icons.add_box),
-          label: const Text('Entrée stock'),
+          label: const Text('Stock entry'),
         ),
         TextButton.icon(
           onPressed: _showInventoryDialog,
           icon: const Icon(Icons.inventory),
-          label: const Text('Inventaire'),
+          label: const Text('Inventory'),
         ),
         TextButton.icon(
           onPressed: () => setState(() => _showMovements = !_showMovements),
           icon: const Icon(Icons.history),
-          label: Text(_showMovements ? 'Produits' : 'Mouvements'),
+          label: Text(_showMovements ? 'Products' : 'Movements'),
         ),
       ],
       child: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _showMovements
-              ? _buildMovementsList()
-              : _buildProductsList(),
+          : Column(
+              children: [
+                PageSectionCard(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: PageHeader(
+                          title: _showMovements ? 'Stock movements' : 'Stock overview',
+                          subtitle: _showMovements
+                              ? '${_movements.length} movement(s)'
+                              : '${_products.length} product(s)',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      MetricTile(
+                        title: 'Low stock',
+                        value:
+                            '${_products.where((p) => p.qtyStock <= p.thresholdAlert).length}',
+                        icon: Icons.warning_amber_rounded,
+                        highlight:
+                            _products.any((p) => p.qtyStock <= p.thresholdAlert),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: _showMovements ? _buildMovementsList() : _buildProductsList(),
+                ),
+              ],
+            ),
     );
   }
 
   Widget _buildProductsList() {
     final l10n = AppLocalizations.of(context)!;
     if (_products.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.inventory_2, size: 64, color: Colors.grey[400]),
-            const SizedBox(height: 16),
-            Text(
-              l10n.noProductStock,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ],
-        ),
+      return EmptyStatePanel(
+        icon: Icons.inventory_2_rounded,
+        title: l10n.noProductStock,
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(8),
       itemCount: _products.length,
       itemBuilder: (_, i) {
-        final p = _products[i];
-        final isLow = p.qtyStock <= p.thresholdAlert;
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          color: isLow ? Colors.orange.shade50 : null,
-          child: ListTile(
-            title: Text('${p.ref} - ${p.designation}'),
-            subtitle: Text('Stock: ${p.qtyStock} | Seuil: ${p.thresholdAlert}'),
-            trailing: Text(
-              CurrencyFormatter.formatXaf(p.salePriceTtc),
-              style: Theme.of(context).textTheme.titleMedium,
+        final product = _products[i];
+        final isLow = product.qtyStock <= product.thresholdAlert;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: PageSectionCard(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListTile(
+              title: Text('${product.ref} - ${product.designation}'),
+              subtitle:
+                  Text('Stock: ${product.qtyStock} | Threshold: ${product.thresholdAlert}'),
+              trailing: Text(
+                CurrencyFormatter.formatXaf(product.salePriceTtc),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: isLow ? Theme.of(context).colorScheme.error : null,
+                    ),
+              ),
             ),
           ),
         );
@@ -299,21 +329,27 @@ class _StockPageState extends ConsumerState<StockPage> {
   Widget _buildMovementsList() {
     final l10n = AppLocalizations.of(context)!;
     if (_movements.isEmpty) {
-      return Center(child: Text(l10n.noMovement));
+      return EmptyStatePanel(
+        icon: Icons.timeline_rounded,
+        title: l10n.noMovement,
+      );
     }
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(8),
       itemCount: _movements.length,
       itemBuilder: (_, i) {
-        final m = _movements[i];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            title: Text('${m.type} - Qty: ${m.qty}'),
-            subtitle: Text(m.reason ?? ''),
-            trailing: Text(
-              _formatDate(m.createdAt),
-              style: Theme.of(context).textTheme.bodySmall,
+        final movement = _movements[i];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: PageSectionCard(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListTile(
+              title: Text('${movement.type} - Qty: ${movement.qty}'),
+              subtitle: Text(movement.reason ?? ''),
+              trailing: Text(
+                _formatDate(movement.createdAt),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
           ),
         );

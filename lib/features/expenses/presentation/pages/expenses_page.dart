@@ -6,6 +6,7 @@ import 'package:electradesk/features/expenses/data/expense_repository.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/features/expenses/presentation/widgets/expense_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
 
 class ExpensesPage extends ConsumerStatefulWidget {
   const ExpensesPage({super.key});
@@ -32,13 +33,14 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
     setState(() => _loading = true);
     _list = await _repo.getExpensesInRange(_rangeStart, _rangeEnd);
     _total = await _repo.getTotalInRange(_rangeStart, _rangeEnd);
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 
-  Future<void> _showForm([Expense? e]) async {
+  Future<void> _showForm([Expense? expense]) async {
     final result = await showDialog<Object>(
       context: context,
-      builder: (_) => ExpenseFormDialog(expense: e),
+      builder: (_) => ExpenseFormDialog(expense: expense),
     );
     if (result == null || !mounted) return;
     if (result is ExpensesCompanion) {
@@ -46,7 +48,7 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
     } else if (result is Expense) {
       await _repo.updateExpense(result);
     }
-    _load();
+    await _load();
   }
 
   Future<void> _pickRange() async {
@@ -61,17 +63,17 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
         _rangeStart = range.start;
         _rangeEnd = range.end;
       });
-      _load();
+      await _load();
     }
   }
 
-  Future<void> _delete(Expense e) async {
+  Future<void> _delete(Expense expense) async {
     final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.deleteExpense),
-        content: Text('${e.category} - ${CurrencyFormatter.formatXaf(e.amount)} ?'),
+        content: Text('${expense.category} - ${CurrencyFormatter.formatXaf(expense.amount)} ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -86,8 +88,8 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
       ),
     );
     if (ok == true && mounted) {
-      await _repo.deleteExpense(e.id);
-      _load();
+      await _repo.deleteExpense(expense.id);
+      await _load();
     }
   }
 
@@ -113,66 +115,75 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Card(
-                    color: Colors.red.shade50,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Total période'),
-                          Text(
-                            CurrencyFormatter.formatXaf(_total),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.red.shade800,
-                                ),
-                          ),
-                        ],
+                PageSectionCard(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: PageHeader(
+                          title: l10n.expenses,
+                          subtitle: '${_list.length} item(s) in selected range',
+                        ),
                       ),
-                    ),
+                      MetricTile(
+                        title: 'Total range',
+                        value: CurrencyFormatter.formatXaf(_total),
+                        icon: Icons.payments_rounded,
+                        highlight: _total > 0,
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(height: 8),
                 Expanded(
                   child: _list.isEmpty
-                      ? Center(child: Text(l10n.noExpense))
+                      ? EmptyStatePanel(
+                          icon: Icons.money_off_csred_rounded,
+                          title: l10n.noExpense,
+                          action: FilledButton.icon(
+                            onPressed: () => _showForm(),
+                            icon: const Icon(Icons.add),
+                            label: const Text('Add expense'),
+                          ),
+                        )
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.all(8),
                           itemCount: _list.length,
                           itemBuilder: (_, i) {
-                            final e = _list[i];
-                            return Card(
-                              child: ListTile(
-                                leading: const CircleAvatar(
-                                  child: Icon(Icons.payments),
+                            final expense = _list[i];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: PageSectionCard(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
                                 ),
-                                title: Text(e.category),
-                                subtitle: Text(
-                                  '${e.date.day}/${e.date.month}/${e.date.year}${e.reason != null && e.reason!.isNotEmpty ? ' - ${e.reason}' : ''}',
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      CurrencyFormatter.formatXaf(e.amount),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                child: ListTile(
+                                  leading: const CircleAvatar(
+                                    child: Icon(Icons.payments),
+                                  ),
+                                  title: Text(expense.category),
+                                  subtitle: Text(
+                                    '${expense.date.day}/${expense.date.month}/${expense.date.year}${expense.reason != null && expense.reason!.isNotEmpty ? ' - ${expense.reason}' : ''}',
+                                  ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        CurrencyFormatter.formatXaf(expense.amount),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.edit, size: 20),
-                                      onPressed: () => _showForm(e),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete, size: 20),
-                                      onPressed: () => _delete(e),
-                                    ),
-                                  ],
+                                      IconButton(
+                                        icon: const Icon(Icons.edit, size: 20),
+                                        onPressed: () => _showForm(expense),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.delete, size: 20),
+                                        onPressed: () => _delete(expense),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );

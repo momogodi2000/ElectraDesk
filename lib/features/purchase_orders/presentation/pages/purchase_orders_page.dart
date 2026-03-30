@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:electradesk/core/currency/currency_formatter.dart';
@@ -8,13 +8,13 @@ import 'package:electradesk/features/auth/presentation/providers/auth_provider.d
 import 'package:electradesk/features/purchase_orders/data/purchase_order_repository.dart';
 import 'package:electradesk/features/purchase_orders/presentation/widgets/purchase_order_form_dialog.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/page_components.dart';
 
 class PurchaseOrdersPage extends ConsumerStatefulWidget {
   const PurchaseOrdersPage({super.key});
 
   @override
-  ConsumerState<PurchaseOrdersPage> createState() =>
-      _PurchaseOrdersPageState();
+  ConsumerState<PurchaseOrdersPage> createState() => _PurchaseOrdersPageState();
 }
 
 class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
@@ -34,11 +34,15 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
     setState(() => _loading = true);
     final db = getIt<AppDatabase>();
     _orders = await _repo.getAllOrders();
-    for (final o in _orders) {
-      _itemsByOrder[o.id] = await _repo.getOrderItems(o.id);
-      final sup = await (db.select(db.suppliers)..where((s) => s.id.equals(o.supplierId))).getSingleOrNull();
-      if (sup != null) _supplierByOrder[o.id] = sup;
+    _itemsByOrder.clear();
+    _supplierByOrder.clear();
+    for (final order in _orders) {
+      _itemsByOrder[order.id] = await _repo.getOrderItems(order.id);
+      final supplier = await (db.select(db.suppliers)..where((s) => s.id.equals(order.supplierId)))
+          .getSingleOrNull();
+      if (supplier != null) _supplierByOrder[order.id] = supplier;
     }
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 
@@ -47,13 +51,17 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
       context: context,
       builder: (_) => const PurchaseOrderFormDialog(),
     );
-    if (result == true && mounted) _load();
+    if (result == true && mounted) {
+      await _load();
+    }
   }
 
   Future<void> _markAsSent(PurchaseOrder order) async {
     if (order.status != 'draft') return;
     await _repo.updateOrder(order.copyWith(status: 'sent'));
-    if (mounted) _load();
+    if (mounted) {
+      await _load();
+    }
   }
 
   Future<void> _receiveOrder(PurchaseOrder order) async {
@@ -62,58 +70,60 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Réceptionner la commande'),
-        content: Text(
-          'Réceptionner ${items.length} ligne(s) et mettre à jour le stock ?',
-        ),
+        title: const Text('Receive order'),
+        content: Text('Receive ${items.length} line(s) and update stock?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Réceptionner'),
+            child: const Text('Receive'),
           ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
+
     final userId = ref.read(authNotifierProvider).valueOrNull?.id;
     if (userId == null) return;
     final db = getIt<AppDatabase>();
     final now = DateTime.now();
+
     await db.transaction(() async {
       for (final item in items) {
         final qty = item.qtyOrdered - item.qtyReceived;
         if (qty <= 0) continue;
-        await (db.update(db.products)
-              ..where((p) => p.id.equals(item.productId)))
-            .write(ProductsCompanion(
-              qtyStock: Value(
-                (await (db.select(db.products)
-                          ..where((p) => p.id.equals(item.productId)))
-                    .getSingle())
-                    .qtyStock +
-                    qty,
-              ),
-            ));
+
+        await (db.update(db.products)..where((p) => p.id.equals(item.productId))).write(
+          ProductsCompanion(
+            qtyStock: Value(
+              (await (db.select(db.products)..where((p) => p.id.equals(item.productId))).getSingle())
+                      .qtyStock +
+                  qty,
+            ),
+          ),
+        );
+
         await db.into(db.stockMovements).insert(
               StockMovementsCompanion.insert(
                 productId: item.productId,
                 type: 'entree',
                 qty: qty,
-                reason: Value('Réception BC-${order.id}'),
-                refDoc: Value('BC-${order.id}'),
+                reason: Value('PO receipt #${order.id}'),
+                refDoc: Value('PO-${order.id}'),
                 userId: userId,
                 createdAt: now,
               ),
             );
+
         await _repo.updateOrderItem(item.copyWith(qtyReceived: item.qtyOrdered));
       }
+
       final allItems = await _repo.getOrderItems(order.id);
-      final allReceived =
-          allItems.every((i) => i.qtyReceived >= i.qtyOrdered);
+      final allReceived = allItems.every((i) => i.qtyReceived >= i.qtyOrdered);
+
       await _repo.updateOrder(
         order.copyWith(
           status: allReceived ? 'received' : 'partial',
@@ -121,28 +131,31 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
         ),
       );
     });
-    if (mounted) _load();
+
+    if (mounted) {
+      await _load();
+    }
   }
 
-  String _statusLabel(String s) {
-    switch (s) {
+  String _statusLabel(String status) {
+    switch (status) {
       case 'draft':
-        return 'Brouillon';
+        return 'Draft';
       case 'sent':
-        return 'Envoyé';
+        return 'Sent';
       case 'partial':
-        return 'Partiel';
+        return 'Partial';
       case 'received':
-        return 'Reçu';
+        return 'Received';
       default:
-        return s;
+        return status;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Commandes fournisseurs',
+      title: 'Purchase orders',
       actions: [
         IconButton(
           icon: const Icon(Icons.add),
@@ -152,75 +165,101 @@ class _PurchaseOrdersPageState extends ConsumerState<PurchaseOrdersPage> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
-              ? const Center(child: Text('Aucune commande'))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _orders.length,
-                  itemBuilder: (_, i) {
-                    final o = _orders[i];
-                    final items = _itemsByOrder[o.id] ?? [];
-                    final supplier = _supplierByOrder[o.id];
-                    final total = items.fold<double>(
-                      0,
-                      (s, it) => s + it.unitPriceHt * it.qtyOrdered,
-                    );
-                    final canReceive = o.status != 'received' &&
-                        items.any((it) => it.qtyReceived < it.qtyOrdered);
-                    final canSend = o.status == 'draft';
-                    return Card(
-                      child: ExpansionTile(
-                        leading: CircleAvatar(
-                          child: Text('${o.id}'),
-                        ),
-                        title: Text(
-                          supplier?.name ?? 'Fournisseur #${o.supplierId}',
-                        ),
-                        subtitle: Text(
-                          '${_statusLabel(o.status)} • ${CurrencyFormatter.formatXaf(total)}',
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (canSend)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: OutlinedButton(
-                                  onPressed: () => _markAsSent(o),
-                                  child: const Text('Envoyer'),
-                                ),
-                              ),
-                            if (canReceive)
-                              FilledButton(
-                                onPressed: () => _receiveOrder(o),
-                                child: const Text('Réceptionner'),
-                              ),
-                          ],
-                        ),
-                        children: [
-                          ...items.map(
-                            (it) => FutureBuilder<Product?>(
-                              future: (getIt<AppDatabase>()
-                                      .select(getIt<AppDatabase>().products)
-                                    ..where((p) => p.id.equals(it.productId)))
-                                  .getSingleOrNull(),
-                              builder: (ctx, snap) {
-                                final p = snap.data;
-                                return ListTile(
-                                  title: Text(p?.designation ?? 'Produit #${it.productId}'),
-                                  subtitle: Text(
-                                    '${it.qtyOrdered} x ${CurrencyFormatter.formatXaf(it.unitPriceHt)}',
-                                  ),
-                                  trailing: Text(
-                                    'Reçu: ${it.qtyReceived}/${it.qtyOrdered}',
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
+              ? EmptyStatePanel(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'No purchase orders yet',
+                  action: FilledButton.icon(
+                    onPressed: _showForm,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Create order'),
+                  ),
+                )
+              : Column(
+                  children: [
+                    PageSectionCard(
+                      child: PageHeader(
+                        title: 'Purchase orders',
+                        subtitle: '${_orders.length} order(s) tracked',
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(8),
+                        itemCount: _orders.length,
+                        itemBuilder: (_, i) {
+                          final order = _orders[i];
+                          final items = _itemsByOrder[order.id] ?? [];
+                          final supplier = _supplierByOrder[order.id];
+                          final total = items.fold<double>(
+                            0,
+                            (sum, it) => sum + it.unitPriceHt * it.qtyOrdered,
+                          );
+                          final canReceive = order.status != 'received' &&
+                              items.any((it) => it.qtyReceived < it.qtyOrdered);
+                          final canSend = order.status == 'draft';
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: PageSectionCard(
+                              padding: EdgeInsets.zero,
+                              child: ExpansionTile(
+                                leading: CircleAvatar(child: Text('${order.id}')),
+                                title: Text(
+                                  supplier?.name ?? 'Supplier #${order.supplierId}',
+                                ),
+                                subtitle: Text(
+                                  '${_statusLabel(order.status)} | ${CurrencyFormatter.formatXaf(total)}',
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (canSend)
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 8),
+                                        child: OutlinedButton(
+                                          onPressed: () => _markAsSent(order),
+                                          child: const Text('Send'),
+                                        ),
+                                      ),
+                                    if (canReceive)
+                                      FilledButton(
+                                        onPressed: () => _receiveOrder(order),
+                                        child: const Text('Receive'),
+                                      ),
+                                  ],
+                                ),
+                                children: [
+                                  ...items.map(
+                                    (item) => FutureBuilder<Product?>(
+                                      future: (getIt<AppDatabase>()
+                                            .select(getIt<AppDatabase>().products)
+                                          ..where((p) => p.id.equals(item.productId)))
+                                          .getSingleOrNull(),
+                                      builder: (ctx, snap) {
+                                        final product = snap.data;
+                                        return ListTile(
+                                          title: Text(
+                                            product?.designation ?? 'Product #${item.productId}',
+                                          ),
+                                          subtitle: Text(
+                                            '${item.qtyOrdered} x ${CurrencyFormatter.formatXaf(item.unitPriceHt)}',
+                                          ),
+                                          trailing: Text(
+                                            'Received: ${item.qtyReceived}/${item.qtyOrdered}',
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
     );
   }

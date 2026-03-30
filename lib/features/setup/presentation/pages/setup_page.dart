@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
@@ -721,8 +721,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                   ).copyWith(labelText: l10n.country),
                   items: const [
                     DropdownMenuItem(value: 'CM', child: Text('Cameroun')),
-                    DropdownMenuItem(value: 'SN', child: Text('SÃ©nÃ©gal')),
-                    DropdownMenuItem(value: 'CI', child: Text("CÃ´te d'Ivoire")),
+                    DropdownMenuItem(value: 'SN', child: Text('Sénégal')),
+                    DropdownMenuItem(value: 'CI', child: Text("Côte d'Ivoire")),
                   ],
                   onChanged: (v) => setState(() => _countryCode = v ?? 'CM'),
                 ),
@@ -858,24 +858,24 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               ),
             ),
             DropdownMenuItem(
-              value: 'Quel est le nom de votre Ã©cole primaire?',
-              child: Text('Quel est le nom de votre Ã©cole primaire?'),
+              value: 'Quel est le nom de votre école primaire?',
+              child: Text('Quel est le nom de votre école primaire?'),
             ),
             DropdownMenuItem(
-              value: 'Quel est le nom de jeune fille de votre mÃ¨re?',
-              child: Text('Quel est le nom de jeune fille de votre mÃ¨re?'),
+              value: 'Quel est le nom de jeune fille de votre mère?',
+              child: Text('Quel est le nom de jeune fille de votre mère?'),
             ),
             DropdownMenuItem(
-              value: 'Quel est votre film prÃ©fÃ©rÃ©?',
-              child: Text('Quel est votre film prÃ©fÃ©rÃ©?'),
+              value: 'Quel est votre film préféré?',
+              child: Text('Quel est votre film préféré?'),
             ),
             DropdownMenuItem(
               value: 'Quel est le nom de votre ville natale?',
               child: Text('Quel est le nom de votre ville natale?'),
             ),
             DropdownMenuItem(
-              value: 'Quel est votre plat prÃ©fÃ©rÃ©?',
-              child: Text('Quel est votre plat prÃ©fÃ©rÃ©?'),
+              value: 'Quel est votre plat préféré?',
+              child: Text('Quel est votre plat préféré?'),
             ),
           ],
           onChanged: (value) {
@@ -890,7 +890,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           decoration: _inputDecoration(
             colorScheme,
             icon: Icons.edit_rounded,
-          ).copyWith(labelText: 'Votre rÃ©ponse'),
+          ).copyWith(labelText: 'Votre réponse'),
         ),
       ],
     );
@@ -939,19 +939,23 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        RadioListTile<String>(
-          title: Text(l10n.masterModeTitle),
-          subtitle: Text(l10n.masterModeSubtitle),
-          value: 'MASTER',
+        RadioGroup<String>(
           groupValue: _networkMode,
-          onChanged: (v) => setState(() => _networkMode = v!),
-        ),
-        RadioListTile<String>(
-          title: Text(l10n.clientModeTitle),
-          subtitle: Text(l10n.clientModeSubtitle),
-          value: 'CLIENT',
-          groupValue: _networkMode,
-          onChanged: (v) => setState(() => _networkMode = v!),
+          onChanged: (v) { if (v != null) setState(() => _networkMode = v); },
+          child: Column(
+            children: [
+              RadioListTile<String>(
+                title: Text(l10n.masterModeTitle),
+                subtitle: Text(l10n.masterModeSubtitle),
+                value: 'MASTER',
+              ),
+              RadioListTile<String>(
+                title: Text(l10n.clientModeTitle),
+                subtitle: Text(l10n.clientModeSubtitle),
+                value: 'CLIENT',
+              ),
+            ],
+          ),
         ),
         if (_networkMode == 'CLIENT') ...[
           const SizedBox(height: 16),
