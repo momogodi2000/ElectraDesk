@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appFullName => 'Retail Store Management';
 
   @override
+  String get loginTagline => 'Manage your business with confidence';
+
+  @override
   String get login => 'Login';
 
   @override
@@ -210,11 +213,157 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset password';
+
+  @override
+  String get forgotPasswordDescription =>
+      'Enter your identifier and the reset code configured during setup.';
+
+  @override
+  String get resetCode => 'Reset code';
+
+  @override
+  String get resetCodeHint => 'Code set during configuration';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get resetPassword => 'Reset';
+
+  @override
+  String get resetCodeSetup => 'Password reset code';
+
+  @override
+  String get resetCodeSetupHint =>
+      'Keep this code to recover access if forgotten';
+
+  @override
+  String get passwordResetSuccess => 'Password reset successfully';
+
+  @override
+  String get invalidResetCode => 'Incorrect reset code';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get securityQuestionsNotConfigured =>
+      'User not found or security questions are not configured.';
+
+  @override
+  String get securityVerificationFailed =>
+      'Verification failed. Please answer at least 2 questions correctly.';
+
+  @override
+  String get answerTwoOfThreeQuestions =>
+      'Answer at least 2 out of 3 questions correctly.';
+
+  @override
+  String get securityQuestionsDistinctRequired =>
+      'Please choose 3 distinct security questions.';
+
+  @override
+  String get securityAnswersRequired =>
+      'Please provide all 3 security answers.';
+
+  @override
+  String get chooseSecurityQuestion => 'Choose a question';
+
+  @override
+  String get yourAnswer => 'Your answer';
+
+  @override
+  String get securityQuestionsTitle => 'Security questions';
+
+  @override
+  String get securityQuestionsDescription =>
+      'These questions allow you to recover your password if you forget it.';
+
+  @override
+  String get networkConfiguration => 'Network configuration';
+
+  @override
+  String get machineMode => 'Machine operating mode:';
+
+  @override
+  String get masterModeTitle => 'MASTER mode (Primary)';
+
+  @override
+  String get masterModeSubtitle => 'Hosts the local database';
+
+  @override
+  String get clientModeTitle => 'CLIENT mode (Secondary)';
+
+  @override
+  String get clientModeSubtitle => 'Connects to a MASTER machine';
+
+  @override
+  String get masterIpAddress => 'MASTER IP address';
+
+  @override
+  String get masterIpRequired => 'MASTER IP is required in client mode.';
+
+  @override
+  String get masterPort => 'MASTER port';
+
+  @override
+  String get invalidPort => 'Invalid port';
+
+  @override
+  String get sharedToken => 'Shared token';
+
+  @override
+  String get sharedTokenHint => 'LAN security token (min. 8 characters)';
+
+  @override
+  String get sharedTokenMinLength =>
+      'Shared token must contain at least 8 characters.';
+
+  @override
+  String get deviceName => 'Device name';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
   String get initialSetup => 'Initial setup';
 
   @override
-  String get setupDescription =>
-      'Configure your store and create the admin account';
+  String get setupDescription => 'Configure your store in a few steps';
+
+  @override
+  String get setupStep1 => 'Store';
+
+  @override
+  String get setupStep2 => 'Business';
+
+  @override
+  String get setupStep3 => 'Administrator';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get rccm => 'RCCM (registration)';
+
+  @override
+  String get vat => 'VAT (optional)';
+
+  @override
+  String get chooseLogo => 'Choose logo';
 
   @override
   String get shopName => 'Store name *';
@@ -429,4 +578,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notConnected => 'Not connected';
+
+  @override
+  String get offlineLocalOnly => 'Offline mode - Local data only';
+
+  @override
+  String get mainSection => 'MAIN';
+
+  @override
+  String get lanClientOffline => 'CLIENT OFFLINE';
+
+  @override
+  String lanMasterChip(int port) {
+    return 'MASTER:$port';
+  }
+
+  @override
+  String lanClientChip(String ip, int port) {
+    return 'CLIENT:$ip:$port';
+  }
 }

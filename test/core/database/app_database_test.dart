@@ -9,7 +9,7 @@ void main() {
       final db = await createTestDatabase();
       addTearDown(() => db.close());
 
-      expect(db.schemaVersion, 6);
+      expect(db.schemaVersion, 8);
       expect(db.migration, isNotNull);
 
       final cats = await db.select(db.categories).get();

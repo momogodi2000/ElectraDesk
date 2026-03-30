@@ -1,7 +1,8 @@
-{
+﻿{
   "@@locale": "en",
   "appName": "ElectraDesk",
   "appFullName": "Retail Store Management",
+  "loginTagline": "Manage your business with confidence",
   "login": "Login",
   "logout": "Logout",
   "dashboard": "Dashboard",
@@ -84,8 +85,54 @@
   "identifier": "Identifier",
   "password": "Password",
   "signIn": "Sign in",
+  "forgotPassword": "Forgot password?",
+  "forgotPasswordTitle": "Reset password",
+  "forgotPasswordDescription": "Enter your identifier and the reset code configured during setup.",
+  "resetCode": "Reset code",
+  "resetCodeHint": "Code set during configuration",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm password",
+  "resetPassword": "Reset",
+  "resetCodeSetup": "Password reset code",
+  "resetCodeSetupHint": "Keep this code to recover access if forgotten",
+  "passwordResetSuccess": "Password reset successfully",
+  "invalidResetCode": "Incorrect reset code",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "securityQuestionsNotConfigured": "User not found or security questions are not configured.",
+  "securityVerificationFailed": "Verification failed. Please answer at least 2 questions correctly.",
+  "answerTwoOfThreeQuestions": "Answer at least 2 out of 3 questions correctly.",
+  "securityQuestionsDistinctRequired": "Please choose 3 distinct security questions.",
+  "securityAnswersRequired": "Please provide all 3 security answers.",
+  "chooseSecurityQuestion": "Choose a question",
+  "yourAnswer": "Your answer",
+  "securityQuestionsTitle": "Security questions",
+  "securityQuestionsDescription": "These questions allow you to recover your password if you forget it.",
+  "networkConfiguration": "Network configuration",
+  "machineMode": "Machine operating mode:",
+  "masterModeTitle": "MASTER mode (Primary)",
+  "masterModeSubtitle": "Hosts the local database",
+  "clientModeTitle": "CLIENT mode (Secondary)",
+  "clientModeSubtitle": "Connects to a MASTER machine",
+  "masterIpAddress": "MASTER IP address",
+  "masterIpRequired": "MASTER IP is required in client mode.",
+  "masterPort": "MASTER port",
+  "invalidPort": "Invalid port",
+  "sharedToken": "Shared token",
+  "sharedTokenHint": "LAN security token (min. 8 characters)",
+  "sharedTokenMinLength": "Shared token must contain at least 8 characters.",
+  "deviceName": "Device name",
+  "backToLogin": "Back to login",
   "initialSetup": "Initial setup",
-  "setupDescription": "Configure your store and create the admin account",
+  "setupDescription": "Configure your store in a few steps",
+  "setupStep1": "Store",
+  "setupStep2": "Business",
+  "setupStep3": "Administrator",
+  "previous": "Previous",
+  "next": "Next",
+  "country": "Country",
+  "rccm": "RCCM (registration)",
+  "vat": "VAT (optional)",
+  "chooseLogo": "Choose logo",
   "shopName": "Store name *",
   "shopAddress": "Store address",
   "shopPhone": "Store phone",
@@ -161,5 +208,28 @@
   "percentageLabel": "Percentage (%)",
   "start": "Start",
   "end": "End",
-  "notConnected": "Not connected"
+  "notConnected": "Not connected",
+  "offlineLocalOnly": "Offline mode - Local data only",
+  "mainSection": "MAIN",
+  "lanClientOffline": "CLIENT OFFLINE",
+  "lanMasterChip": "MASTER:{port}",
+  "@lanMasterChip": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "lanClientChip": "CLIENT:{ip}:{port}",
+  "@lanClientChip": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      }
+    }
+  }
 }
+

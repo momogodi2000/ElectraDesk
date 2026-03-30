@@ -1,21 +1,18 @@
-import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/security_service.dart';
 import '../../domain/entities/user_entity.dart';
 
 class AuthRepository {
   static const _currentUserIdKey = 'current_user_id';
+  final SecurityService _securityService;
 
-  String _hashPassword(String password) {
-    final bytes = utf8.encode(password);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
-  }
+  AuthRepository({SecurityService? securityService})
+      : _securityService = securityService ?? const SecurityService();
+
 
   UserRole _roleFromString(String role) {
     switch (role.toUpperCase()) {
@@ -34,7 +31,7 @@ class AuthRepository {
 
   Future<UserEntity?> login(String login, String password) async {
     final db = getIt<AppDatabase>();
-    final hash = _hashPassword(password);
+    final hash = _securityService.hashPassword(password);
 
     final users = await (db.select(db.users)
           ..where((u) => u.login.equals(login)))
@@ -70,6 +67,55 @@ class AuthRepository {
     SharedPreferences.getInstance().then((prefs) {
       prefs.remove(_currentUserIdKey);
     });
+  }
+
+  Future<List<SecurityQuestion>?> getSecurityQuestions(String login) async {
+    final db = getIt<AppDatabase>();
+    final user = await (db.select(db.users)..where((u) => u.login.equals(login)))
+        .getSingleOrNull();
+    if (user == null) return null;
+
+    return (db.select(db.securityQuestions)
+          ..where((q) => q.userId.equals(user.id)))
+        .get();
+  }
+
+  Future<bool> verifySecurityQuestionsAndResetPassword({
+    required String login,
+    required List<String> answers,
+    required String newPassword,
+  }) async {
+    final db = getIt<AppDatabase>();
+    return _securityService.verifyAndResetPassword(
+      db: db,
+      login: login,
+      answers: answers,
+      newPassword: newPassword,
+    );
+  }
+
+  static const _passwordResetCodeKey = 'password_reset_code';
+
+  Future<bool> resetPassword({
+    required String login,
+    required String resetCode,
+    required String newPassword,
+  }) async {
+    final db = getIt<AppDatabase>();
+    final settings = await (db.select(db.settings)
+          ..where((s) => s.key.equals(_passwordResetCodeKey)))
+        .getSingleOrNull();
+    final storedCode = settings?.value;
+    if (storedCode == null || storedCode.trim().toLowerCase() != resetCode.trim().toLowerCase()) {
+      return false;
+    }
+    final users = await (db.select(db.users)..where((u) => u.login.equals(login))).get();
+    if (users.isEmpty) return false;
+    final user = users.single;
+    final hash = _securityService.hashPassword(newPassword);
+    await (db.update(db.users)..where((u) => u.id.equals(user.id)))
+        .write(UsersCompanion(passwordHash: Value(hash)));
+    return true;
   }
 
   Future<UserEntity?> getCurrentUser() async {

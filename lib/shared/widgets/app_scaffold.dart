@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/connectivity_provider.dart';
+import '../../core/network/data_mode.dart';
+import '../../core/network/network_mode_provider.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -20,32 +22,114 @@ class AppScaffold extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
-      body: Row(
-        children: [
-          NavigationDrawer(
-            onSelect: (path) => context.go(path),
-            onLogout: () {
-              ref.read(authNotifierProvider.notifier).logout();
-              context.go('/login');
-            },
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colorScheme.surface,
+              colorScheme.primary.withValues(alpha: 0.04),
+              colorScheme.surfaceContainerLowest,
+            ],
           ),
-          Expanded(
-            child: Column(
-              children: [
-                AppBar(
-                  title: Text(title),
-                  actions: [
-                    if (actions != null) ...actions!,
-                  ],
+        ),
+        child: Row(
+          children: [
+            NavigationDrawer(
+              onSelect: (path) => context.go(path),
+              onLogout: () {
+                ref.read(authNotifierProvider.notifier).logout();
+                context.go('/login');
+              },
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 12, 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface.withValues(alpha: 0.92),
+                      border: Border.all(
+                        color: colorScheme.outline.withValues(alpha: 0.12),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        AppBar(
+                          title: Text(title),
+                          actions: [
+                            const _LanStatusChip(),
+                            if (actions != null) ...actions!,
+                          ],
+                        ),
+                        const _OfflineBanner(),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: child,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const _OfflineBanner(),
-                Expanded(child: child),
-              ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LanStatusChip extends ConsumerWidget {
+  const _LanStatusChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final statusAsync = ref.watch(networkModeStatusProvider);
+    return statusAsync.when(
+      data: (status) {
+        final l10n = AppLocalizations.of(context)!;
+        final colorScheme = Theme.of(context).colorScheme;
+        final isMaster = status.mode == DataMode.localMaster;
+        final connected = isMaster || status.connected;
+        final label = isMaster
+            ? l10n.lanMasterChip(status.masterPort)
+            : connected
+                ? l10n.lanClientChip(status.masterIp, status.masterPort)
+                : l10n.lanClientOffline;
+        final bgColor = connected
+            ? colorScheme.primaryContainer
+            : colorScheme.errorContainer;
+        final fgColor = connected
+            ? colorScheme.onPrimaryContainer
+            : colorScheme.onErrorContainer;
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Chip(
+            label: Text(label),
+            avatar: Icon(
+              connected ? Icons.lan_rounded : Icons.cloud_off_rounded,
+              size: 16,
+              color: fgColor,
+            ),
+            side: BorderSide.none,
+            backgroundColor: bgColor,
+            labelStyle: TextStyle(
+              color: fgColor,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
             ),
           ),
-        ],
-      ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -70,7 +154,7 @@ class _OfflineBanner extends ConsumerWidget {
                   const Icon(Icons.cloud_off, color: Colors.white, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Mode hors ligne - Données locales uniquement',
+                    AppLocalizations.of(context)!.offlineLocalOnly,
                     style: TextStyle(color: Colors.white, fontSize: 13),
                   ),
                 ],
@@ -139,7 +223,7 @@ class NavigationDrawer extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'ElectraDesk',
+                    l10n.appName,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -148,7 +232,7 @@ class NavigationDrawer extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Gestion Boutique',
+                    l10n.appFullName,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 12,
@@ -160,7 +244,7 @@ class NavigationDrawer extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Text(
-                'PRINCIPAL',
+                l10n.mainSection,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -248,3 +332,4 @@ class NavigationDrawer extends StatelessWidget {
     );
   }
 }
+

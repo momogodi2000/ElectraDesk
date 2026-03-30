@@ -26,6 +26,7 @@ class AppTextField extends ConsumerStatefulWidget {
     this.inputFormatters,
     this.autofocus = false,
     this.textCapitalization = TextCapitalization.none,
+    this.style,
   });
 
   final TextEditingController? controller;
@@ -45,6 +46,7 @@ class AppTextField extends ConsumerStatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
   final TextCapitalization textCapitalization;
+  final TextStyle? style;
 
   @override
   ConsumerState<AppTextField> createState() => _AppTextFieldState();
@@ -97,6 +99,7 @@ class _AppTextFieldState extends ConsumerState<AppTextField> {
         onTap: widget.onTap,
         inputFormatters: widget.inputFormatters,
         autofocus: widget.autofocus,
+        style: widget.style,
       );
     }
 
@@ -118,6 +121,7 @@ class _AppTextFieldState extends ConsumerState<AppTextField> {
       inputFormatters: widget.inputFormatters,
       autofocus: widget.autofocus,
       textCapitalization: widget.textCapitalization,
+      style: widget.style,
     );
   }
 }
@@ -139,6 +143,7 @@ class _VirtualKeyboardTextField extends StatefulWidget {
     this.onTap,
     this.inputFormatters,
     this.autofocus = false,
+    this.style,
   });
 
   final TextEditingController controller;
@@ -156,6 +161,7 @@ class _VirtualKeyboardTextField extends StatefulWidget {
   final VoidCallback? onTap;
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
+  final TextStyle? style;
 
   @override
   State<_VirtualKeyboardTextField> createState() =>
@@ -172,7 +178,16 @@ class _VirtualKeyboardTextFieldState extends State<_VirtualKeyboardTextField> {
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         widget.focusNode.requestFocus();
+        if (widget.enabled && !widget.readOnly) {
+          _showOverlay();
+        }
       });
+    }
+  }
+
+  void _onFocusChange() {
+    if (widget.focusNode.hasFocus && widget.enabled && !widget.readOnly) {
+      _showOverlay();
     }
   }
 
@@ -183,29 +198,25 @@ class _VirtualKeyboardTextFieldState extends State<_VirtualKeyboardTextField> {
     super.dispose();
   }
 
-  void _onFocusChange() {
-    if (widget.focusNode.hasFocus && widget.enabled && !widget.readOnly) {
-      _showOverlay();
-    } else {
-      _removeOverlay();
-    }
-  }
-
   void _showOverlay() {
-    _removeOverlay();
+    if (_overlayEntry != null) return;
     _overlayEntry = VirtualKeyboardOverlay.show(
       context: context,
       controller: widget.controller,
       obscureText: widget.obscureText,
       focusNode: widget.focusNode,
       onHide: _removeOverlay,
+      onSubmitted: widget.onSubmitted != null
+          ? () => widget.onSubmitted!(widget.controller.text)
+          : null,
     );
     Overlay.of(context).insert(_overlayEntry!);
   }
 
   void _removeOverlay() {
-    _overlayEntry?.remove();
+    final entry = _overlayEntry;
     _overlayEntry = null;
+    entry?.remove();
   }
 
   @override
@@ -239,6 +250,7 @@ class _VirtualKeyboardTextFieldState extends State<_VirtualKeyboardTextField> {
           inputFormatters: widget.inputFormatters,
           autofocus: widget.autofocus,
           showCursor: true,
+          style: widget.style,
         ),
       ),
     );

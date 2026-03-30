@@ -1,42 +1,53 @@
-import 'package:drift/drift.dart';
-import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/network/network_data_access.dart';
 
 class ProductRepository {
   final _db = getIt<AppDatabase>();
+  final _net = NetworkDataAccess();
 
-  Future<List<Product>> getAllProducts() => _db.select(_db.products).get();
-
-  Future<Product?> getProductByScanCode(String code) =>
-      (_db.select(_db.products)
-            ..where((p) => p.barcode.equals(code) | p.qrCode.equals(code)))
-          .getSingleOrNull();
-
-  Future<Product?> getProductById(int id) =>
-      (_db.select(_db.products)..where((p) => p.id.equals(id))).getSingleOrNull();
-
-  /// SQL-based search - no full table load. Use for POS and large catalogs.
-  Future<List<Product>> searchProductsSql(String query, {int limit = 100}) async {
-    if (query.trim().isEmpty) {
-      return (_db.select(_db.products)
-            ..where((p) => p.status.equals('actif'))
-            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
-            ..limit(limit))
-          .get();
+  Future<List<Product>> getAllProducts() async {
+    final client = await _net.client();
+    if (client == null) return _db.select(_db.products).get();
+    try {
+      final items = await client.getItems('/api/v1/products');
+      return items.map(Product.fromJson).toList();
+    } finally {
+      client.dispose();
     }
-    final escaped = query.trim().replaceAll('%', '\\%').replaceAll('_', '\\_');
-    final q = '%$escaped%';
-    return (_db.select(_db.products)
-          ..where((p) =>
-              p.status.equals('actif') &
-              (p.designation.like(q) |
-                  p.ref.like(q) |
-                  p.brand.like(q) |
-                  p.barcode.like(q) |
-                  p.qrCode.like(q)))
-          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
-          ..limit(limit))
-        .get();
+  }
+
+  Future<Product?> getProductByScanCode(String code) async {
+    final list = await getAllProducts();
+    for (final p in list) {
+      if (p.barcode == code || p.qrCode == code) return p;
+    }
+    return null;
+  }
+
+  Future<Product?> getProductById(int id) async {
+    final list = await getAllProducts();
+    for (final p in list) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  Future<List<Product>> searchProductsSql(String query, {int limit = 100}) async {
+    final all = await getAllProducts();
+    if (query.trim().isEmpty) {
+      return all.where((p) => p.status == 'actif').take(limit).toList();
+    }
+    final q = query.trim().toLowerCase();
+    final filtered = all.where((p) {
+      return p.status == 'actif' &&
+          (p.designation.toLowerCase().contains(q) ||
+              p.ref.toLowerCase().contains(q) ||
+              p.brand.toLowerCase().contains(q) ||
+              (p.barcode?.toLowerCase().contains(q) ?? false) ||
+              (p.qrCode?.toLowerCase().contains(q) ?? false));
+    }).toList();
+    return filtered.take(limit).toList();
   }
 
   Future<List<Product>> searchProducts(String query) async {
@@ -44,28 +55,75 @@ class ProductRepository {
     return searchProductsSql(query, limit: 500);
   }
 
-  /// Paginated products for catalog (e.g. 50 per page).
-  Future<List<Product>> getProductsPage(int offset, int limit) =>
-      (_db.select(_db.products)
-            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
-            ..limit(limit, offset: offset))
-          .get();
-
-  Future<List<Product>> getProductsByCategory(int categoryId) =>
-      (_db.select(_db.products)
-            ..where((p) => p.categoryId.equals(categoryId)))
-          .get();
-
-  Future<int> insertProduct(ProductsCompanion product) =>
-      _db.into(_db.products).insert(product);
-
-  Future<bool> updateProduct(Product product) async {
-    await _db.update(_db.products).replace(product);
-    return true;
+  Future<List<Product>> getProductsPage(int offset, int limit) async {
+    final all = await getAllProducts();
+    all.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    if (offset >= all.length) return <Product>[];
+    final end = (offset + limit > all.length) ? all.length : offset + limit;
+    return all.sublist(offset, end);
   }
 
-  Future<int> deleteProduct(int id) =>
-      (_db.delete(_db.products)..where((p) => p.id.equals(id))).go();
+  Future<List<Product>> getProductsByCategory(int categoryId) async {
+    final all = await getAllProducts();
+    return all.where((p) => p.categoryId == categoryId).toList();
+  }
+
+  Future<int> insertProduct(ProductsCompanion product) async {
+    final client = await _net.client();
+    if (client == null) return _db.into(_db.products).insert(product);
+    try {
+      final id = await client.postObject('/api/v1/products', {
+        'ref': product.ref.value,
+        'barcode': product.barcode.present ? product.barcode.value : null,
+        'qrCode': product.qrCode.present ? product.qrCode.value : null,
+        'categoryId': product.categoryId.present ? product.categoryId.value : null,
+        'designation': product.designation.value,
+        'brand': product.brand.value,
+        'model': product.model.value,
+        'color': product.color.present ? product.color.value : null,
+        'specs': product.specs.present ? product.specs.value : null,
+        'purchasePriceHt': product.purchasePriceHt.value,
+        'salePriceTtc': product.salePriceTtc.value,
+        'marginPct': product.marginPct.value,
+        'qtyStock': product.qtyStock.value,
+        'thresholdAlert': product.thresholdAlert.value,
+        'supplierIds': product.supplierIds.present ? product.supplierIds.value : null,
+        'entryDate': product.entryDate.value.toIso8601String(),
+        'status': product.status.value,
+        'createdAt': product.createdAt.value.toIso8601String(),
+        'updatedAt': product.updatedAt.value.toIso8601String(),
+      });
+      return id ?? 0;
+    } finally {
+      client.dispose();
+    }
+  }
+
+  Future<bool> updateProduct(Product product) async {
+    final client = await _net.client();
+    if (client == null) {
+      await _db.update(_db.products).replace(product);
+      return true;
+    }
+    try {
+      return client.putObject('/api/v1/products/${product.id}', product.toJson());
+    } finally {
+      client.dispose();
+    }
+  }
+
+  Future<int> deleteProduct(int id) async {
+    final client = await _net.client();
+    if (client == null) {
+      return (_db.delete(_db.products)..where((p) => p.id.equals(id))).go();
+    }
+    try {
+      final ok = await client.deleteObject('/api/v1/products/$id');
+      return ok ? 1 : 0;
+    } finally {
+      client.dispose();
+    }
+  }
 
   Future<String> generateProductRef() async {
     final all = await getAllProducts();
@@ -79,9 +137,7 @@ class ProductRepository {
           .padLeft(12, '0')
           .substring(1, 13);
       final ean13 = _toEan13(base12);
-      final existing = await (_db.select(_db.products)
-            ..where((p) => p.barcode.equals(ean13)))
-          .getSingleOrNull();
+      final existing = await getProductByScanCode(ean13);
       if (existing == null) return ean13;
     }
   }
@@ -101,5 +157,14 @@ class ProductRepository {
     return '$base12$checksum';
   }
 
-  Future<List<Category>> getCategories() => _db.select(_db.categories).get();
+  Future<List<Category>> getCategories() async {
+    final client = await _net.client();
+    if (client == null) return _db.select(_db.categories).get();
+    try {
+      final items = await client.getItems('/api/v1/categories');
+      return items.map(Category.fromJson).toList();
+    } finally {
+      client.dispose();
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:electradesk/core/database/app_database.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../domain/entities/user_entity.dart';
 
@@ -29,6 +30,34 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserEntity?>> {
       return true;
     }
     return false;
+  }
+
+  Future<List<SecurityQuestion>?> getSecurityQuestions(String login) async {
+    return _repo.getSecurityQuestions(login);
+  }
+
+  Future<bool> verifyQuestionsAndResetPassword({
+    required String login,
+    required List<String> answers,
+    required String newPassword,
+  }) async {
+    return _repo.verifySecurityQuestionsAndResetPassword(
+      login: login,
+      answers: answers,
+      newPassword: newPassword,
+    );
+  }
+
+  Future<bool> resetPassword({
+    required String login,
+    required String resetCode,
+    required String newPassword,
+  }) async {
+    return _repo.resetPassword(
+      login: login,
+      resetCode: resetCode,
+      newPassword: newPassword,
+    );
   }
 
   void logout() {

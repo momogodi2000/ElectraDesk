@@ -2,17 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:electradesk/shared/widgets/virtual_keyboard.dart';
 
 class VirtualKeyboardOverlay {
+  static OverlayEntry? _activeOverlay;
+  static VoidCallback? _activeOnHide;
+
   static OverlayEntry show({
     required BuildContext context,
     required TextEditingController controller,
     required FocusNode focusNode,
     bool obscureText = false,
     VoidCallback? onHide,
+    VoidCallback? onSubmitted,
   }) {
+    // Notify previous overlay's owner - _removeOverlay will remove it (single remove)
+    _activeOnHide?.call();
+    _activeOnHide = null;
+    _activeOverlay = null;
+
     OverlayEntry? entryRef;
 
     void remove() {
-      entryRef?.remove();
+      if (entryRef != null && entryRef == _activeOverlay) {
+        _activeOverlay = null;
+        _activeOnHide = null;
+      }
+      entryRef = null;
       onHide?.call();
     }
 
@@ -22,9 +35,12 @@ class VirtualKeyboardOverlay {
         focusNode: focusNode,
         obscureText: obscureText,
         onHide: remove,
+        onSubmitted: onSubmitted,
       ),
     );
     entryRef = entry;
+    _activeOverlay = entry;
+    _activeOnHide = onHide;
     return entry;
   }
 }
@@ -35,12 +51,14 @@ class _VirtualKeyboardOverlayWidget extends StatefulWidget {
     required this.focusNode,
     required this.obscureText,
     required this.onHide,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool obscureText;
   final VoidCallback onHide;
+  final VoidCallback? onSubmitted;
 
   @override
   State<_VirtualKeyboardOverlayWidget> createState() =>
@@ -79,21 +97,22 @@ class _VirtualKeyboardOverlayWidgetState
   void _insertText(String text) {
     final ctrl = widget.controller;
     final sel = ctrl.selection;
-    final baseOffset = sel.baseOffset;
-    final extOffset = sel.extentOffset;
+    final baseOffset = sel.baseOffset.clamp(0, ctrl.text.length);
+    final extOffset = sel.extentOffset.clamp(0, ctrl.text.length);
     final start = baseOffset < extOffset ? baseOffset : extOffset;
     final end = baseOffset > extOffset ? baseOffset : extOffset;
 
     final newText = ctrl.text.replaceRange(start, end, text);
     ctrl.text = newText;
-    ctrl.selection = TextSelection.collapsed(offset: start + text.length);
+    final newOffset = (start + text.length).clamp(0, ctrl.text.length);
+    ctrl.selection = TextSelection.collapsed(offset: newOffset);
   }
 
   void _backspace() {
     final ctrl = widget.controller;
     final sel = ctrl.selection;
-    final baseOffset = sel.baseOffset;
-    final extOffset = sel.extentOffset;
+    final baseOffset = sel.baseOffset.clamp(0, ctrl.text.length);
+    final extOffset = sel.extentOffset.clamp(0, ctrl.text.length);
     final start = baseOffset < extOffset ? baseOffset : extOffset;
     final end = baseOffset > extOffset ? baseOffset : extOffset;
 
@@ -114,26 +133,33 @@ class _VirtualKeyboardOverlayWidgetState
     widget.onHide();
   }
 
+  void _handleEnter() {
+    if (widget.onSubmitted != null) {
+      widget.onSubmitted!();
+    } else {
+      widget.focusNode.nextFocus();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final keyboardHeight = MediaQuery.of(context).size.height * 0.45;
     return Positioned.fill(
-      child: Stack(
+      child: Column(
         children: [
-          Positioned.fill(
+          Expanded(
             child: GestureDetector(
-              onTap: _dismiss,
+              onTap: () {},
               behavior: HitTestBehavior.opaque,
               child: Container(color: Colors.black38),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: Material(
-                color: Colors.transparent,
+          SlideTransition(
+            position: _slideAnimation,
+            child: Material(
+              color: Colors.transparent,
+              child: SizedBox(
+                width: double.infinity,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -149,9 +175,10 @@ class _VirtualKeyboardOverlayWidgetState
                     ),
                     VirtualKeyboard(
                       obscureText: widget.obscureText,
-                      maxHeight: MediaQuery.of(context).size.height * 0.4,
+                      maxHeight: keyboardHeight,
                       onKey: _insertText,
                       onBackspace: _backspace,
+                      onEnter: _handleEnter,
                     ),
                   ],
                 ),

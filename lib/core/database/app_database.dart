@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 
 part 'app_database.g.dart';
 
+// Test comment to force regeneration
+
 class Categories extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -18,7 +20,8 @@ class Products extends Table {
   TextColumn get ref => text().unique()();
   TextColumn get barcode => text().nullable()();
   TextColumn get qrCode => text().nullable()();
-  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get categoryId =>
+      integer().nullable().references(Categories, #id)();
   TextColumn get designation => text()();
   TextColumn get brand => text()();
   TextColumn get model => text()();
@@ -172,6 +175,22 @@ class CashMovements extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+class SecurityQuestions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get question => text()();
+  TextColumn get answer => text()();
+}
+
+class DailyReportLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get reportDate => dateTime()();
+  TextColumn get pdfPath => text().nullable()();
+  DateTimeColumn get emailSentAt => dateTime().nullable()();
+  DateTimeColumn get driveSyncedAt => dateTime().nullable()();
+  TextColumn get status => text()();
+}
+
 class AuditLog extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -188,15 +207,6 @@ class Settings extends Table {
 
   @override
   Set<Column> get primaryKey => {key};
-}
-
-class DailyReportLog extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  DateTimeColumn get reportDate => dateTime()();
-  TextColumn get pdfPath => text().nullable()();
-  DateTimeColumn get emailSentAt => dateTime().nullable()();
-  DateTimeColumn get driveSyncedAt => dateTime().nullable()();
-  TextColumn get status => text()();
 }
 
 /// Promotions / codes promo
@@ -262,7 +272,7 @@ class Warehouses extends Table {
 
 /// Business identity / legal profile used by receipts (singleton row: id=1).
 class BusinessProfiles extends Table {
-  IntColumn get id => integer()();
+  IntColumn get id => integer().autoIncrement()();
 
   TextColumn get shopName => text()();
   TextColumn get ownerName => text()();
@@ -278,9 +288,6 @@ class BusinessProfiles extends Table {
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
-
-  @override
-  Set<Column> get primaryKey => {id};
 }
 
 @DriftDatabase(
@@ -302,6 +309,7 @@ class BusinessProfiles extends Table {
     CashMovements,
     AuditLog,
     Settings,
+    SecurityQuestions,
     DailyReportLog,
     Promotions,
     LoyaltyTransactions,
@@ -314,54 +322,67 @@ class BusinessProfiles extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase({required String path})
-      : super(NativeDatabase.createInBackground(File(path)));
+    : super(NativeDatabase.createInBackground(File(path)));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (Migrator m) async {
-          await m.createAll();
-          await _seedCategories();
-          await _seedDefaultWarehouse();
-        },
-        onUpgrade: (Migrator m, int from, int to) async {
-          if (from < 2) {
-            await m.addColumn(products, products.categoryId);
-          }
-          if (from < 3) {
-            await m.createTable(promotions);
-            await m.createTable(loyaltyTransactions);
-            await m.createTable(purchaseOrders);
-            await m.createTable(purchaseOrderItems);
-            await m.createTable(expenses);
-            await m.createTable(warehouses);
-            await _seedDefaultWarehouse();
-          }
-          if (from < 4) {
-            await m.database.customStatement(
-                'CREATE INDEX IF NOT EXISTS idx_products_designation ON products (designation)');
-            await m.database.customStatement(
-                'CREATE INDEX IF NOT EXISTS idx_products_brand ON products (brand)');
-            await m.database.customStatement(
-                'CREATE INDEX IF NOT EXISTS idx_clients_name ON clients (name)');
-            await m.database.customStatement(
-                'CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales (created_at)');
-          }
-          if (from < 5) {
-            await m.addColumn(products, products.barcode);
-            await m.addColumn(products, products.qrCode);
-            await m.database.customStatement(
-                'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode)');
-            await m.database.customStatement(
-                'CREATE INDEX IF NOT EXISTS idx_products_qr_code ON products (qr_code)');
-          }
-          if (from < 6) {
-            await m.createTable(businessProfiles);
-          }
-        },
-      );
+    onCreate: (Migrator m) async {
+      await m.createAll();
+      await _seedCategories();
+      await _seedDefaultWarehouse();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.addColumn(products, products.categoryId);
+      }
+      if (from < 3) {
+        await m.createTable(promotions);
+        await m.createTable(loyaltyTransactions);
+        await m.createTable(purchaseOrders);
+        await m.createTable(purchaseOrderItems);
+        await m.createTable(expenses);
+        await m.createTable(warehouses);
+        await _seedDefaultWarehouse();
+      }
+      if (from < 4) {
+        await m.database.customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_products_designation ON products (designation)',
+        );
+        await m.database.customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_products_brand ON products (brand)',
+        );
+        await m.database.customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_clients_name ON clients (name)',
+        );
+        await m.database.customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales (created_at)',
+        );
+      }
+      if (from < 5) {
+        await m.addColumn(products, products.barcode);
+        await m.addColumn(products, products.qrCode);
+        await m.database.customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode)',
+        );
+        await m.database.customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_products_qr_code ON products (qr_code)',
+        );
+      }
+      if (from < 6) {
+        await m.createTable(businessProfiles);
+      }
+      if (from < 7) {
+        await m.createTable(securityQuestions);
+      }
+      if (from < 8) {
+        await m.createTable(auditLog);
+        await m.createTable(settings);
+      }
+    },
+  );
 
   Future<void> _seedDefaultWarehouse() async {
     final existing = await select(warehouses).get();

@@ -107,8 +107,14 @@ abstract class AppLocalizations {
   /// No description provided for @appFullName.
   ///
   /// In fr, this message translates to:
-  /// **'Gestion Boutique Électronique'**
+  /// **'Gestion Boutique Ã‰lectronique'**
   String get appFullName;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'GÃ©rez votre entreprise avec Ã©lÃ©gance'**
+  String get loginTagline;
 
   /// No description provided for @login.
   ///
@@ -119,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @logout.
   ///
   /// In fr, this message translates to:
-  /// **'Déconnexion'**
+  /// **'DÃ©connexion'**
   String get logout;
 
   /// No description provided for @dashboard.
@@ -173,13 +179,13 @@ abstract class AppLocalizations {
   /// No description provided for @warehouses.
   ///
   /// In fr, this message translates to:
-  /// **'Entrepôts'**
+  /// **'EntrepÃ´ts'**
   String get warehouses;
 
   /// No description provided for @expenses.
   ///
   /// In fr, this message translates to:
-  /// **'Dépenses'**
+  /// **'DÃ©penses'**
   String get expenses;
 
   /// No description provided for @cash.
@@ -191,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounting.
   ///
   /// In fr, this message translates to:
-  /// **'Comptabilité'**
+  /// **'ComptabilitÃ©'**
   String get accounting;
 
   /// No description provided for @backup.
@@ -203,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings.
   ///
   /// In fr, this message translates to:
-  /// **'Paramètres'**
+  /// **'ParamÃ¨tres'**
   String get settings;
 
   /// No description provided for @welcome.
@@ -239,13 +245,13 @@ abstract class AppLocalizations {
   /// No description provided for @monthExpenses.
   ///
   /// In fr, this message translates to:
-  /// **'Dépenses du mois'**
+  /// **'DÃ©penses du mois'**
   String get monthExpenses;
 
   /// No description provided for @closed.
   ///
   /// In fr, this message translates to:
-  /// **'Fermée'**
+  /// **'FermÃ©e'**
   String get closed;
 
   /// No description provided for @noClient.
@@ -257,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSale.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune vente sur la période'**
+  /// **'Aucune vente sur la pÃ©riode'**
   String get noSale;
 
   /// No description provided for @salesCount.
@@ -269,7 +275,7 @@ abstract class AppLocalizations {
   /// No description provided for @revenue.
   ///
   /// In fr, this message translates to:
-  /// **'Chiffre d\'affaires (période)'**
+  /// **'Chiffre d\'affaires (pÃ©riode)'**
   String get revenue;
 
   /// No description provided for @exportExcel.
@@ -287,7 +293,7 @@ abstract class AppLocalizations {
   /// No description provided for @theme.
   ///
   /// In fr, this message translates to:
-  /// **'Thème de l\'application'**
+  /// **'ThÃ¨me de l\'application'**
   String get theme;
 
   /// No description provided for @language.
@@ -311,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceKeyboard.
   ///
   /// In fr, this message translates to:
-  /// **'Clavier du périphérique'**
+  /// **'Clavier du pÃ©riphÃ©rique'**
   String get deviceKeyboard;
 
   /// No description provided for @light.
@@ -329,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @system.
   ///
   /// In fr, this message translates to:
-  /// **'Système'**
+  /// **'SystÃ¨me'**
   String get system;
 
   /// No description provided for @lowStock.
@@ -377,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @phone.
   ///
   /// In fr, this message translates to:
-  /// **'Téléphone'**
+  /// **'TÃ©lÃ©phone'**
   String get phone;
 
   /// No description provided for @email.
@@ -425,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @loyaltyHistory.
   ///
   /// In fr, this message translates to:
-  /// **'Fidélité / Historique'**
+  /// **'FidÃ©litÃ© / Historique'**
   String get loyaltyHistory;
 
   /// No description provided for @deleteClient.
@@ -443,7 +449,7 @@ abstract class AppLocalizations {
   /// No description provided for @loyalty.
   ///
   /// In fr, this message translates to:
-  /// **'Fidélité'**
+  /// **'FidÃ©litÃ©'**
   String get loyalty;
 
   /// No description provided for @transactionHistory.
@@ -488,6 +494,228 @@ abstract class AppLocalizations {
   /// **'Se connecter'**
   String get signIn;
 
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oubliÃ© ?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÃ©initialiser le mot de passe'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre identifiant et le code de rÃ©initialisation configurÃ© lors de l\'installation.'**
+  String get forgotPasswordDescription;
+
+  /// No description provided for @resetCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de rÃ©initialisation'**
+  String get resetCode;
+
+  /// No description provided for @resetCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code dÃ©fini lors de la configuration'**
+  String get resetCodeHint;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get confirmPassword;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÃ©initialiser'**
+  String get resetPassword;
+
+  /// No description provided for @resetCodeSetup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code rÃ©initialisation mot de passe'**
+  String get resetCodeSetup;
+
+  /// No description provided for @resetCodeSetupHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conservez ce code pour rÃ©cupÃ©rer l\'accÃ¨s si oubli'**
+  String get resetCodeSetupHint;
+
+  /// No description provided for @passwordResetSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe rÃ©initialisÃ© avec succÃ¨s'**
+  String get passwordResetSuccess;
+
+  /// No description provided for @invalidResetCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de rÃ©initialisation incorrect'**
+  String get invalidResetCode;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @securityQuestionsNotConfigured.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur introuvable ou questions de sÃ©curitÃ© non configurÃ©es.'**
+  String get securityQuestionsNotConfigured;
+
+  /// No description provided for @securityVerificationFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'VÃ©rification Ã©chouÃ©e. RÃ©pondez correctement Ã  au moins 2 questions.'**
+  String get securityVerificationFailed;
+
+  /// No description provided for @answerTwoOfThreeQuestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÃ©pondez correctement Ã  au moins 2 questions sur 3.'**
+  String get answerTwoOfThreeQuestions;
+
+  /// No description provided for @securityQuestionsDistinctRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez 3 questions de sÃ©curitÃ© diffÃ©rentes.'**
+  String get securityQuestionsDistinctRequired;
+
+  /// No description provided for @securityAnswersRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez renseigner les 3 rÃ©ponses de sÃ©curitÃ©.'**
+  String get securityAnswersRequired;
+
+  /// No description provided for @chooseSecurityQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une question'**
+  String get chooseSecurityQuestion;
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre rÃ©ponse'**
+  String get yourAnswer;
+
+  /// No description provided for @securityQuestionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions de sÃ©curitÃ©'**
+  String get securityQuestionsTitle;
+
+  /// No description provided for @securityQuestionsDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces questions vous permettront de rÃ©cupÃ©rer votre mot de passe en cas d\'oubli.'**
+  String get securityQuestionsDescription;
+
+  /// No description provided for @networkConfiguration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration rÃ©seau'**
+  String get networkConfiguration;
+
+  /// No description provided for @machineMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de fonctionnement de la machine :'**
+  String get machineMode;
+
+  /// No description provided for @masterModeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode MASTER (Principal)'**
+  String get masterModeTitle;
+
+  /// No description provided for @masterModeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'HÃ©berge la base de donnÃ©es locale'**
+  String get masterModeSubtitle;
+
+  /// No description provided for @clientModeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode CLIENT (Secondaire)'**
+  String get clientModeTitle;
+
+  /// No description provided for @clientModeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecte Ã  une machine MASTER'**
+  String get clientModeSubtitle;
+
+  /// No description provided for @masterIpAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse IP du MASTER'**
+  String get masterIpAddress;
+
+  /// No description provided for @masterIpRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse IP du MASTER est requise en mode client.'**
+  String get masterIpRequired;
+
+  /// No description provided for @masterPort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Port MASTER'**
+  String get masterPort;
+
+  /// No description provided for @invalidPort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Port invalide'**
+  String get invalidPort;
+
+  /// No description provided for @sharedToken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Token partagÃ©'**
+  String get sharedToken;
+
+  /// No description provided for @sharedTokenHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Token de sÃ©curitÃ© LAN (min. 8 caractÃ¨res)'**
+  String get sharedTokenHint;
+
+  /// No description provided for @sharedTokenMinLength.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le token partagÃ© doit contenir au moins 8 caractÃ¨res.'**
+  String get sharedTokenMinLength;
+
+  /// No description provided for @deviceName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la machine'**
+  String get deviceName;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour Ã  la connexion'**
+  String get backToLogin;
+
   /// No description provided for @initialSetup.
   ///
   /// In fr, this message translates to:
@@ -497,8 +725,62 @@ abstract class AppLocalizations {
   /// No description provided for @setupDescription.
   ///
   /// In fr, this message translates to:
-  /// **'Configurez votre boutique et créez le compte administrateur'**
+  /// **'Configurez votre boutique en quelques Ã©tapes'**
   String get setupDescription;
+
+  /// No description provided for @setupStep1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get setupStep1;
+
+  /// No description provided for @setupStep2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entreprise'**
+  String get setupStep2;
+
+  /// No description provided for @setupStep3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administrateur'**
+  String get setupStep3;
+
+  /// No description provided for @previous.
+  ///
+  /// In fr, this message translates to:
+  /// **'PrÃ©cÃ©dent'**
+  String get previous;
+
+  /// No description provided for @next.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get next;
+
+  /// No description provided for @country.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get country;
+
+  /// No description provided for @rccm.
+  ///
+  /// In fr, this message translates to:
+  /// **'RCCM (enregistrement)'**
+  String get rccm;
+
+  /// No description provided for @vat.
+  ///
+  /// In fr, this message translates to:
+  /// **'TVA (optionnel)'**
+  String get vat;
+
+  /// No description provided for @chooseLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un logo'**
+  String get chooseLogo;
 
   /// No description provided for @shopName.
   ///
@@ -515,13 +797,13 @@ abstract class AppLocalizations {
   /// No description provided for @shopPhone.
   ///
   /// In fr, this message translates to:
-  /// **'Téléphone de la boutique'**
+  /// **'TÃ©lÃ©phone de la boutique'**
   String get shopPhone;
 
   /// No description provided for @advancedOptions.
   ///
   /// In fr, this message translates to:
-  /// **'Options avancées'**
+  /// **'Options avancÃ©es'**
   String get advancedOptions;
 
   /// No description provided for @shopEmail.
@@ -533,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @niuNif.
   ///
   /// In fr, this message translates to:
-  /// **'NIU / NIF (numéro fiscal)'**
+  /// **'NIU / NIF (numÃ©ro fiscal)'**
   String get niuNif;
 
   /// No description provided for @logoReceipt.
@@ -545,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoSelected.
   ///
   /// In fr, this message translates to:
-  /// **'Logo sélectionné'**
+  /// **'Logo sÃ©lectionnÃ©'**
   String get logoSelected;
 
   /// No description provided for @adminName.
@@ -563,7 +845,7 @@ abstract class AppLocalizations {
   /// No description provided for @minChars.
   ///
   /// In fr, this message translates to:
-  /// **'Minimum 6 caractères'**
+  /// **'Minimum 6 caractÃ¨res'**
   String get minChars;
 
   /// No description provided for @configure.
@@ -707,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @stockEntry.
   ///
   /// In fr, this message translates to:
-  /// **'Entrée stock'**
+  /// **'EntrÃ©e stock'**
   String get stockEntry;
 
   /// No description provided for @inventory.
@@ -725,19 +1007,19 @@ abstract class AppLocalizations {
   /// No description provided for @stockEntryTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Entrée de stock'**
+  /// **'EntrÃ©e de stock'**
   String get stockEntryTitle;
 
   /// No description provided for @quantity.
   ///
   /// In fr, this message translates to:
-  /// **'Quantité *'**
+  /// **'QuantitÃ© *'**
   String get quantity;
 
   /// No description provided for @reason.
   ///
   /// In fr, this message translates to:
-  /// **'Raison (ex: Réception fournisseur)'**
+  /// **'Raison (ex: RÃ©ception fournisseur)'**
   String get reason;
 
   /// No description provided for @validate.
@@ -785,13 +1067,13 @@ abstract class AppLocalizations {
   /// No description provided for @noExpense.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune dépense'**
+  /// **'Aucune dÃ©pense'**
   String get noExpense;
 
   /// No description provided for @newExpense.
   ///
   /// In fr, this message translates to:
-  /// **'Nouvelle dépense'**
+  /// **'Nouvelle dÃ©pense'**
   String get newExpense;
 
   /// No description provided for @editExpense.
@@ -803,13 +1085,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteExpense.
   ///
   /// In fr, this message translates to:
-  /// **'Supprimer la dépense'**
+  /// **'Supprimer la dÃ©pense'**
   String get deleteExpense;
 
   /// No description provided for @category.
   ///
   /// In fr, this message translates to:
-  /// **'Catégorie *'**
+  /// **'CatÃ©gorie *'**
   String get category;
 
   /// No description provided for @amountFcfa.
@@ -821,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @details.
   ///
   /// In fr, this message translates to:
-  /// **'Motif / Détails'**
+  /// **'Motif / DÃ©tails'**
   String get details;
 
   /// No description provided for @optional.
@@ -919,6 +1201,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Non connecté'**
   String get notConnected;
+
+  /// No description provided for @offlineLocalOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode hors ligne - Données locales uniquement'**
+  String get offlineLocalOnly;
+
+  /// No description provided for @mainSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'PRINCIPAL'**
+  String get mainSection;
+
+  /// No description provided for @lanClientOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'CLIENT HORS LIGNE'**
+  String get lanClientOffline;
+
+  /// No description provided for @lanMasterChip.
+  ///
+  /// In fr, this message translates to:
+  /// **'MASTER:{port}'**
+  String lanMasterChip(int port);
+
+  /// No description provided for @lanClientChip.
+  ///
+  /// In fr, this message translates to:
+  /// **'CLIENT:{ip}:{port}'**
+  String lanClientChip(String ip, int port);
 }
 
 class _AppLocalizationsDelegate

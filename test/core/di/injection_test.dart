@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/config/secure_credentials_service.dart';
 import 'package:electradesk/core/di/injection.dart';

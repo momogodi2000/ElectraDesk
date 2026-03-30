@@ -12,13 +12,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appName => 'ElectraDesk';
 
   @override
-  String get appFullName => 'Gestion Boutique Électronique';
+  String get appFullName => 'Gestion Boutique Ã‰lectronique';
+
+  @override
+  String get loginTagline => 'GÃ©rez votre entreprise avec Ã©lÃ©gance';
 
   @override
   String get login => 'Connexion';
 
   @override
-  String get logout => 'Déconnexion';
+  String get logout => 'DÃ©connexion';
 
   @override
   String get dashboard => 'Tableau de bord';
@@ -45,22 +48,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get promotions => 'Promotions';
 
   @override
-  String get warehouses => 'Entrepôts';
+  String get warehouses => 'EntrepÃ´ts';
 
   @override
-  String get expenses => 'Dépenses';
+  String get expenses => 'DÃ©penses';
 
   @override
   String get cash => 'Caisse';
 
   @override
-  String get accounting => 'Comptabilité';
+  String get accounting => 'ComptabilitÃ©';
 
   @override
   String get backup => 'Sauvegarde';
 
   @override
-  String get settings => 'Paramètres';
+  String get settings => 'ParamÃ¨tres';
 
   @override
   String get welcome => 'Bienvenue sur ElectraDesk';
@@ -80,16 +83,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get salesCountToday => 'Ventes du jour';
 
   @override
-  String get monthExpenses => 'Dépenses du mois';
+  String get monthExpenses => 'DÃ©penses du mois';
 
   @override
-  String get closed => 'Fermée';
+  String get closed => 'FermÃ©e';
 
   @override
   String get noClient => 'Aucun client';
 
   @override
-  String get noSale => 'Aucune vente sur la période';
+  String get noSale => 'Aucune vente sur la pÃ©riode';
 
   @override
   String salesCount(int count) {
@@ -97,7 +100,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get revenue => 'Chiffre d\'affaires (période)';
+  String get revenue => 'Chiffre d\'affaires (pÃ©riode)';
 
   @override
   String get exportExcel => 'Exporter en Excel';
@@ -106,7 +109,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get printReport => 'Imprimer le rapport';
 
   @override
-  String get theme => 'Thème de l\'application';
+  String get theme => 'ThÃ¨me de l\'application';
 
   @override
   String get language => 'Langue';
@@ -118,7 +121,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appVirtualKeyboard => 'Clavier virtuel';
 
   @override
-  String get deviceKeyboard => 'Clavier du périphérique';
+  String get deviceKeyboard => 'Clavier du pÃ©riphÃ©rique';
 
   @override
   String get light => 'Clair';
@@ -127,7 +130,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dark => 'Sombre';
 
   @override
-  String get system => 'Système';
+  String get system => 'SystÃ¨me';
 
   @override
   String get lowStock => 'Stock faible';
@@ -151,7 +154,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requiredField => 'Obligatoire';
 
   @override
-  String get phone => 'Téléphone';
+  String get phone => 'TÃ©lÃ©phone';
 
   @override
   String get email => 'Email';
@@ -175,7 +178,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get delete => 'Supprimer';
 
   @override
-  String get loyaltyHistory => 'Fidélité / Historique';
+  String get loyaltyHistory => 'FidÃ©litÃ© / Historique';
 
   @override
   String get deleteClient => 'Supprimer le client';
@@ -186,7 +189,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get loyalty => 'Fidélité';
+  String get loyalty => 'FidÃ©litÃ©';
 
   @override
   String get transactionHistory => 'Historique des transactions';
@@ -210,11 +213,159 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signIn => 'Se connecter';
 
   @override
+  String get forgotPassword => 'Mot de passe oubliÃ© ?';
+
+  @override
+  String get forgotPasswordTitle => 'RÃ©initialiser le mot de passe';
+
+  @override
+  String get forgotPasswordDescription =>
+      'Entrez votre identifiant et le code de rÃ©initialisation configurÃ© lors de l\'installation.';
+
+  @override
+  String get resetCode => 'Code de rÃ©initialisation';
+
+  @override
+  String get resetCodeHint => 'Code dÃ©fini lors de la configuration';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String get confirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get resetPassword => 'RÃ©initialiser';
+
+  @override
+  String get resetCodeSetup => 'Code rÃ©initialisation mot de passe';
+
+  @override
+  String get resetCodeSetupHint =>
+      'Conservez ce code pour rÃ©cupÃ©rer l\'accÃ¨s si oubli';
+
+  @override
+  String get passwordResetSuccess => 'Mot de passe rÃ©initialisÃ© avec succÃ¨s';
+
+  @override
+  String get invalidResetCode => 'Code de rÃ©initialisation incorrect';
+
+  @override
+  String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get securityQuestionsNotConfigured =>
+      'Utilisateur introuvable ou questions de sÃ©curitÃ© non configurÃ©es.';
+
+  @override
+  String get securityVerificationFailed =>
+      'VÃ©rification Ã©chouÃ©e. RÃ©pondez correctement Ã  au moins 2 questions.';
+
+  @override
+  String get answerTwoOfThreeQuestions =>
+      'RÃ©pondez correctement Ã  au moins 2 questions sur 3.';
+
+  @override
+  String get securityQuestionsDistinctRequired =>
+      'Choisissez 3 questions de sÃ©curitÃ© diffÃ©rentes.';
+
+  @override
+  String get securityAnswersRequired =>
+      'Veuillez renseigner les 3 rÃ©ponses de sÃ©curitÃ©.';
+
+  @override
+  String get chooseSecurityQuestion => 'Choisir une question';
+
+  @override
+  String get yourAnswer => 'Votre rÃ©ponse';
+
+  @override
+  String get securityQuestionsTitle => 'Questions de sÃ©curitÃ©';
+
+  @override
+  String get securityQuestionsDescription =>
+      'Ces questions vous permettront de rÃ©cupÃ©rer votre mot de passe en cas d\'oubli.';
+
+  @override
+  String get networkConfiguration => 'Configuration rÃ©seau';
+
+  @override
+  String get machineMode => 'Mode de fonctionnement de la machine :';
+
+  @override
+  String get masterModeTitle => 'Mode MASTER (Principal)';
+
+  @override
+  String get masterModeSubtitle => 'HÃ©berge la base de donnÃ©es locale';
+
+  @override
+  String get clientModeTitle => 'Mode CLIENT (Secondaire)';
+
+  @override
+  String get clientModeSubtitle => 'Se connecte Ã  une machine MASTER';
+
+  @override
+  String get masterIpAddress => 'Adresse IP du MASTER';
+
+  @override
+  String get masterIpRequired =>
+      'L\'adresse IP du MASTER est requise en mode client.';
+
+  @override
+  String get masterPort => 'Port MASTER';
+
+  @override
+  String get invalidPort => 'Port invalide';
+
+  @override
+  String get sharedToken => 'Token partagÃ©';
+
+  @override
+  String get sharedTokenHint => 'Token de sÃ©curitÃ© LAN (min. 8 caractÃ¨res)';
+
+  @override
+  String get sharedTokenMinLength =>
+      'Le token partagÃ© doit contenir au moins 8 caractÃ¨res.';
+
+  @override
+  String get deviceName => 'Nom de la machine';
+
+  @override
+  String get backToLogin => 'Retour Ã  la connexion';
+
+  @override
   String get initialSetup => 'Configuration initiale';
 
   @override
   String get setupDescription =>
-      'Configurez votre boutique et créez le compte administrateur';
+      'Configurez votre boutique en quelques Ã©tapes';
+
+  @override
+  String get setupStep1 => 'Boutique';
+
+  @override
+  String get setupStep2 => 'Entreprise';
+
+  @override
+  String get setupStep3 => 'Administrateur';
+
+  @override
+  String get previous => 'PrÃ©cÃ©dent';
+
+  @override
+  String get next => 'Suivant';
+
+  @override
+  String get country => 'Pays';
+
+  @override
+  String get rccm => 'RCCM (enregistrement)';
+
+  @override
+  String get vat => 'TVA (optionnel)';
+
+  @override
+  String get chooseLogo => 'Choisir un logo';
 
   @override
   String get shopName => 'Nom de la boutique *';
@@ -223,22 +374,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shopAddress => 'Adresse de la boutique';
 
   @override
-  String get shopPhone => 'Téléphone de la boutique';
+  String get shopPhone => 'TÃ©lÃ©phone de la boutique';
 
   @override
-  String get advancedOptions => 'Options avancées';
+  String get advancedOptions => 'Options avancÃ©es';
 
   @override
   String get shopEmail => 'Email de la boutique';
 
   @override
-  String get niuNif => 'NIU / NIF (numéro fiscal)';
+  String get niuNif => 'NIU / NIF (numÃ©ro fiscal)';
 
   @override
   String get logoReceipt => 'Logo (facturation)';
 
   @override
-  String get logoSelected => 'Logo sélectionné';
+  String get logoSelected => 'Logo sÃ©lectionnÃ©';
 
   @override
   String get adminName => 'Nom de l\'administrateur';
@@ -247,7 +398,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginId => 'Identifiant de connexion';
 
   @override
-  String get minChars => 'Minimum 6 caractères';
+  String get minChars => 'Minimum 6 caractÃ¨res';
 
   @override
   String get configure => 'Configurer';
@@ -319,7 +470,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stockManagement => 'Gestion du Stock';
 
   @override
-  String get stockEntry => 'Entrée stock';
+  String get stockEntry => 'EntrÃ©e stock';
 
   @override
   String get inventory => 'Inventaire';
@@ -328,13 +479,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movements => 'Mouvements';
 
   @override
-  String get stockEntryTitle => 'Entrée de stock';
+  String get stockEntryTitle => 'EntrÃ©e de stock';
 
   @override
-  String get quantity => 'Quantité *';
+  String get quantity => 'QuantitÃ© *';
 
   @override
-  String get reason => 'Raison (ex: Réception fournisseur)';
+  String get reason => 'Raison (ex: RÃ©ception fournisseur)';
 
   @override
   String get validate => 'Valider';
@@ -360,25 +511,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentTerms => 'Conditions de paiement';
 
   @override
-  String get noExpense => 'Aucune dépense';
+  String get noExpense => 'Aucune dÃ©pense';
 
   @override
-  String get newExpense => 'Nouvelle dépense';
+  String get newExpense => 'Nouvelle dÃ©pense';
 
   @override
   String get editExpense => 'Modifier';
 
   @override
-  String get deleteExpense => 'Supprimer la dépense';
+  String get deleteExpense => 'Supprimer la dÃ©pense';
 
   @override
-  String get category => 'Catégorie *';
+  String get category => 'CatÃ©gorie *';
 
   @override
   String get amountFcfa => 'Montant (FCFA) *';
 
   @override
-  String get details => 'Motif / Détails';
+  String get details => 'Motif / DÃ©tails';
 
   @override
   String get optional => 'Optionnel';
@@ -429,4 +580,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notConnected => 'Non connecté';
+
+  @override
+  String get offlineLocalOnly => 'Mode hors ligne - Données locales uniquement';
+
+  @override
+  String get mainSection => 'PRINCIPAL';
+
+  @override
+  String get lanClientOffline => 'CLIENT HORS LIGNE';
+
+  @override
+  String lanMasterChip(int port) {
+    return 'MASTER:$port';
+  }
+
+  @override
+  String lanClientChip(String ip, int port) {
+    return 'CLIENT:$ip:$port';
+  }
 }

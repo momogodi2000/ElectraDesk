@@ -8157,6 +8157,306 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $SecurityQuestionsTable extends SecurityQuestions
+    with TableInfo<$SecurityQuestionsTable, SecurityQuestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SecurityQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _questionMeta = const VerificationMeta(
+    'question',
+  );
+  @override
+  late final GeneratedColumn<String> question = GeneratedColumn<String>(
+    'question',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, userId, question, answer];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'security_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SecurityQuestion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('question')) {
+      context.handle(
+        _questionMeta,
+        question.isAcceptableOrUnknown(data['question']!, _questionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionMeta);
+    }
+    if (data.containsKey('answer')) {
+      context.handle(
+        _answerMeta,
+        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answerMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SecurityQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SecurityQuestion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      )!,
+      question: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      )!,
+    );
+  }
+
+  @override
+  $SecurityQuestionsTable createAlias(String alias) {
+    return $SecurityQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class SecurityQuestion extends DataClass
+    implements Insertable<SecurityQuestion> {
+  final int id;
+  final int userId;
+  final String question;
+  final String answer;
+  const SecurityQuestion({
+    required this.id,
+    required this.userId,
+    required this.question,
+    required this.answer,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['user_id'] = Variable<int>(userId);
+    map['question'] = Variable<String>(question);
+    map['answer'] = Variable<String>(answer);
+    return map;
+  }
+
+  SecurityQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return SecurityQuestionsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      question: Value(question),
+      answer: Value(answer),
+    );
+  }
+
+  factory SecurityQuestion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SecurityQuestion(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<int>(json['userId']),
+      question: serializer.fromJson<String>(json['question']),
+      answer: serializer.fromJson<String>(json['answer']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<int>(userId),
+      'question': serializer.toJson<String>(question),
+      'answer': serializer.toJson<String>(answer),
+    };
+  }
+
+  SecurityQuestion copyWith({
+    int? id,
+    int? userId,
+    String? question,
+    String? answer,
+  }) => SecurityQuestion(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    question: question ?? this.question,
+    answer: answer ?? this.answer,
+  );
+  SecurityQuestion copyWithCompanion(SecurityQuestionsCompanion data) {
+    return SecurityQuestion(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      question: data.question.present ? data.question.value : this.question,
+      answer: data.answer.present ? data.answer.value : this.answer,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SecurityQuestion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('question: $question, ')
+          ..write('answer: $answer')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, userId, question, answer);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SecurityQuestion &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.question == this.question &&
+          other.answer == this.answer);
+}
+
+class SecurityQuestionsCompanion extends UpdateCompanion<SecurityQuestion> {
+  final Value<int> id;
+  final Value<int> userId;
+  final Value<String> question;
+  final Value<String> answer;
+  const SecurityQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.question = const Value.absent(),
+    this.answer = const Value.absent(),
+  });
+  SecurityQuestionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int userId,
+    required String question,
+    required String answer,
+  }) : userId = Value(userId),
+       question = Value(question),
+       answer = Value(answer);
+  static Insertable<SecurityQuestion> custom({
+    Expression<int>? id,
+    Expression<int>? userId,
+    Expression<String>? question,
+    Expression<String>? answer,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (question != null) 'question': question,
+      if (answer != null) 'answer': answer,
+    });
+  }
+
+  SecurityQuestionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? userId,
+    Value<String>? question,
+    Value<String>? answer,
+  }) {
+    return SecurityQuestionsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      question: question ?? this.question,
+      answer: answer ?? this.answer,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (question.present) {
+      map['question'] = Variable<String>(question.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SecurityQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('question: $question, ')
+          ..write('answer: $answer')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DailyReportLogTable extends DailyReportLog
     with TableInfo<$DailyReportLogTable, DailyReportLogData> {
   @override
@@ -11078,8 +11378,12 @@ class $BusinessProfilesTable extends BusinessProfiles
     'id',
     aliasedName,
     false,
+    hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
   );
   static const VerificationMeta _shopNameMeta = const VerificationMeta(
     'shopName',
@@ -11797,6 +12101,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CashMovementsTable cashMovements = $CashMovementsTable(this);
   late final $AuditLogTable auditLog = $AuditLogTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $SecurityQuestionsTable securityQuestions =
+      $SecurityQuestionsTable(this);
   late final $DailyReportLogTable dailyReportLog = $DailyReportLogTable(this);
   late final $PromotionsTable promotions = $PromotionsTable(this);
   late final $LoyaltyTransactionsTable loyaltyTransactions =
@@ -11843,6 +12149,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cashMovements,
     auditLog,
     settings,
+    securityQuestions,
     dailyReportLog,
     promotions,
     loyaltyTransactions,
@@ -14536,6 +14843,30 @@ final class $$UsersTableReferences
     );
   }
 
+  static MultiTypedResultKey<$SecurityQuestionsTable, List<SecurityQuestion>>
+  _securityQuestionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.securityQuestions,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.securityQuestions.userId,
+        ),
+      );
+
+  $$SecurityQuestionsTableProcessedTableManager get securityQuestionsRefs {
+    final manager = $$SecurityQuestionsTableTableManager(
+      $_db,
+      $_db.securityQuestions,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _securityQuestionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$PurchaseOrdersTable, List<PurchaseOrder>>
   _purchaseOrdersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.purchaseOrders,
@@ -14761,6 +15092,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$AuditLogTableFilterComposer(
             $db: $db,
             $table: $db.auditLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> securityQuestionsRefs(
+    Expression<bool> Function($$SecurityQuestionsTableFilterComposer f) f,
+  ) {
+    final $$SecurityQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.securityQuestions,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SecurityQuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.securityQuestions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -15079,6 +15435,32 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> securityQuestionsRefs<T extends Object>(
+    Expression<T> Function($$SecurityQuestionsTableAnnotationComposer a) f,
+  ) {
+    final $$SecurityQuestionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.securityQuestions,
+          getReferencedColumn: (t) => t.userId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SecurityQuestionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.securityQuestions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> purchaseOrdersRefs<T extends Object>(
     Expression<T> Function($$PurchaseOrdersTableAnnotationComposer a) f,
   ) {
@@ -15150,6 +15532,7 @@ class $$UsersTableTableManager
             bool salesRefs,
             bool cashSessionsRefs,
             bool auditLogRefs,
+            bool securityQuestionsRefs,
             bool purchaseOrdersRefs,
             bool expensesRefs,
           })
@@ -15223,6 +15606,7 @@ class $$UsersTableTableManager
                 salesRefs = false,
                 cashSessionsRefs = false,
                 auditLogRefs = false,
+                securityQuestionsRefs = false,
                 purchaseOrdersRefs = false,
                 expensesRefs = false,
               }) {
@@ -15234,6 +15618,7 @@ class $$UsersTableTableManager
                     if (salesRefs) db.sales,
                     if (cashSessionsRefs) db.cashSessions,
                     if (auditLogRefs) db.auditLog,
+                    if (securityQuestionsRefs) db.securityQuestions,
                     if (purchaseOrdersRefs) db.purchaseOrders,
                     if (expensesRefs) db.expenses,
                   ],
@@ -15368,6 +15753,27 @@ class $$UsersTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (securityQuestionsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          SecurityQuestion
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._securityQuestionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).securityQuestionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (purchaseOrdersRefs)
                         await $_getPrefetchedData<
                           User,
@@ -15433,6 +15839,7 @@ typedef $$UsersTableProcessedTableManager =
         bool salesRefs,
         bool cashSessionsRefs,
         bool auditLogRefs,
+        bool securityQuestionsRefs,
         bool purchaseOrdersRefs,
         bool expensesRefs,
       })
@@ -20054,6 +20461,315 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$SecurityQuestionsTableCreateCompanionBuilder =
+    SecurityQuestionsCompanion Function({
+      Value<int> id,
+      required int userId,
+      required String question,
+      required String answer,
+    });
+typedef $$SecurityQuestionsTableUpdateCompanionBuilder =
+    SecurityQuestionsCompanion Function({
+      Value<int> id,
+      Value<int> userId,
+      Value<String> question,
+      Value<String> answer,
+    });
+
+final class $$SecurityQuestionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SecurityQuestionsTable,
+          SecurityQuestion
+        > {
+  $$SecurityQuestionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.securityQuestions.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<int>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SecurityQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SecurityQuestionsTable> {
+  $$SecurityQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SecurityQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SecurityQuestionsTable> {
+  $$SecurityQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SecurityQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SecurityQuestionsTable> {
+  $$SecurityQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SecurityQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SecurityQuestionsTable,
+          SecurityQuestion,
+          $$SecurityQuestionsTableFilterComposer,
+          $$SecurityQuestionsTableOrderingComposer,
+          $$SecurityQuestionsTableAnnotationComposer,
+          $$SecurityQuestionsTableCreateCompanionBuilder,
+          $$SecurityQuestionsTableUpdateCompanionBuilder,
+          (SecurityQuestion, $$SecurityQuestionsTableReferences),
+          SecurityQuestion,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$SecurityQuestionsTableTableManager(
+    _$AppDatabase db,
+    $SecurityQuestionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SecurityQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SecurityQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SecurityQuestionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> userId = const Value.absent(),
+                Value<String> question = const Value.absent(),
+                Value<String> answer = const Value.absent(),
+              }) => SecurityQuestionsCompanion(
+                id: id,
+                userId: userId,
+                question: question,
+                answer: answer,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int userId,
+                required String question,
+                required String answer,
+              }) => SecurityQuestionsCompanion.insert(
+                id: id,
+                userId: userId,
+                question: question,
+                answer: answer,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SecurityQuestionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable:
+                                    $$SecurityQuestionsTableReferences
+                                        ._userIdTable(db),
+                                referencedColumn:
+                                    $$SecurityQuestionsTableReferences
+                                        ._userIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SecurityQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SecurityQuestionsTable,
+      SecurityQuestion,
+      $$SecurityQuestionsTableFilterComposer,
+      $$SecurityQuestionsTableOrderingComposer,
+      $$SecurityQuestionsTableAnnotationComposer,
+      $$SecurityQuestionsTableCreateCompanionBuilder,
+      $$SecurityQuestionsTableUpdateCompanionBuilder,
+      (SecurityQuestion, $$SecurityQuestionsTableReferences),
+      SecurityQuestion,
+      PrefetchHooks Function({bool userId})
+    >;
 typedef $$DailyReportLogTableCreateCompanionBuilder =
     DailyReportLogCompanion Function({
       Value<int> id,
@@ -22873,6 +23589,8 @@ class $AppDatabaseManager {
       $$AuditLogTableTableManager(_db, _db.auditLog);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$SecurityQuestionsTableTableManager get securityQuestions =>
+      $$SecurityQuestionsTableTableManager(_db, _db.securityQuestions);
   $$DailyReportLogTableTableManager get dailyReportLog =>
       $$DailyReportLogTableTableManager(_db, _db.dailyReportLog);
   $$PromotionsTableTableManager get promotions =>

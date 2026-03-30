@@ -8,6 +8,7 @@ class VirtualKeyboard extends StatefulWidget {
     super.key,
     required this.onKey,
     this.onBackspace,
+    this.onEnter,
     this.obscureText = false,
     this.enableCapsLock = true,
     this.maxHeight,
@@ -15,6 +16,7 @@ class VirtualKeyboard extends StatefulWidget {
 
   final void Function(String key) onKey;
   final VoidCallback? onBackspace;
+  final VoidCallback? onEnter;
   final bool obscureText;
   final bool enableCapsLock;
   final double? maxHeight;
@@ -157,6 +159,16 @@ class _VirtualKeyboardState extends State<VirtualKeyboard>
           onTap: () => _onKeyTap(' '),
           theme: theme,
           flex: 3,
+        ),
+        const SizedBox(width: 6),
+        _SpecialKey(
+          icon: Icons.keyboard_return,
+          label: 'Entrée',
+          onTap: () {
+            HapticFeedback.lightImpact();
+            widget.onEnter?.call();
+          },
+          theme: theme,
         ),
         const SizedBox(width: 6),
         _SpecialKey(

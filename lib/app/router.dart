@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/accounting/presentation/pages/accounting_page.dart';
+import '../features/auth/presentation/pages/forgot_password_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
@@ -22,17 +23,17 @@ import '../features/suppliers/presentation/pages/suppliers_page.dart';
 import '../features/warehouses/presentation/pages/warehouses_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authNotifierProvider);
-
   return GoRouter(
     initialLocation: '/splash',
     debugLogDiagnostics: true,
     redirect: (context, state) {
+      final authState = ref.read(authNotifierProvider);
       final isLoggedIn = authState.valueOrNull != null;
       final isSplash = state.matchedLocation == '/splash';
       final isSetup = state.matchedLocation == '/setup';
       final isLogin = state.matchedLocation == '/login';
-      final isAuthRoute = isSplash || isSetup || isLogin;
+      final isForgotPassword = state.matchedLocation == '/forgot-password';
+      final isAuthRoute = isSplash || isSetup || isLogin || isForgotPassword;
 
       if (isAuthRoute) return null;
       if (!isLoggedIn) return '/login';
@@ -42,6 +43,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (c, s) => const SplashPage()),
       GoRoute(path: '/setup', builder: (c, s) => const SetupPage()),
       GoRoute(path: '/login', builder: (c, s) => const LoginPage()),
+      GoRoute(path: '/forgot-password', builder: (c, s) => const ForgotPasswordPage()),
       GoRoute(path: '/', builder: (c, s) => const DashboardPage()),
       GoRoute(path: '/pos', builder: (c, s) => const PosPage()),
       GoRoute(path: '/stock', builder: (c, s) => const StockPage()),
