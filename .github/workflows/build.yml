@@ -28,7 +28,10 @@ jobs:
         run: flutter analyze
 
       - name: Run tests
-        run: flutter test
+        run: flutter test --coverage
+
+      - name: Enforce coverage threshold (progressive gate)
+        run: dart run tool/check_coverage.dart 0.28
 
   build_windows:
     runs-on: windows-latest

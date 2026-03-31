@@ -89,15 +89,32 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         padding: const EdgeInsets.all(8),
         children: [
           PageSectionCard(
-            child: PageHeader(
-              title: l10n.settings,
-              subtitle: l10n.setupDescription,
+            child: Row(
+              children: [
+                Expanded(
+                  child: PageHeader(
+                    title: l10n.settings,
+                    subtitle: l10n.setupDescription,
+                  ),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: _showShopConfigDialog,
+                  icon: const Icon(Icons.store_rounded),
+                  label: Text(l10n.shopInfo),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 8),
           PageSectionCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                PageHeader(
+                  title: l10n.language,
+                  subtitle: l10n.setupDescription,
+                ),
+                const SizedBox(height: 8),
                 ListTile(
                   leading: const Icon(Icons.language),
                   title: Text(l10n.language),
@@ -136,8 +153,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   trailing: DropdownButton<bool>(
                     value: ref.watch(keyboardModeProvider),
                     items: [
-                      DropdownMenuItem(value: true, child: Text(l10n.appVirtualKeyboard)),
-                      DropdownMenuItem(value: false, child: Text(l10n.deviceKeyboard)),
+                      DropdownMenuItem(
+                        value: true,
+                        child: Text(l10n.appVirtualKeyboard),
+                      ),
+                      DropdownMenuItem(
+                        value: false,
+                        child: Text(l10n.deviceKeyboard),
+                      ),
                     ],
                     onChanged: (value) {
                       if (value != null) {
@@ -152,13 +175,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ListTile(
                   leading: const Icon(Icons.palette_outlined),
                   title: Text(l10n.theme),
-                  subtitle: Text(_themeModeLabel(ref.watch(themeModeProvider), l10n)),
+                  subtitle: Text(
+                    _themeModeLabel(ref.watch(themeModeProvider), l10n),
+                  ),
                   trailing: DropdownButton<ThemeMode>(
                     value: ref.watch(themeModeProvider),
                     items: [
-                      DropdownMenuItem(value: ThemeMode.light, child: Text(l10n.light)),
-                      DropdownMenuItem(value: ThemeMode.dark, child: Text(l10n.dark)),
-                      DropdownMenuItem(value: ThemeMode.system, child: Text(l10n.system)),
+                      DropdownMenuItem(
+                        value: ThemeMode.light,
+                        child: Text(l10n.light),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.dark,
+                        child: Text(l10n.dark),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.system,
+                        child: Text(l10n.system),
+                      ),
                     ],
                     onChanged: (mode) {
                       if (mode != null) {
@@ -173,13 +207,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           const SizedBox(height: 8),
           PageSectionCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                PageHeader(
+                  title: l10n.shopInfo,
+                  subtitle: _shopName.isEmpty ? l10n.shopName : _shopName,
+                ),
+                const SizedBox(height: 8),
                 ListTile(
                   leading: const Icon(Icons.store),
                   title: Text(l10n.shopInfo),
-                  subtitle: Text(
-                    _shopName.isEmpty ? l10n.shopName : _shopName,
-                  ),
+                  subtitle: Text(_shopName.isEmpty ? l10n.shopName : _shopName),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _showShopConfigDialog,
                 ),
@@ -275,7 +313,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             allowMultiple: false,
                           );
                           if (r != null && r.files.single.path != null) {
-                            setStateDialog(() => pickedPath = r.files.single.path);
+                            setStateDialog(
+                              () => pickedPath = r.files.single.path,
+                            );
                           }
                         },
                         icon: const Icon(Icons.image, size: 18),
@@ -312,7 +352,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final db = getIt<AppDatabase>();
 
     Future<void> saveSetting(String key, String value) async {
-      await db.into(db.settings).insertOnConflictUpdate(
+      await db
+          .into(db.settings)
+          .insertOnConflictUpdate(
             SettingsCompanion.insert(key: key, value: value),
           );
     }
@@ -325,7 +367,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     if (pickedPath != null) {
       final logoDirPath = await AppDataPathService.getLogoDirectoryPath();
-      final ext = p.extension(pickedPath!).isEmpty ? '.png' : p.extension(pickedPath!);
+      final ext = p.extension(pickedPath!).isEmpty
+          ? '.png'
+          : p.extension(pickedPath!);
       final destPath = '$logoDirPath/logo$ext';
       await File(pickedPath!).copy(destPath);
       await saveSetting('shop_logo_path', destPath);

@@ -137,5 +137,31 @@ void main() {
       final relogin = await repo.login('admin', 'newpass123');
       expect(relogin, isNotNull);
     });
+
+    test('resetPassword with reset code works for existing user', () async {
+      await db.into(db.settings).insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: 'password_reset_code',
+              value: 'RESET-123',
+            ),
+          );
+
+      final fail = await repo.resetPassword(
+        login: 'admin',
+        resetCode: 'wrong',
+        newPassword: 'abc12345',
+      );
+      expect(fail, isFalse);
+
+      final success = await repo.resetPassword(
+        login: 'admin',
+        resetCode: 'RESET-123',
+        newPassword: 'abc12345',
+      );
+      expect(success, isTrue);
+
+      final relogin = await repo.login('admin', 'abc12345');
+      expect(relogin, isNotNull);
+    });
   });
 }

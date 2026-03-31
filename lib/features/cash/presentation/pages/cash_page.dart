@@ -23,6 +23,19 @@ class _CashPageState extends ConsumerState<CashPage> {
   List<CashMovement> _movements = [];
   bool _loading = true;
 
+  double get _totalIn => _movements
+      .where((m) => m.type == 'in')
+      .fold(0.0, (sum, m) => sum + m.amount);
+
+  double get _totalOut => _movements
+      .where((m) => m.type != 'in')
+      .fold(0.0, (sum, m) => sum + m.amount);
+
+  double get _expectedBalance {
+    if (_openSession == null) return 0;
+    return _openSession!.openingBalance + _totalIn - _totalOut;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -35,9 +48,9 @@ class _CashPageState extends ConsumerState<CashPage> {
     var movements = <CashMovement>[];
     if (session != null) {
       final db = getIt<AppDatabase>();
-      movements = await (db.select(db.cashMovements)
-            ..where((m) => m.sessionId.equals(session.id)))
-          .get();
+      movements = await (db.select(
+        db.cashMovements,
+      )..where((m) => m.sessionId.equals(session.id))).get();
     }
     if (!mounted) return;
     setState(() {
@@ -52,7 +65,9 @@ class _CashPageState extends ConsumerState<CashPage> {
     if (userId == null) return;
 
     final db = getIt<AppDatabase>();
-    await db.into(db.cashSessions).insert(
+    await db
+        .into(db.cashSessions)
+        .insert(
           CashSessionsCompanion.insert(
             openedAt: DateTime.now(),
             openingBalance: openingBalance,
@@ -69,7 +84,9 @@ class _CashPageState extends ConsumerState<CashPage> {
     if (session == null) return;
 
     final db = getIt<AppDatabase>();
-    await (db.update(db.cashSessions)..where((s) => s.id.equals(session.id))).write(
+    await (db.update(
+      db.cashSessions,
+    )..where((s) => s.id.equals(session.id))).write(
       CashSessionsCompanion(
         closedAt: Value(DateTime.now()),
         closingBalance: Value(closingBalance),
@@ -83,6 +100,7 @@ class _CashPageState extends ConsumerState<CashPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return AppScaffold(
       title: l10n.cash,
@@ -93,6 +111,61 @@ class _CashPageState extends ConsumerState<CashPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  PageSectionCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: PageHeader(
+                            title: l10n.cash,
+                            subtitle: _openSession == null
+                                ? l10n.cashNoOpenSession
+                                : l10n.cashOpenSession,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color:
+                                (_openSession == null
+                                        ? colorScheme.errorContainer
+                                        : colorScheme.primaryContainer)
+                                    .withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _openSession == null
+                                    ? Icons.lock_outline_rounded
+                                    : Icons.lock_open_rounded,
+                                size: 16,
+                                color: _openSession == null
+                                    ? colorScheme.onErrorContainer
+                                    : colorScheme.onPrimaryContainer,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                _openSession == null
+                                    ? l10n.cashClose
+                                    : l10n.cashOpen,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: _openSession == null
+                                      ? colorScheme.onErrorContainer
+                                      : colorScheme.onPrimaryContainer,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   if (_openSession == null) ...[
                     PageSectionCard(
                       child: Column(
@@ -108,6 +181,30 @@ class _CashPageState extends ConsumerState<CashPage> {
                       ),
                     ),
                   ] else ...[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        MetricTile(
+                          title: l10n.cashOpeningBalance,
+                          value: CurrencyFormatter.formatXaf(
+                            _openSession!.openingBalance,
+                          ),
+                          icon: Icons.account_balance_wallet_rounded,
+                        ),
+                        MetricTile(
+                          title: l10n.cashClosingBalance,
+                          value: CurrencyFormatter.formatXaf(_expectedBalance),
+                          icon: Icons.calculate_rounded,
+                        ),
+                        MetricTile(
+                          title: l10n.movements,
+                          value: '${_movements.length}',
+                          icon: Icons.swap_horiz_rounded,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     PageSectionCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,12 +225,10 @@ class _CashPageState extends ConsumerState<CashPage> {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          MetricTile(
-                            title: l10n.cashOpeningBalance,
-                            value: CurrencyFormatter.formatXaf(
-                              _openSession!.openingBalance,
-                            ),
-                            icon: Icons.account_balance_wallet_rounded,
+                          Text(
+                            '${l10n.cashOpenedAt}: ${_formatDate(_openSession!.openedAt)}',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -145,7 +240,8 @@ class _CashPageState extends ConsumerState<CashPage> {
                         children: [
                           PageHeader(
                             title: l10n.movements,
-                            subtitle: '${_movements.length} ${l10n.movements.toLowerCase()}',
+                            subtitle:
+                                '${_movements.length} ${l10n.movements.toLowerCase()}',
                           ),
                           const SizedBox(height: 8),
                           _movements.isEmpty
@@ -157,18 +253,25 @@ class _CashPageState extends ConsumerState<CashPage> {
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
                                   itemCount: _movements.length,
-                                  separatorBuilder: (_, _) => const Divider(height: 1),
+                                  separatorBuilder: (_, _) =>
+                                      const Divider(height: 1),
                                   itemBuilder: (context, i) {
                                     final movement = _movements[i];
                                     final isIn = movement.type == 'in';
                                     return ListTile(
-                                      title: Text(movement.reason ?? movement.type),
-                                      subtitle: Text(_formatDate(movement.createdAt)),
+                                      title: Text(
+                                        movement.reason ?? movement.type,
+                                      ),
+                                      subtitle: Text(
+                                        _formatDate(movement.createdAt),
+                                      ),
                                       trailing: Text(
                                         '${isIn ? '+' : '-'} ${CurrencyFormatter.formatXaf(movement.amount)}',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          color: isIn ? Colors.green : Colors.red,
+                                          color: isIn
+                                              ? colorScheme.primary
+                                              : colorScheme.error,
                                         ),
                                       ),
                                     );
@@ -187,7 +290,7 @@ class _CashPageState extends ConsumerState<CashPage> {
   void _showCloseDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(
-      text: _openSession?.openingBalance.toString() ?? '0',
+      text: _expectedBalance.toStringAsFixed(0),
     );
 
     showDialog(

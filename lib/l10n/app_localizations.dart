@@ -416,6 +416,18 @@ abstract class AppLocalizations {
   /// **'Rechercher...'**
   String get search;
 
+  /// No description provided for @filter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer'**
+  String get filter;
+
+  /// No description provided for @sales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes'**
+  String get sales;
+
   /// No description provided for @modify.
   ///
   /// In fr, this message translates to:
@@ -1711,6 +1723,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucune imprimante sélectionnée'**
   String get setupNoPrinterSelected;
+
+  /// No description provided for @setupLanDiagnostics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer le diagnostic LAN'**
+  String get setupLanDiagnostics;
+
+  /// No description provided for @setupLanDiagnosticMasterBypass.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode MASTER sélectionné : diagnostic non requis.'**
+  String get setupLanDiagnosticMasterBypass;
+
+  /// No description provided for @setupLanDiagnosticUnreachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'MASTER injoignable. Vérifiez IP/port/réseau.'**
+  String get setupLanDiagnosticUnreachable;
+
+  /// No description provided for @setupLanDiagnosticTokenInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'MASTER joignable mais validation token/rôle échouée.'**
+  String get setupLanDiagnosticTokenInvalid;
+
+  /// No description provided for @setupLanDiagnosticSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion MASTER opérationnelle et authentifiée.'**
+  String get setupLanDiagnosticSuccess;
+
+  /// No description provided for @setupBusinessAdvancedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres business avancés'**
+  String get setupBusinessAdvancedTitle;
+
+  /// No description provided for @setupInvoicePrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préfixe facture'**
+  String get setupInvoicePrefix;
+
+  /// No description provided for @setupInvoiceStartNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de départ facture'**
+  String get setupInvoiceStartNumber;
+
+  /// No description provided for @setupTaxRate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de taxe par défaut (%)'**
+  String get setupTaxRate;
+
+  /// No description provided for @setupBackupSchedule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planification sauvegarde (HH:mm)'**
+  String get setupBackupSchedule;
+
+  /// No description provided for @setupOpeningHour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure d\'ouverture (HH:mm)'**
+  String get setupOpeningHour;
+
+  /// No description provided for @setupClosingHour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure de fermeture (HH:mm)'**
+  String get setupClosingHour;
+
+  /// No description provided for @setupTimezone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fuseau horaire boutique'**
+  String get setupTimezone;
+
+  /// No description provided for @setupRolePolicyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matrice de politiques des rôles'**
+  String get setupRolePolicyTitle;
+
+  /// No description provided for @setupRolePolicySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Définissez les autorisations de chaque rôle.'**
+  String get setupRolePolicySubtitle;
+
+  /// No description provided for @setupPolicyManageUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les utilisateurs'**
+  String get setupPolicyManageUsers;
+
+  /// No description provided for @setupPolicyManageProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les produits'**
+  String get setupPolicyManageProducts;
+
+  /// No description provided for @setupPolicyManageStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer le stock'**
+  String get setupPolicyManageStock;
+
+  /// No description provided for @setupPolicyManageSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer et valider les ventes'**
+  String get setupPolicyManageSales;
+
+  /// No description provided for @setupPolicyViewAccounting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la comptabilité'**
+  String get setupPolicyViewAccounting;
+
+  /// No description provided for @setupPolicyManageSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les paramètres'**
+  String get setupPolicyManageSettings;
 
   /// No description provided for @userGuideTitle.
   ///

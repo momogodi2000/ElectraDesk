@@ -78,9 +78,9 @@ class _AccountingPageState extends ConsumerState<AccountingPage> {
           ),
         );
       } else if (_sales.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.noSale)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.noSale)));
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -113,37 +113,6 @@ class _AccountingPageState extends ConsumerState<AccountingPage> {
 
     return AppScaffold(
       title: l10n.accounting,
-      actions: [
-        TextButton.icon(
-          onPressed: _pickDateRange,
-          icon: const Icon(Icons.date_range),
-          label: Text(
-            '${_start.day}/${_start.month}/${_start.year} - ${_end.day}/${_end.month}/${_end.year}',
-          ),
-        ),
-        IconButton(
-          onPressed: _exporting ? null : _exportExcel,
-          icon: _exporting
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.download_rounded),
-          tooltip: l10n.exportExcel,
-        ),
-        IconButton(
-          onPressed: _printing ? null : _printReport,
-          icon: _printing
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.print_rounded),
-          tooltip: l10n.printReport,
-        ),
-      ],
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -155,18 +124,87 @@ class _AccountingPageState extends ConsumerState<AccountingPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     PageSectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: PageHeader(
+                                  title: l10n.accounting,
+                                  subtitle:
+                                      '${_formatDate(_start)} - ${_formatDate(_end)}',
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: _pickDateRange,
+                                icon: const Icon(Icons.date_range_rounded),
+                                label: Text(l10n.filter),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              MetricTile(
+                                title: l10n.revenue,
+                                value: CurrencyFormatter.formatXaf(_total),
+                                icon: Icons.trending_up_rounded,
+                              ),
+                              MetricTile(
+                                title: l10n.sales,
+                                value: '${_sales.length}',
+                                icon: Icons.receipt_long_rounded,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: _exporting ? null : _exportExcel,
+                                icon: _exporting
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(Icons.download_rounded),
+                                label: Text(l10n.exportExcel),
+                              ),
+                              FilledButton.tonalIcon(
+                                onPressed: _printing ? null : _printReport,
+                                icon: _printing
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(Icons.print_rounded),
+                                label: Text(l10n.printReport),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    PageSectionCard(
                       child: Row(
                         children: [
                           Expanded(
                             child: PageHeader(
-                              title: l10n.accounting,
+                              title: l10n.sales,
                               subtitle: l10n.salesCount(_sales.length),
                             ),
-                          ),
-                          MetricTile(
-                            title: l10n.revenue,
-                            value: CurrencyFormatter.formatXaf(_total),
-                            icon: Icons.trending_up_rounded,
                           ),
                         ],
                       ),
@@ -181,14 +219,12 @@ class _AccountingPageState extends ConsumerState<AccountingPage> {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: _sales.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 8),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 8),
                             itemBuilder: (_, i) {
                               final sale = _sales[i];
                               return PageSectionCard(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
+                                padding: const EdgeInsets.all(10),
                                 child: ListTile(
                                   leading: const CircleAvatar(
                                     child: Icon(Icons.receipt),
@@ -197,7 +233,10 @@ class _AccountingPageState extends ConsumerState<AccountingPage> {
                                   subtitle: Text(_formatDate(sale.createdAt)),
                                   trailing: Text(
                                     CurrencyFormatter.formatXaf(sale.totalTtc),
-                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
                                   ),
                                 ),
                               );

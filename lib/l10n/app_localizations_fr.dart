@@ -172,6 +172,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get search => 'Rechercher...';
 
   @override
+  String get filter => 'Filtrer';
+
+  @override
+  String get sales => 'Ventes';
+
+  @override
   String get modify => 'Modifier';
 
   @override
@@ -876,6 +882,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupNoPrinterSelected => 'Aucune imprimante sélectionnée';
+
+  @override
+  String get setupLanDiagnostics => 'Lancer le diagnostic LAN';
+
+  @override
+  String get setupLanDiagnosticMasterBypass =>
+      'Mode MASTER sélectionné : diagnostic non requis.';
+
+  @override
+  String get setupLanDiagnosticUnreachable =>
+      'MASTER injoignable. Vérifiez IP/port/réseau.';
+
+  @override
+  String get setupLanDiagnosticTokenInvalid =>
+      'MASTER joignable mais validation token/rôle échouée.';
+
+  @override
+  String get setupLanDiagnosticSuccess =>
+      'Connexion MASTER opérationnelle et authentifiée.';
+
+  @override
+  String get setupBusinessAdvancedTitle => 'Paramètres business avancés';
+
+  @override
+  String get setupInvoicePrefix => 'Préfixe facture';
+
+  @override
+  String get setupInvoiceStartNumber => 'Numéro de départ facture';
+
+  @override
+  String get setupTaxRate => 'Taux de taxe par défaut (%)';
+
+  @override
+  String get setupBackupSchedule => 'Planification sauvegarde (HH:mm)';
+
+  @override
+  String get setupOpeningHour => 'Heure d\'ouverture (HH:mm)';
+
+  @override
+  String get setupClosingHour => 'Heure de fermeture (HH:mm)';
+
+  @override
+  String get setupTimezone => 'Fuseau horaire boutique';
+
+  @override
+  String get setupRolePolicyTitle => 'Matrice de politiques des rôles';
+
+  @override
+  String get setupRolePolicySubtitle =>
+      'Définissez les autorisations de chaque rôle.';
+
+  @override
+  String get setupPolicyManageUsers => 'Gérer les utilisateurs';
+
+  @override
+  String get setupPolicyManageProducts => 'Gérer les produits';
+
+  @override
+  String get setupPolicyManageStock => 'Gérer le stock';
+
+  @override
+  String get setupPolicyManageSales => 'Créer et valider les ventes';
+
+  @override
+  String get setupPolicyViewAccounting => 'Voir la comptabilité';
+
+  @override
+  String get setupPolicyManageSettings => 'Gérer les paramètres';
 
   @override
   String get userGuideTitle => 'Guide utilisateur';

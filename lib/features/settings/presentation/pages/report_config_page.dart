@@ -107,7 +107,9 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
     final db = getIt<AppDatabase>();
 
     Future<void> saveValue(String key, String value) async {
-      await db.into(db.settings).insertOnConflictUpdate(
+      await db
+          .into(db.settings)
+          .insertOnConflictUpdate(
             SettingsCompanion.insert(key: key, value: value),
           );
     }
@@ -130,13 +132,13 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
   }
 
   SmtpConfig _getSmtpConfig() => SmtpConfig(
-        host: _hostController.text.trim(),
-        port: int.tryParse(_portController.text) ?? 587,
-        username: _usernameController.text.trim(),
-        password: _passwordController.text,
-        useTls: _useTls,
-        recipientEmail: _recipientController.text.trim(),
-      );
+    host: _hostController.text.trim(),
+    port: int.tryParse(_portController.text) ?? 587,
+    username: _usernameController.text.trim(),
+    password: _passwordController.text,
+    useTls: _useTls,
+    recipientEmail: _recipientController.text.trim(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +153,13 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              PageSectionCard(
+                child: PageHeader(
+                  title: l10n.dailyReport,
+                  subtitle: l10n.dailyReportSubtitle,
+                ),
+              ),
+              const SizedBox(height: 8),
               if (_message != null) ...[
                 PageSectionCard(
                   child: Text(
@@ -164,6 +173,67 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                 ),
                 const SizedBox(height: 8),
               ],
+              PageSectionCard(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _loading
+                          ? null
+                          : () async {
+                              await _saveSettings();
+                              if (mounted) {
+                                setState(
+                                  () => _message = l10n.reportSettingsSaved,
+                                );
+                              }
+                            },
+                      icon: const Icon(Icons.save_rounded),
+                      label: Text(l10n.save),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: _loading
+                          ? null
+                          : () async {
+                              setState(() {
+                                _loading = true;
+                                _message = null;
+                              });
+
+                              await _saveSettings();
+
+                              final result = await _reportService.deliverReport(
+                                date: DateTime.now(),
+                                smtpConfig: _getSmtpConfig(),
+                                sendEmail: _sendEmail,
+                                backupToDrive: _backupDrive,
+                              );
+
+                              if (!mounted) return;
+                              setState(() {
+                                _loading = false;
+                                _message = result.success
+                                    ? l10n.reportTestSuccess(
+                                        result.emailSent,
+                                        result.driveBackedUp,
+                                      )
+                                    : '${l10n.error}: ${result.error}';
+                              });
+                            },
+                      icon: _loading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.play_arrow_rounded),
+                      label: Text(l10n.reportRunTest),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
               PageSectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,18 +250,24 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                     ),
                     TextFormField(
                       controller: _hostController,
-                      decoration: InputDecoration(labelText: l10n.reportSmtpHost),
+                      decoration: InputDecoration(
+                        labelText: l10n.reportSmtpHost,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _portController,
-                      decoration: InputDecoration(labelText: l10n.reportSmtpPort),
+                      decoration: InputDecoration(
+                        labelText: l10n.reportSmtpPort,
+                      ),
                       keyboardType: TextInputType.number,
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _usernameController,
-                      decoration: InputDecoration(labelText: l10n.reportSmtpUser),
+                      decoration: InputDecoration(
+                        labelText: l10n.reportSmtpUser,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
@@ -202,7 +278,9 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _recipientController,
-                      decoration: InputDecoration(labelText: l10n.reportRecipient),
+                      decoration: InputDecoration(
+                        labelText: l10n.reportRecipient,
+                      ),
                     ),
                     SwitchListTile(
                       title: Text(l10n.reportTls),
@@ -284,59 +362,6 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  FilledButton(
-                    onPressed: _loading
-                        ? null
-                        : () async {
-                            await _saveSettings();
-                            if (mounted) {
-                              setState(() => _message = l10n.reportSettingsSaved);
-                            }
-                          },
-                    child: Text(l10n.save),
-                  ),
-                  const SizedBox(width: 12),
-                  FilledButton.tonal(
-                    onPressed: _loading
-                        ? null
-                        : () async {
-                            setState(() {
-                              _loading = true;
-                              _message = null;
-                            });
-
-                            await _saveSettings();
-
-                            final result = await _reportService.deliverReport(
-                              date: DateTime.now(),
-                              smtpConfig: _getSmtpConfig(),
-                              sendEmail: _sendEmail,
-                              backupToDrive: _backupDrive,
-                            );
-
-                            if (!mounted) return;
-                            setState(() {
-                              _loading = false;
-                              _message = result.success
-                                  ? l10n.reportTestSuccess(
-                                      result.emailSent,
-                                      result.driveBackedUp,
-                                    )
-                                  : '${l10n.error}: ${result.error}';
-                            });
-                          },
-                    child: _loading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.reportRunTest),
-                  ),
-                ],
-              ),
             ],
           ),
         ),

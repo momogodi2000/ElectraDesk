@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/config/app_data_path_service.dart';
+import 'package:electradesk/core/network/lan_client_service.dart';
 import 'package:electradesk/features/auth/data/services/security_service.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
 import 'package:electradesk/features/pos/services/invoice_ticket_service.dart';
@@ -69,6 +70,43 @@ class _SetupPageState extends ConsumerState<SetupPage> {
   String _defaultTicketFormat = 'thermal';
   String? _thermalPrinterName;
   String? _a4PrinterName;
+  String? _lanDiagnosticMessage;
+  bool _diagnosingLan = false;
+
+  final _invoicePrefixController = TextEditingController(text: 'FAC');
+  final _invoiceStartNumberController = TextEditingController(text: '1');
+  final _taxRateController = TextEditingController(text: '19.25');
+  final _backupScheduleController = TextEditingController(text: '02:00');
+  final _openingHourController = TextEditingController(text: '08:00');
+  final _closingHourController = TextEditingController(text: '20:00');
+  String _timezone = 'Africa/Lagos';
+
+  final Map<String, Map<String, bool>> _rolePolicies = {
+    'ADMIN': {
+      'manageUsers': true,
+      'manageProducts': true,
+      'manageStock': true,
+      'manageSales': true,
+      'viewAccounting': true,
+      'manageSettings': true,
+    },
+    'CAISSIER': {
+      'manageUsers': false,
+      'manageProducts': false,
+      'manageStock': false,
+      'manageSales': true,
+      'viewAccounting': false,
+      'manageSettings': false,
+    },
+    'USER': {
+      'manageUsers': false,
+      'manageProducts': false,
+      'manageStock': false,
+      'manageSales': false,
+      'viewAccounting': false,
+      'manageSettings': false,
+    },
+  };
 
   static const _totalSteps = 3;
 
@@ -76,6 +114,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
   void initState() {
     super.initState();
     _loadPrinters();
+    _loadExistingSetupConfig();
   }
 
   @override
@@ -101,6 +140,12 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     _masterPortController.dispose();
     _sharedTokenController.dispose();
     _deviceNameController.dispose();
+    _invoicePrefixController.dispose();
+    _invoiceStartNumberController.dispose();
+    _taxRateController.dispose();
+    _backupScheduleController.dispose();
+    _openingHourController.dispose();
+    _closingHourController.dispose();
     super.dispose();
   }
 
@@ -138,6 +183,136 @@ class _SetupPageState extends ConsumerState<SetupPage> {
       setState(() => _detectedPrinters = []);
     } finally {
       if (mounted) setState(() => _loadingPrinters = false);
+    }
+  }
+
+  Future<void> _loadExistingSetupConfig() async {
+    final db = getIt<AppDatabase>();
+    final settings = await db.select(db.settings).get();
+    final profile = await (db.select(db.businessProfiles)..where((p) => p.id.equals(1)))
+        .getSingleOrNull();
+
+    final map = <String, String>{for (final s in settings) s.key: s.value};
+
+    if (profile != null) {
+      _shopNameController.text = profile.shopName;
+      _shopAddressController.text = profile.address;
+      _shopPhoneController.text = profile.phone;
+      _shopEmailController.text = profile.email ?? '';
+      _shopNiuController.text = profile.taxNumber ?? '';
+      _shopRccmController.text = profile.businessRegistrationNumber ?? '';
+      _shopVatController.text = profile.vatNumber ?? '';
+      _countryCode = profile.country;
+    }
+
+    _networkMode = map['network_mode']?.isNotEmpty == true ? map['network_mode']! : _networkMode;
+    _masterIpController.text = map['master_ip'] ?? '';
+    _masterPortController.text = map['master_port']?.isNotEmpty == true ? map['master_port']! : '8787';
+    _sharedTokenController.text = map['shared_token'] ?? '';
+    _deviceNameController.text = map['device_name'] ?? '';
+
+    _defaultTicketFormat = map['default_ticket_format']?.isNotEmpty == true
+        ? map['default_ticket_format']!
+        : _defaultTicketFormat;
+    _thermalPrinterName = map['thermal_printer_name']?.isEmpty == true
+        ? null
+        : map['thermal_printer_name'];
+    _a4PrinterName = map['a4_printer_name']?.isEmpty == true
+        ? null
+        : map['a4_printer_name'];
+
+    _invoicePrefixController.text =
+        map['invoice_prefix']?.isNotEmpty == true ? map['invoice_prefix']! : 'FAC';
+    _invoiceStartNumberController.text = map['invoice_start_number']?.isNotEmpty == true
+        ? map['invoice_start_number']!
+        : '1';
+    _taxRateController.text = map['tax_rate_pct']?.isNotEmpty == true
+        ? map['tax_rate_pct']!
+        : '19.25';
+    _backupScheduleController.text = map['backup_schedule_time']?.isNotEmpty == true
+        ? map['backup_schedule_time']!
+        : '02:00';
+    _openingHourController.text =
+        map['opening_hour']?.isNotEmpty == true ? map['opening_hour']! : '08:00';
+    _closingHourController.text =
+        map['closing_hour']?.isNotEmpty == true ? map['closing_hour']! : '20:00';
+    _timezone = map['store_timezone']?.isNotEmpty == true ? map['store_timezone']! : 'Africa/Lagos';
+
+    _decodeRolePolicy('ADMIN', map['role_policy_admin']);
+    _decodeRolePolicy('CAISSIER', map['role_policy_caissier']);
+    _decodeRolePolicy('USER', map['role_policy_user']);
+
+    if (mounted) setState(() {});
+  }
+
+  void _decodeRolePolicy(String role, String? raw) {
+    if (raw == null || raw.trim().isEmpty) return;
+    final target = _rolePolicies[role];
+    if (target == null) return;
+    for (final part in raw.split(';')) {
+      if (!part.contains(':')) continue;
+      final pieces = part.split(':');
+      if (pieces.length != 2) continue;
+      final key = pieces[0];
+      final value = pieces[1] == '1';
+      if (target.containsKey(key)) {
+        target[key] = value;
+      }
+    }
+  }
+
+  String _encodeRolePolicy(String role) {
+    final policy = _rolePolicies[role];
+    if (policy == null) return '';
+    final entries = <String>[];
+    policy.forEach((k, v) {
+      entries.add('$k:${v ? 1 : 0}');
+    });
+    return entries.join(';');
+  }
+
+  Future<void> _runLanDiagnostics() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_networkMode != 'CLIENT') {
+      setState(() => _lanDiagnosticMessage = l10n.setupLanDiagnosticMasterBypass);
+      return;
+    }
+    final ip = _masterIpController.text.trim();
+    final token = _sharedTokenController.text.trim();
+    final port = int.tryParse(_masterPortController.text.trim()) ?? 8787;
+    if (ip.isEmpty || token.isEmpty) {
+      setState(() => _lanDiagnosticMessage = l10n.masterIpRequired);
+      return;
+    }
+
+    setState(() {
+      _diagnosingLan = true;
+      _lanDiagnosticMessage = null;
+    });
+    try {
+      final client = LanClientService(
+        masterIp: ip,
+        masterPort: port,
+        sharedToken: token,
+        role: 'ADMIN',
+      );
+      final reachable = await client.ping();
+      final validToken = reachable ? await client.validateToken() : false;
+      client.dispose();
+      if (!mounted) return;
+      if (!reachable) {
+        setState(() => _lanDiagnosticMessage = l10n.setupLanDiagnosticUnreachable);
+      } else if (!validToken) {
+        setState(() => _lanDiagnosticMessage = l10n.setupLanDiagnosticTokenInvalid);
+      } else {
+        setState(() => _lanDiagnosticMessage = l10n.setupLanDiagnosticSuccess);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _lanDiagnosticMessage = '${l10n.error}: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _diagnosingLan = false);
     }
   }
 
@@ -399,6 +574,66 @@ class _SetupPageState extends ConsumerState<SetupPage> {
         SettingsCompanion.insert(
           key: 'a4_printer_name',
           value: _a4PrinterName ?? '',
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'invoice_prefix',
+          value: _invoicePrefixController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'invoice_start_number',
+          value: _invoiceStartNumberController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'tax_rate_pct',
+          value: _taxRateController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'backup_schedule_time',
+          value: _backupScheduleController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'opening_hour',
+          value: _openingHourController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'closing_hour',
+          value: _closingHourController.text.trim(),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'store_timezone',
+          value: _timezone,
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'role_policy_admin',
+          value: _encodeRolePolicy('ADMIN'),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'role_policy_caissier',
+          value: _encodeRolePolicy('CAISSIER'),
+        ),
+      );
+      await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: 'role_policy_user',
+          value: _encodeRolePolicy('USER'),
         ),
       );
 
@@ -943,6 +1178,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           const SizedBox(height: 20),
           _buildPrintingSection(l10n, theme, colorScheme),
           const SizedBox(height: 20),
+          _buildAdvancedBusinessSection(l10n, theme, colorScheme),
+          const SizedBox(height: 20),
           _buildLogoPicker(l10n, colorScheme),
         ],
       ),
@@ -1138,6 +1375,185 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     );
   }
 
+  Widget _buildAdvancedBusinessSection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme colorScheme,
+  ) {
+    final zones = [
+      'Africa/Lagos',
+      'Africa/Douala',
+      'Europe/Paris',
+      'UTC',
+    ];
+
+    return _buildSectionCard(
+      colorScheme,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.tune_rounded, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              Text(
+                l10n.setupBusinessAdvancedTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          AppTextField(
+            controller: _invoicePrefixController,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.confirmation_number_rounded,
+            ).copyWith(labelText: l10n.setupInvoicePrefix),
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _invoiceStartNumberController,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.pin_rounded,
+            ).copyWith(labelText: l10n.setupInvoiceStartNumber),
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _taxRateController,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.percent_rounded,
+            ).copyWith(labelText: l10n.setupTaxRate),
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _backupScheduleController,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.backup_rounded,
+            ).copyWith(labelText: l10n.setupBackupSchedule),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: _openingHourController,
+                  decoration: _inputDecoration(
+                    colorScheme,
+                    icon: Icons.schedule_rounded,
+                  ).copyWith(labelText: l10n.setupOpeningHour),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppTextField(
+                  controller: _closingHourController,
+                  decoration: _inputDecoration(
+                    colorScheme,
+                    icon: Icons.schedule_rounded,
+                  ).copyWith(labelText: l10n.setupClosingHour),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _timezone,
+            decoration: _inputDecoration(
+              colorScheme,
+              icon: Icons.public_rounded,
+            ).copyWith(labelText: l10n.setupTimezone),
+            items: zones
+                .map(
+                  (z) => DropdownMenuItem<String>(
+                    value: z,
+                    child: Text(z),
+                  ),
+                )
+                .toList(),
+            onChanged: (v) => setState(() => _timezone = v ?? 'Africa/Lagos'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRolePolicySection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme colorScheme,
+  ) {
+    final roles = _rolePolicies.keys.toList();
+    return _buildSectionCard(
+      colorScheme,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.admin_panel_settings_rounded, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              Text(
+                l10n.setupRolePolicyTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.setupRolePolicySubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...roles.map((role) {
+            final policy = _rolePolicies[role]!;
+            return ExpansionTile(
+              title: Text(role),
+              children: policy.keys.map((permissionKey) {
+                return SwitchListTile(
+                  title: Text(_permissionLabel(permissionKey, l10n)),
+                  value: policy[permissionKey] ?? false,
+                  onChanged: (v) => setState(() => policy[permissionKey] = v),
+                );
+              }).toList(),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  String _permissionLabel(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'manageUsers':
+        return l10n.setupPolicyManageUsers;
+      case 'manageProducts':
+        return l10n.setupPolicyManageProducts;
+      case 'manageStock':
+        return l10n.setupPolicyManageStock;
+      case 'manageSales':
+        return l10n.setupPolicyManageSales;
+      case 'viewAccounting':
+        return l10n.setupPolicyViewAccounting;
+      case 'manageSettings':
+        return l10n.setupPolicyManageSettings;
+      default:
+        return key;
+    }
+  }
+
   Widget _buildSecurityQuestionField(
     AppLocalizations l10n,
     ColorScheme colorScheme,
@@ -1330,6 +1746,30 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             hintText: Platform.localHostname,
           ),
         ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            FilledButton.tonalIcon(
+              onPressed: _diagnosingLan ? null : _runLanDiagnostics,
+              icon: _diagnosingLan
+                  ? const SizedBox(
+                      height: 16,
+                      width: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.network_check_rounded),
+              label: Text(l10n.setupLanDiagnostics),
+            ),
+            const SizedBox(width: 12),
+            if (_lanDiagnosticMessage != null)
+              Expanded(
+                child: Text(
+                  _lanDiagnosticMessage!,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -1501,6 +1941,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           _buildSecurityQuestionsSection(l10n, theme, colorScheme),
           const SizedBox(height: 20),
           _buildNetworkingSection(l10n, theme, colorScheme),
+          const SizedBox(height: 20),
+          _buildRolePolicySection(l10n, theme, colorScheme),
         ],
       ),
     );

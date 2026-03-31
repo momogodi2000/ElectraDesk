@@ -172,6 +172,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search...';
 
   @override
+  String get filter => 'Filter';
+
+  @override
+  String get sales => 'Sales';
+
+  @override
   String get modify => 'Modify';
 
   @override
@@ -873,6 +879,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupNoPrinterSelected => 'No printer selected';
+
+  @override
+  String get setupLanDiagnostics => 'Run LAN diagnostics';
+
+  @override
+  String get setupLanDiagnosticMasterBypass =>
+      'MASTER mode selected: diagnostics not required.';
+
+  @override
+  String get setupLanDiagnosticUnreachable =>
+      'MASTER unreachable. Check IP/port/network.';
+
+  @override
+  String get setupLanDiagnosticTokenInvalid =>
+      'MASTER reachable but token/role validation failed.';
+
+  @override
+  String get setupLanDiagnosticSuccess =>
+      'Connection to MASTER is healthy and authenticated.';
+
+  @override
+  String get setupBusinessAdvancedTitle => 'Business advanced settings';
+
+  @override
+  String get setupInvoicePrefix => 'Invoice prefix';
+
+  @override
+  String get setupInvoiceStartNumber => 'First invoice number';
+
+  @override
+  String get setupTaxRate => 'Default tax rate (%)';
+
+  @override
+  String get setupBackupSchedule => 'Backup schedule (HH:mm)';
+
+  @override
+  String get setupOpeningHour => 'Opening hour (HH:mm)';
+
+  @override
+  String get setupClosingHour => 'Closing hour (HH:mm)';
+
+  @override
+  String get setupTimezone => 'Store timezone';
+
+  @override
+  String get setupRolePolicyTitle => 'Role policy matrix';
+
+  @override
+  String get setupRolePolicySubtitle =>
+      'Define what each role is allowed to do.';
+
+  @override
+  String get setupPolicyManageUsers => 'Manage users';
+
+  @override
+  String get setupPolicyManageProducts => 'Manage products';
+
+  @override
+  String get setupPolicyManageStock => 'Manage stock';
+
+  @override
+  String get setupPolicyManageSales => 'Create and validate sales';
+
+  @override
+  String get setupPolicyViewAccounting => 'View accounting';
+
+  @override
+  String get setupPolicyManageSettings => 'Manage settings';
 
   @override
   String get userGuideTitle => 'User Guide';

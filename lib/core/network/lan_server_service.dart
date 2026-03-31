@@ -30,6 +30,11 @@ class LanServerService {
     final router = Router()
       ..get('/api/v1/health', _healthHandler)
       ..post('/api/v1/auth/validate', _validateHandler)
+      ..post('/api/v1/auth/login', _loginHandler)
+      ..get('/api/v1/auth/user/<id>', _getUserByIdHandler)
+      ..get('/api/v1/auth/security-questions', _getSecurityQuestionsHandler)
+      ..post('/api/v1/auth/reset-with-questions', _resetWithQuestionsHandler)
+      ..post('/api/v1/auth/reset-with-code', _resetWithCodeHandler)
       ..get('/api/v1/settings/<key>', _getSettingHandler)
       ..get('/api/v1/clients', _listClients)
       ..get('/api/v1/categories', _listCategories)
@@ -63,13 +68,20 @@ class LanServerService {
       ..get('/api/v1/purchase-orders/<id>/items', _listPurchaseOrderItems)
       ..post('/api/v1/purchase-orders/<id>/items', _createPurchaseOrderItem)
       ..put('/api/v1/purchase-order-items/<id>', _updatePurchaseOrderItem)
+      ..get('/api/v1/sales', _listSales)
       ..get('/api/v1/stock/products', _stockProducts)
       ..get('/api/v1/stock/movements', _stockMovements)
       ..post('/api/v1/stock/add-entry', _stockAddEntry)
-      ..post('/api/v1/stock/inventory', _stockInventory);
+      ..post('/api/v1/stock/inventory', _stockInventory)
+      ..get('/api/v1/dashboard/today-sales', _todaySales)
+      ..get('/api/v1/dashboard/today-sales-count', _todaySalesCount)
+      ..get('/api/v1/dashboard/low-stock-count', _lowStockCount)
+      ..get('/api/v1/dashboard/open-cash-balance', _openCashBalance)
+      ..get('/api/v1/dashboard/has-open-cash-session', _hasOpenCashSession);
 
-    final handler =
-        const Pipeline().addMiddleware(logRequests()).addHandler(router.call);
+    final handler = const Pipeline()
+        .addMiddleware(logRequests())
+        .addHandler(router.call);
     _server = await shelf_io.serve(handler, bindHost, bindPort);
   }
 
@@ -94,14 +106,179 @@ class LanServerService {
   Response _validateHandler(Request request) {
     final authError = _ensureToken(request);
     if (authError != null) return authError;
-    return _json({'ok': true, 'timestamp': DateTime.now().toUtc().toIso8601String()});
+    return _json({
+      'ok': true,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+  Future<Response> _loginHandler(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final body = await _body(request);
+    final login = body['login']?.toString() ?? '';
+    final passwordHash = body['password_hash']?.toString() ?? '';
+    if (login.isEmpty || passwordHash.isEmpty) {
+      return _error(
+        'validation_error',
+        'login and password_hash are required',
+        400,
+      );
+    }
+
+    final users = await (_db.select(
+      _db.users,
+    )..where((u) => u.login.equals(login))).get();
+    User? user;
+    for (final candidate in users) {
+      if (candidate.passwordHash == passwordHash) {
+        user = candidate;
+        break;
+      }
+    }
+    if (user == null) {
+      return _error('unauthorized', 'Invalid credentials', 401);
+    }
+
+    final userId = user.id;
+    await (_db.update(_db.users)..where((u) => u.id.equals(userId))).write(
+      UsersCompanion(lastLogin: Value(DateTime.now())),
+    );
+    final refreshedUser = await (_db.select(
+      _db.users,
+    )..where((u) => u.id.equals(userId))).getSingle();
+    return _json({'user': _sanitizeUser(refreshedUser)});
+  }
+
+  Future<Response> _getUserByIdHandler(Request request, String id) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final user = await (_db.select(
+      _db.users,
+    )..where((u) => u.id.equals(int.parse(id)))).getSingleOrNull();
+    if (user == null) return _error('not_found', 'User not found', 404);
+    return _json({'user': _sanitizeUser(user)});
+  }
+
+  Future<Response> _getSecurityQuestionsHandler(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final login = request.url.queryParameters['login']?.trim() ?? '';
+    if (login.isEmpty) {
+      return _error('validation_error', 'login query param is required', 400);
+    }
+    final user = await (_db.select(
+      _db.users,
+    )..where((u) => u.login.equals(login))).getSingleOrNull();
+    if (user == null) return _error('not_found', 'User not found', 404);
+    final questions =
+        await (_db.select(_db.securityQuestions)
+              ..where((q) => q.userId.equals(user.id))
+              ..orderBy([(q) => OrderingTerm.asc(q.id)]))
+            .get();
+    return _json({
+      'items': questions
+          .map((q) => {'id': q.id, 'userId': q.userId, 'question': q.question})
+          .toList(),
+    });
+  }
+
+  Future<Response> _resetWithQuestionsHandler(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final body = await _body(request);
+    final login = body['login']?.toString() ?? '';
+    final newPasswordHash = body['new_password_hash']?.toString() ?? '';
+    final answerValues = body['hashed_answers'];
+    final hashedAnswers = answerValues is List
+        ? answerValues.map((e) => e.toString()).toList()
+        : <String>[];
+
+    if (login.isEmpty || newPasswordHash.isEmpty || hashedAnswers.length < 3) {
+      return _error(
+        'validation_error',
+        'login, new_password_hash and 3 hashed_answers are required',
+        400,
+      );
+    }
+
+    final user = await (_db.select(
+      _db.users,
+    )..where((u) => u.login.equals(login))).getSingleOrNull();
+    if (user == null) return _error('not_found', 'User not found', 404);
+    final storedQuestions =
+        await (_db.select(_db.securityQuestions)
+              ..where((q) => q.userId.equals(user.id))
+              ..orderBy([(q) => OrderingTerm.asc(q.id)]))
+            .get();
+    if (storedQuestions.length < 3) {
+      return _error(
+        'validation_error',
+        'Security questions not configured',
+        400,
+      );
+    }
+
+    var correct = 0;
+    for (var i = 0; i < 3; i++) {
+      if (storedQuestions[i].answer == hashedAnswers[i]) {
+        correct++;
+      }
+    }
+    if (correct < 2) {
+      return _error(
+        'forbidden',
+        'At least 2 correct answers are required',
+        403,
+      );
+    }
+
+    await (_db.update(_db.users)..where((u) => u.id.equals(user.id))).write(
+      UsersCompanion(passwordHash: Value(newPasswordHash)),
+    );
+    return _json({'ok': true});
+  }
+
+  Future<Response> _resetWithCodeHandler(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final body = await _body(request);
+    final login = body['login']?.toString() ?? '';
+    final resetCode = body['reset_code']?.toString() ?? '';
+    final newPasswordHash = body['new_password_hash']?.toString() ?? '';
+    if (login.isEmpty || resetCode.isEmpty || newPasswordHash.isEmpty) {
+      return _error(
+        'validation_error',
+        'login, reset_code and new_password_hash are required',
+        400,
+      );
+    }
+
+    final codeRow = await (_db.select(
+      _db.settings,
+    )..where((s) => s.key.equals('password_reset_code'))).getSingleOrNull();
+    final storedCode = codeRow?.value;
+    if (storedCode == null ||
+        storedCode.trim().toLowerCase() != resetCode.trim().toLowerCase()) {
+      return _error('forbidden', 'Invalid reset code', 403);
+    }
+
+    final user = await (_db.select(
+      _db.users,
+    )..where((u) => u.login.equals(login))).getSingleOrNull();
+    if (user == null) return _error('not_found', 'User not found', 404);
+    await (_db.update(_db.users)..where((u) => u.id.equals(user.id))).write(
+      UsersCompanion(passwordHash: Value(newPasswordHash)),
+    );
+    return _json({'ok': true});
   }
 
   Future<Response> _getSettingHandler(Request request, String key) async {
     final authError = _ensureToken(request);
     if (authError != null) return authError;
-    final row = await (_db.select(_db.settings)..where((s) => s.key.equals(key)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.settings,
+    )..where((s) => s.key.equals(key))).getSingleOrNull();
     if (row == null) return _error('not_found', 'Setting key not found', 404);
     return _json({'key': row.key, 'value': row.value});
   }
@@ -124,7 +301,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.clients).insert(
+    final id = await _db
+        .into(_db.clients)
+        .insert(
           ClientsCompanion.insert(
             name: body['name']?.toString() ?? '',
             phone: Value(body['phone']?.toString()),
@@ -143,7 +322,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.clients).replace(
+    final ok = await _db
+        .update(_db.clients)
+        .replace(
           Client(
             id: int.parse(id),
             name: body['name']?.toString() ?? '',
@@ -162,7 +343,9 @@ class LanServerService {
   Future<Response> _deleteClient(Request request, String id) async {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
-    final count = await (_db.delete(_db.clients)..where((c) => c.id.equals(int.parse(id)))).go();
+    final count = await (_db.delete(
+      _db.clients,
+    )..where((c) => c.id.equals(int.parse(id)))).go();
     return _json({'deleted': count});
   }
 
@@ -177,7 +360,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.suppliers).insert(
+    final id = await _db
+        .into(_db.suppliers)
+        .insert(
           SuppliersCompanion.insert(
             name: body['name']?.toString() ?? '',
             phone: Value(body['phone']?.toString()),
@@ -195,7 +380,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.suppliers).replace(
+    final ok = await _db
+        .update(_db.suppliers)
+        .replace(
           Supplier(
             id: int.parse(id),
             name: body['name']?.toString() ?? '',
@@ -213,7 +400,9 @@ class LanServerService {
   Future<Response> _deleteSupplier(Request request, String id) async {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
-    final count = await (_db.delete(_db.suppliers)..where((c) => c.id.equals(int.parse(id)))).go();
+    final count = await (_db.delete(
+      _db.suppliers,
+    )..where((c) => c.id.equals(int.parse(id)))).go();
     return _json({'deleted': count});
   }
 
@@ -228,7 +417,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.products).insert(
+    final id = await _db
+        .into(_db.products)
+        .insert(
           ProductsCompanion.insert(
             ref: body['ref']?.toString() ?? '',
             designation: body['designation']?.toString() ?? '',
@@ -258,7 +449,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.products).replace(
+    final ok = await _db
+        .update(_db.products)
+        .replace(
           Product(
             id: int.parse(id),
             ref: body['ref']?.toString() ?? '',
@@ -288,7 +481,9 @@ class LanServerService {
   Future<Response> _deleteProduct(Request request, String id) async {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
-    final count = await (_db.delete(_db.products)..where((c) => c.id.equals(int.parse(id)))).go();
+    final count = await (_db.delete(
+      _db.products,
+    )..where((c) => c.id.equals(int.parse(id)))).go();
     return _json({'deleted': count});
   }
 
@@ -303,7 +498,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.expenses).insert(
+    final id = await _db
+        .into(_db.expenses)
+        .insert(
           ExpensesCompanion.insert(
             category: body['category']?.toString() ?? '',
             amount: (body['amount'] as num?)?.toDouble() ?? 0,
@@ -320,7 +517,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.expenses).replace(
+    final ok = await _db
+        .update(_db.expenses)
+        .replace(
           Expense(
             id: int.parse(id),
             category: body['category']?.toString() ?? '',
@@ -337,7 +536,9 @@ class LanServerService {
   Future<Response> _deleteExpense(Request request, String id) async {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
-    final count = await (_db.delete(_db.expenses)..where((c) => c.id.equals(int.parse(id)))).go();
+    final count = await (_db.delete(
+      _db.expenses,
+    )..where((c) => c.id.equals(int.parse(id)))).go();
     return _json({'deleted': count});
   }
 
@@ -352,14 +553,17 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.promotions).insert(
+    final id = await _db
+        .into(_db.promotions)
+        .insert(
           PromotionsCompanion.insert(
             code: body['code']?.toString() ?? '',
             type: body['type']?.toString() ?? 'pct',
             value: (body['value'] as num?)?.toDouble() ?? 0,
             startDate: _readDate(body['startDate']) ?? DateTime.now(),
             endDate:
-                _readDate(body['endDate']) ?? DateTime.now().add(const Duration(days: 1)),
+                _readDate(body['endDate']) ??
+                DateTime.now().add(const Duration(days: 1)),
             createdAt: _readDate(body['createdAt']) ?? DateTime.now(),
             active: Value((body['active'] as num?)?.toInt() ?? 1),
           ),
@@ -371,7 +575,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.promotions).replace(
+    final ok = await _db
+        .update(_db.promotions)
+        .replace(
           Promotion(
             id: int.parse(id),
             code: body['code']?.toString() ?? '',
@@ -379,7 +585,8 @@ class LanServerService {
             value: (body['value'] as num?)?.toDouble() ?? 0,
             startDate: _readDate(body['startDate']) ?? DateTime.now(),
             endDate:
-                _readDate(body['endDate']) ?? DateTime.now().add(const Duration(days: 1)),
+                _readDate(body['endDate']) ??
+                DateTime.now().add(const Duration(days: 1)),
             active: (body['active'] as num?)?.toInt() ?? 1,
             createdAt: _readDate(body['createdAt']) ?? DateTime.now(),
           ),
@@ -390,8 +597,9 @@ class LanServerService {
   Future<Response> _deletePromotion(Request request, String id) async {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
-    final count =
-        await (_db.delete(_db.promotions)..where((c) => c.id.equals(int.parse(id)))).go();
+    final count = await (_db.delete(
+      _db.promotions,
+    )..where((c) => c.id.equals(int.parse(id)))).go();
     return _json({'deleted': count});
   }
 
@@ -406,7 +614,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.warehouses).insert(
+    final id = await _db
+        .into(_db.warehouses)
+        .insert(
           WarehousesCompanion.insert(
             name: body['name']?.toString() ?? '',
             address: Value(body['address']?.toString()),
@@ -420,7 +630,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.warehouses).replace(
+    final ok = await _db
+        .update(_db.warehouses)
+        .replace(
           Warehouse(
             id: int.parse(id),
             name: body['name']?.toString() ?? '',
@@ -434,8 +646,9 @@ class LanServerService {
   Future<Response> _deleteWarehouse(Request request, String id) async {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
-    final count =
-        await (_db.delete(_db.warehouses)..where((c) => c.id.equals(int.parse(id)))).go();
+    final count = await (_db.delete(
+      _db.warehouses,
+    )..where((c) => c.id.equals(int.parse(id)))).go();
     return _json({'deleted': count});
   }
 
@@ -450,7 +663,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final id = await _db.into(_db.purchaseOrders).insert(
+    final id = await _db
+        .into(_db.purchaseOrders)
+        .insert(
           PurchaseOrdersCompanion.insert(
             supplierId: (body['supplierId'] as num?)?.toInt() ?? 0,
             status: body['status']?.toString() ?? 'draft',
@@ -466,7 +681,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.purchaseOrders).replace(
+    final ok = await _db
+        .update(_db.purchaseOrders)
+        .replace(
           PurchaseOrder(
             id: int.parse(id),
             supplierId: (body['supplierId'] as num?)?.toInt() ?? 0,
@@ -483,18 +700,21 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final orderId = int.parse(id);
-    await (_db.delete(_db.purchaseOrderItems)..where((i) => i.orderId.equals(orderId))).go();
-    final count =
-        await (_db.delete(_db.purchaseOrders)..where((o) => o.id.equals(orderId))).go();
+    await (_db.delete(
+      _db.purchaseOrderItems,
+    )..where((i) => i.orderId.equals(orderId))).go();
+    final count = await (_db.delete(
+      _db.purchaseOrders,
+    )..where((o) => o.id.equals(orderId))).go();
     return _json({'deleted': count});
   }
 
   Future<Response> _listPurchaseOrderItems(Request request, String id) async {
     final authError = _ensureToken(request);
     if (authError != null) return authError;
-    final rows = await (_db.select(_db.purchaseOrderItems)
-          ..where((i) => i.orderId.equals(int.parse(id))))
-        .get();
+    final rows = await (_db.select(
+      _db.purchaseOrderItems,
+    )..where((i) => i.orderId.equals(int.parse(id)))).get();
     return _json({'items': rows.map((e) => e.toJson()).toList()});
   }
 
@@ -502,7 +722,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final itemId = await _db.into(_db.purchaseOrderItems).insert(
+    final itemId = await _db
+        .into(_db.purchaseOrderItems)
+        .insert(
           PurchaseOrderItemsCompanion.insert(
             orderId: int.parse(id),
             productId: (body['productId'] as num?)?.toInt() ?? 0,
@@ -518,7 +740,9 @@ class LanServerService {
     final guard = _ensureAdminWrite(request);
     if (guard != null) return guard;
     final body = await _body(request);
-    final ok = await _db.update(_db.purchaseOrderItems).replace(
+    final ok = await _db
+        .update(_db.purchaseOrderItems)
+        .replace(
           PurchaseOrderItem(
             id: int.parse(id),
             orderId: (body['orderId'] as num?)?.toInt() ?? 0,
@@ -531,6 +755,22 @@ class LanServerService {
     return _json({'updated': ok});
   }
 
+  Future<Response> _listSales(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final start = _readDate(request.url.queryParameters['start']);
+    final end = _readDate(request.url.queryParameters['end']);
+    final rows = await (_db.select(
+      _db.sales,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+    final filtered = rows.where((sale) {
+      final afterStart = start == null || !sale.createdAt.isBefore(start);
+      final beforeEnd = end == null || !sale.createdAt.isAfter(end);
+      return afterStart && beforeEnd;
+    }).toList();
+    return _json({'items': filtered.map((e) => e.toJson()).toList()});
+  }
+
   Future<Response> _stockProducts(Request request) async {
     final authError = _ensureToken(request);
     if (authError != null) return authError;
@@ -541,8 +781,11 @@ class LanServerService {
   Future<Response> _stockMovements(Request request) async {
     final authError = _ensureToken(request);
     if (authError != null) return authError;
-    final limit = int.tryParse(request.url.queryParameters['limit'] ?? '500') ?? 500;
-    final productId = int.tryParse(request.url.queryParameters['productId'] ?? '');
+    final limit =
+        int.tryParse(request.url.queryParameters['limit'] ?? '500') ?? 500;
+    final productId = int.tryParse(
+      request.url.queryParameters['productId'] ?? '',
+    );
     var q = _db.select(_db.stockMovements)
       ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
       ..limit(limit);
@@ -561,11 +804,15 @@ class LanServerService {
     final qty = (body['qty'] as num).toInt();
     final reason = body['reason']?.toString() ?? '';
     final userId = (body['userId'] as num?)?.toInt() ?? 1;
-    final product = await (_db.select(_db.products)..where((p) => p.id.equals(productId))).getSingle();
+    final product = await (_db.select(
+      _db.products,
+    )..where((p) => p.id.equals(productId))).getSingle();
     final newQty = product.qtyStock + qty;
     await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
         .write(ProductsCompanion(qtyStock: Value(newQty)));
-    await _db.into(_db.stockMovements).insert(
+    await _db
+        .into(_db.stockMovements)
+        .insert(
           StockMovementsCompanion.insert(
             productId: productId,
             type: 'entree',
@@ -585,9 +832,13 @@ class LanServerService {
     final productId = (body['productId'] as num).toInt();
     final countedQty = (body['countedQty'] as num).toInt();
     final userId = (body['userId'] as num?)?.toInt() ?? 1;
-    final product = await (_db.select(_db.products)..where((p) => p.id.equals(productId))).getSingle();
+    final product = await (_db.select(
+      _db.products,
+    )..where((p) => p.id.equals(productId))).getSingle();
     final diff = countedQty - product.qtyStock;
-    await _db.into(_db.inventoryCounts).insert(
+    await _db
+        .into(_db.inventoryCounts)
+        .insert(
           InventoryCountsCompanion.insert(
             productId: productId,
             countedQty: countedQty,
@@ -600,7 +851,9 @@ class LanServerService {
     if (diff != 0) {
       await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
           .write(ProductsCompanion(qtyStock: Value(countedQty)));
-      await _db.into(_db.stockMovements).insert(
+      await _db
+          .into(_db.stockMovements)
+          .insert(
             StockMovementsCompanion.insert(
               productId: productId,
               type: diff > 0 ? 'entree' : 'sortie',
@@ -614,6 +867,72 @@ class LanServerService {
     return _json({'ok': true});
   }
 
+  Future<Response> _todaySales(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final end = start.add(const Duration(days: 1));
+    final rows = await _db.select(_db.sales).get();
+    final todayRows = rows
+        .where((s) => !s.createdAt.isBefore(start) && s.createdAt.isBefore(end))
+        .toList();
+    final total = todayRows.fold<double>(0, (sum, s) => sum + s.totalTtc);
+    return _json({'value': total});
+  }
+
+  Future<Response> _todaySalesCount(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final end = start.add(const Duration(days: 1));
+    final rows = await _db.select(_db.sales).get();
+    final count = rows
+        .where((s) => !s.createdAt.isBefore(start) && s.createdAt.isBefore(end))
+        .length;
+    return _json({'value': count});
+  }
+
+  Future<Response> _lowStockCount(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final products = await _db.select(_db.products).get();
+    final count = products.where((p) => p.qtyStock <= p.thresholdAlert).length;
+    return _json({'value': count});
+  }
+
+  Future<Response> _openCashBalance(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final sessions = await (_db.select(
+      _db.cashSessions,
+    )..where((s) => s.status.equals('open'))).get();
+    if (sessions.isEmpty) return _json({'value': 0});
+    final session = sessions.first;
+    final movements = await (_db.select(
+      _db.cashMovements,
+    )..where((m) => m.sessionId.equals(session.id))).get();
+    var balance = session.openingBalance;
+    for (final m in movements) {
+      if (m.type == 'in') {
+        balance += m.amount;
+      } else {
+        balance -= m.amount;
+      }
+    }
+    return _json({'value': balance});
+  }
+
+  Future<Response> _hasOpenCashSession(Request request) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final sessions = await (_db.select(
+      _db.cashSessions,
+    )..where((s) => s.status.equals('open'))).get();
+    return _json({'value': sessions.isNotEmpty});
+  }
+
   Response? _ensureToken(Request request) {
     final incoming = request.headers['x-electradesk-token'] ?? '';
     if (_sharedToken.isEmpty || incoming != _sharedToken) {
@@ -625,11 +944,22 @@ class LanServerService {
   Response? _ensureAdminWrite(Request request) {
     final tokenError = _ensureToken(request);
     if (tokenError != null) return tokenError;
-    final role = (request.headers['x-electradesk-role'] ?? 'ADMIN').toUpperCase();
+    final role = (request.headers['x-electradesk-role'] ?? 'ADMIN')
+        .toUpperCase();
     if (role != 'ADMIN') {
       return _error('forbidden', 'Insufficient privileges', 403);
     }
     return null;
+  }
+
+  Map<String, Object?> _sanitizeUser(User user) {
+    return {
+      'id': user.id,
+      'employeeId': user.employeeId,
+      'login': user.login,
+      'role': user.role,
+      'lastLogin': user.lastLogin?.toIso8601String(),
+    };
   }
 
   DateTime? _readDate(Object? value) {
@@ -647,14 +977,11 @@ class LanServerService {
   }
 
   Response _error(String code, String message, int statusCode) {
-    return _json(
-      {
-        'error': code,
-        'message': message,
-        'timestamp': DateTime.now().toUtc().toIso8601String(),
-      },
-      statusCode: statusCode,
-    );
+    return _json({
+      'error': code,
+      'message': message,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+    }, statusCode: statusCode);
   }
 
   Response _json(Map<String, Object?> payload, {int statusCode = 200}) {

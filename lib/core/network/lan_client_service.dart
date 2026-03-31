@@ -21,10 +21,10 @@ class LanClientService {
       Uri.http('$masterIp:$masterPort', path, query);
 
   Map<String, String> get _headers => {
-        'x-electradesk-token': sharedToken,
-        'x-electradesk-role': role,
-        'content-type': 'application/json',
-      };
+    'x-electradesk-token': sharedToken,
+    'x-electradesk-role': role,
+    'content-type': 'application/json',
+  };
 
   Future<bool> ping() async {
     try {
@@ -48,8 +48,14 @@ class LanClientService {
     }
   }
 
-  Future<Map<String, dynamic>?> getObject(String path) async {
-    final response = await _httpClient.get(_uri(path), headers: _headers);
+  Future<Map<String, dynamic>?> getObject(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    final response = await _httpClient.get(
+      _uri(path, query),
+      headers: _headers,
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) return null;
     final decoded = jsonDecode(response.body);
     return decoded is Map<String, dynamic> ? decoded : null;
@@ -59,7 +65,10 @@ class LanClientService {
     String path, {
     Map<String, String>? query,
   }) async {
-    final response = await _httpClient.get(_uri(path, query), headers: _headers);
+    final response = await _httpClient.get(
+      _uri(path, query),
+      headers: _headers,
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) return [];
     final decoded = jsonDecode(response.body);
     if (decoded is! Map<String, dynamic>) return [];
@@ -83,6 +92,20 @@ class LanClientService {
       return (decoded['id'] as num?)?.toInt();
     }
     return null;
+  }
+
+  Future<Map<String, dynamic>?> postJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _httpClient.post(
+      _uri(path),
+      headers: _headers,
+      body: jsonEncode(body),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) return null;
+    final decoded = jsonDecode(response.body);
+    return decoded is Map<String, dynamic> ? decoded : null;
   }
 
   Future<bool> putObject(String path, Map<String, dynamic> body) async {

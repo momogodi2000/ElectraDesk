@@ -32,7 +32,8 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     try {
       final path = await FilePicker.platform.saveFile(
         dialogTitle: l10n.backupExportDialogTitle,
-        fileName: 'electradesk_backup_${DateTime.now().millisecondsSinceEpoch}.db',
+        fileName:
+            'electradesk_backup_${DateTime.now().millisecondsSinceEpoch}.db',
         type: FileType.custom,
         allowedExtensions: ['db'],
       );
@@ -130,6 +131,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return AppScaffold(
       title: l10n.backup,
@@ -138,18 +140,39 @@ class _BackupPageState extends ConsumerState<BackupPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_message != null) ...[
+            PageSectionCard(
+              child: PageHeader(
+                title: l10n.backup,
+                subtitle: l10n.backupExportDescription,
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (_message != null)
               PageSectionCard(
-                child: Text(
-                  _message!,
-                  style: TextStyle(
-                    color: _isError ? Colors.red : Colors.green,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _isError
+                          ? Icons.error_outline_rounded
+                          : Icons.check_circle_outline,
+                      color: _isError ? colorScheme.error : colorScheme.primary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _message!,
+                        style: TextStyle(
+                          color: _isError
+                              ? colorScheme.error
+                              : colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-            ],
+            if (_message != null) const SizedBox(height: 8),
             PageSectionCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
