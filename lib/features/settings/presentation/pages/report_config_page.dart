@@ -6,6 +6,7 @@ import 'package:electradesk/features/reports/services/email_report_service.dart'
 import 'package:electradesk/features/reports/services/report_delivery_service.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 import 'package:electradesk/shared/widgets/page_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -248,39 +249,33 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                       value: _sendEmail,
                       onChanged: (v) => setState(() => _sendEmail = v),
                     ),
-                    TextFormField(
+                    AppTextField(
                       controller: _hostController,
-                      decoration: InputDecoration(
-                        labelText: l10n.reportSmtpHost,
-                      ),
+                      decoration: InputDecoration(labelText: l10n.reportSmtpHost),
                     ),
                     const SizedBox(height: 8),
-                    TextFormField(
+                    AppTextField(
                       controller: _portController,
-                      decoration: InputDecoration(
-                        labelText: l10n.reportSmtpPort,
-                      ),
+                      decoration: InputDecoration(labelText: l10n.reportSmtpPort),
                       keyboardType: TextInputType.number,
                     ),
                     const SizedBox(height: 8),
-                    TextFormField(
+                    AppTextField(
                       controller: _usernameController,
-                      decoration: InputDecoration(
-                        labelText: l10n.reportSmtpUser,
-                      ),
+                      decoration: InputDecoration(labelText: l10n.reportSmtpUser),
                     ),
                     const SizedBox(height: 8),
-                    TextFormField(
+                    AppTextField(
                       controller: _passwordController,
                       obscureText: true,
                       decoration: InputDecoration(labelText: l10n.password),
+                      autocorrect: false,
+                      enableSuggestions: false,
                     ),
                     const SizedBox(height: 8),
-                    TextFormField(
+                    AppTextField(
                       controller: _recipientController,
-                      decoration: InputDecoration(
-                        labelText: l10n.reportRecipient,
-                      ),
+                      decoration: InputDecoration(labelText: l10n.reportRecipient),
                     ),
                     SwitchListTile(
                       title: Text(l10n.reportTls),
@@ -351,7 +346,7 @@ class _ReportConfigPageState extends ConsumerState<ReportConfigPage> {
                       value: _scheduleEnabled,
                       onChanged: (v) => setState(() => _scheduleEnabled = v),
                     ),
-                    TextFormField(
+                    AppTextField(
                       controller: _scheduleTimeController,
                       decoration: InputDecoration(
                         labelText: l10n.reportScheduleTime,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:electradesk/core/database/app_database.dart';
+import 'package:electradesk/core/security/password_policy.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_text_field.dart';
 
@@ -83,7 +84,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       );
       return;
     }
-    if (newPassword.length < 6) {
+    if (!PasswordPolicy.validate(newPassword).ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.minChars)),
       );

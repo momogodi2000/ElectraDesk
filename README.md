@@ -8,6 +8,10 @@ ElectraDesk est une application Flutter desktop (offline-first) pour la gestion 
 - Flux POS orienté productivité caisse (clavier/scanner)
 - Gestion catalogue produits, stock et alertes
 - Reporting PDF, envoi email SMTP optionnel, sauvegarde Drive optionnelle
+- Mode LAN (MASTER/CLIENT) pour multi‑poste
+- Catalogue public optionnel (token + tunnel)
+- Retours & SAV (workflow + impact stock)
+- Timeout de session + écran de verrouillage
 
 ## Architecture
 
@@ -98,6 +102,10 @@ Les **tickets/factures** générés incluent automatiquement:
 
 Layout optimisé pour imprimantes thermiques (58mm/80mm) et A4.
 
+## Documentation
+
+Voir `docs/makedown/INDEX.md` (installation, configuration, LAN, sécurité, observabilité, catalogue, retours, POS paiements, session timeout).
+
 ## Setup
 
 ```bash
@@ -131,7 +139,7 @@ dart run build_runner build --delete-conflicting-outputs
 
 | Fichier | Description |
 |---------|-------------|
-| [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) | Documentation technique complète |
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Guide utilisateur |
-| [docs/OPTIMIZATION_ANALYSIS.md](docs/OPTIMIZATION_ANALYSIS.md) | Analyse des optimisations |
-| [docs/BUSINESS_PROMOTION.md](docs/BUSINESS_PROMOTION.md) | Promotion commerciale et marketing |
+- [docs/makedown/INDEX.md](docs/makedown/INDEX.md) : index documentation (tech + produit)
+- [docs/makedown/USER_GUIDE.md](docs/makedown/USER_GUIDE.md) : guide utilisateur
+- [docs/makedown/OPTIMIZATION_ANALYSIS.md](docs/makedown/OPTIMIZATION_ANALYSIS.md) : analyse/perf
+- [docs/makedown/BUSINESS_PROMOTION.md](docs/makedown/BUSINESS_PROMOTION.md) : marketing & commercial

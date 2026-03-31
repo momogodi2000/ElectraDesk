@@ -112,6 +112,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get theme => 'ThÃ¨me de l\'application';
 
   @override
+  String get reset => 'RÃ©initialiser';
+
+  @override
+  String get refresh => 'RafraÃ®chir';
+
+  @override
+  String get success => 'SuccÃ¨s';
+
+  @override
+  String get forbidden => 'Action interdite';
+
+  @override
+  String get manageUsers => 'Gestion des utilisateurs';
+
+  @override
+  String get position => 'Poste';
+
+  @override
+  String get role => 'RÃ´le';
+
+  @override
+  String get active => 'Actif';
+
+  @override
+  String get inactive => 'Inactif';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String deleteUserConfirm(String name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
   String get language => 'Langue';
 
   @override

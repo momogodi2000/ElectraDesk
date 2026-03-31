@@ -53,6 +53,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     await tester.enterText(find.byType(TextFormField).first, 'My Store');
+    // Phone is required now (country + national number).
+    await tester.enterText(find.byType(TextFormField).at(2), '699123456');
     await tester.tap(find.text('Next'));
     await tester.pump(const Duration(milliseconds: 900));
 

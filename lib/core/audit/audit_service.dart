@@ -23,4 +23,8 @@ class AuditService {
           ),
         );
   }
+
+  static const String entityAuth = 'auth';
+  static const String entityPos = 'pos';
+  static const String entityReturns = 'returns';
 }

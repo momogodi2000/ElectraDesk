@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  static const Color _seedColor = Color(0xFF0D6EFD);
+  static const Color defaultSeedColor = Color(0xFF0D6EFD);
 
-  static ThemeData get lightTheme {
+  static ThemeData lightTheme({required Color seedColor}) {
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: _seedColor,
+        seedColor: seedColor,
         brightness: Brightness.light,
-        primary: const Color(0xFF0D6EFD),
       ),
       scaffoldBackgroundColor: const Color(0xFFF4F7FB),
       fontFamily: 'Segoe UI',
@@ -63,11 +62,11 @@ class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData darkTheme({required Color seedColor}) {
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: _seedColor,
+        seedColor: seedColor,
         brightness: Brightness.dark,
       ),
       fontFamily: 'Segoe UI',

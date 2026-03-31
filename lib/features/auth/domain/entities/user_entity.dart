@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum UserRole { admin, caissier, vendeur, comptable }
+enum UserRole { master, admin, caissier, vendeur, comptable }
 
 class UserEntity extends Equatable {
   const UserEntity({

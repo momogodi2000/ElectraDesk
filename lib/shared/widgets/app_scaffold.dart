@@ -1,10 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'dart:async';
 
 import '../../core/network/connectivity_provider.dart';
 import '../../core/network/data_mode.dart';
 import '../../core/network/network_mode_provider.dart';
+import '../../core/security/session_service.dart';
+import '../../core/security/session_lock_provider.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -66,6 +69,7 @@ class AppScaffold extends ConsumerWidget {
                             if (actions != null) ...actions!,
                           ],
                         ),
+                        const _SessionGuardBar(),
                         const _OfflineBanner(),
                         Expanded(
                           child: Padding(
@@ -83,6 +87,43 @@ class AppScaffold extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class _SessionGuardBar extends ConsumerStatefulWidget {
+  const _SessionGuardBar();
+
+  @override
+  ConsumerState<_SessionGuardBar> createState() => _SessionGuardBarState();
+}
+
+class _SessionGuardBarState extends ConsumerState<_SessionGuardBar> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) async {
+      final user = ref.read(authNotifierProvider).valueOrNull;
+      if (user == null) return;
+      if (await SessionService.isExpired()) {
+        if (!mounted) return;
+        ref.read(sessionLockProvider.notifier).lock();
+        if (!context.mounted) return;
+        context.go('/lock');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
   }
 }
 
@@ -169,7 +210,7 @@ class _OfflineBanner extends ConsumerWidget {
   }
 }
 
-class NavigationDrawer extends StatelessWidget {
+class NavigationDrawer extends ConsumerWidget {
   const NavigationDrawer({
     super.key,
     required this.onSelect,
@@ -180,9 +221,11 @@ class NavigationDrawer extends StatelessWidget {
   final VoidCallback onLogout;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final user = ref.watch(authNotifierProvider).valueOrNull;
+    final canManageUsers = user?.role.name.toLowerCase() == 'master';
     return Container(
       width: 260,
       decoration: BoxDecoration(
@@ -307,6 +350,11 @@ class NavigationDrawer extends StatelessWidget {
               onTap: () => onSelect('/cash'),
             ),
             ListTile(
+              leading: const Icon(Icons.assignment_return_outlined),
+              title: const Text('Retours & SAV'), // l10n-exempt
+              onTap: () => onSelect('/returns'),
+            ),
+            ListTile(
               leading: const Icon(Icons.assessment),
               title: Text(l10n.accounting),
               onTap: () => onSelect('/accounting'),
@@ -322,6 +370,18 @@ class NavigationDrawer extends StatelessWidget {
               title: Text(l10n.settings),
               onTap: () => onSelect('/settings'),
             ),
+            if (canManageUsers)
+              ListTile(
+                leading: const Icon(Icons.public_rounded),
+                title: const Text('Catalogue'), // l10n-exempt
+                onTap: () => onSelect('/catalog-admin'),
+              ),
+            if (canManageUsers)
+              ListTile(
+                leading: const Icon(Icons.manage_accounts_rounded),
+                title: Text(l10n.manageUsers),
+                onTap: () => onSelect('/users'),
+              ),
             ListTile(
               leading: const Icon(Icons.logout),
               title: Text(l10n.logout),

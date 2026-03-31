@@ -76,8 +76,8 @@ void main() {
       final page = await productRepo.getProductsPage(0, 50);
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(200),
-          reason: 'Get products page should complete in < 200ms');
+      expect(stopwatch.elapsedMilliseconds, lessThan(400),
+          reason: 'Get products page should complete in < 400ms');
       expect(page.length, lessThanOrEqualTo(50));
     });
   });

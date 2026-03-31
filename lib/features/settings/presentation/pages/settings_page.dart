@@ -5,6 +5,9 @@ import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/keyboard/keyboard_mode_provider.dart';
 import 'package:electradesk/core/locale/locale_provider.dart';
+import 'package:electradesk/core/observability/sentry_service.dart';
+import 'package:electradesk/core/observability/posthog_service.dart';
+import 'package:electradesk/core/security/session_service.dart';
 import 'package:electradesk/core/theme/theme_provider.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
@@ -30,6 +33,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _shopEmail = '';
   String _shopNiu = '';
   String? _shopLogoPath;
+  bool _sentryEnabled = true;
+  bool _posthogEnabled = true;
+  int _sessionTimeoutMinutes = 15;
 
   @override
   void initState() {
@@ -61,8 +67,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         case 'shop_logo_path':
           _shopLogoPath = s.value.isEmpty ? null : s.value;
           break;
+        case 'sentry_enabled':
+          _sentryEnabled = !(s.value.trim() == '0' || s.value.trim().toLowerCase() == 'false');
+          break;
+        case 'posthog_enabled':
+          _posthogEnabled = !(s.value.trim() == '0' || s.value.trim().toLowerCase() == 'false');
+          break;
       }
     }
+
+    _sessionTimeoutMinutes = await SessionService.timeoutMinutes();
 
     if (mounted) setState(() {});
   }
@@ -199,6 +213,54 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         ref.read(themeModeProvider.notifier).setThemeMode(mode);
                       }
                     },
+                  ),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.bug_report_outlined),
+                  title: const Text('Sentry'), // l10n-exempt (brand)
+                  subtitle: Text(_sentryEnabled ? l10n.active : l10n.inactive),
+                  value: _sentryEnabled,
+                  onChanged: (v) async {
+                    setState(() => _sentryEnabled = v);
+                    await SentryService.setEnabled(v);
+                  },
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.insights_outlined),
+                  title: const Text('PostHog'), // l10n-exempt (brand)
+                  subtitle: Text(_posthogEnabled ? l10n.active : l10n.inactive),
+                  value: _posthogEnabled,
+                  onChanged: (v) async {
+                    setState(() => _posthogEnabled = v);
+                    await PosthogService.setEnabled(v);
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.timer_outlined),
+                  title: const Text('Session timeout'), // l10n-exempt
+                  subtitle: Text('$_sessionTimeoutMinutes min'),
+                  trailing: SizedBox(
+                    width: 120,
+                    child: DropdownButton<int>(
+                      value: _sessionTimeoutMinutes,
+                      isExpanded: true,
+                      items: const [5, 10, 15, 30, 60]
+                          .map(
+                            (m) => DropdownMenuItem(
+                              value: m,
+                              child: Text('$m min'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) async {
+                        if (v == null) return;
+                        setState(() => _sessionTimeoutMinutes = v);
+                        await SessionService.setTimeoutMinutes(v);
+                      },
+                    ),
                   ),
                 ),
               ],

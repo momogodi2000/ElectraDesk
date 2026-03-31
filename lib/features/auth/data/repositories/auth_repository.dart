@@ -6,9 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/security_service.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../../../core/observability/posthog_service.dart';
 
 class AuthRepository {
   static const _currentUserIdKey = 'current_user_id';
+  static const _currentUserRoleKey = 'current_user_role';
   final SecurityService _securityService;
   final _net = NetworkDataAccess();
 
@@ -17,6 +19,8 @@ class AuthRepository {
 
   UserRole _roleFromString(String role) {
     switch (role.toUpperCase()) {
+      case 'MASTER':
+        return UserRole.master;
       case 'ADMIN':
         return UserRole.admin;
       case 'CAISSIER':
@@ -66,6 +70,11 @@ class AuthRepository {
         if (remoteUser == null) return null;
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt(_currentUserIdKey, remoteUser.id);
+        await prefs.setString(_currentUserRoleKey, remoteUser.role.name);
+        await PosthogService.capture(
+          'login_success',
+          userRole: remoteUser.role.name.toUpperCase(),
+        );
         return remoteUser;
       } finally {
         remoteClient.dispose();
@@ -95,6 +104,12 @@ class AuthRepository {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_currentUserIdKey, userId);
+    await prefs.setString(_currentUserRoleKey, _roleFromString(user.role).name);
+
+    await PosthogService.capture(
+      'login_success',
+      userRole: user.role.toUpperCase(),
+    );
 
     return UserEntity(
       id: user.id,
@@ -108,6 +123,7 @@ class AuthRepository {
   void logout() {
     SharedPreferences.getInstance().then((prefs) {
       prefs.remove(_currentUserIdKey);
+      prefs.remove(_currentUserRoleKey);
     });
   }
 

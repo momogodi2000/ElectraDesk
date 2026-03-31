@@ -35,6 +35,7 @@ class Products extends Table {
   TextColumn get supplierIds => text().nullable()();
   DateTimeColumn get entryDate => dateTime()();
   TextColumn get status => text()();
+  IntColumn get isPublic => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 }
@@ -116,6 +117,7 @@ class Users extends Table {
   TextColumn get login => text().unique()();
   TextColumn get passwordHash => text()();
   TextColumn get role => text()();
+  IntColumn get isActive => integer().withDefault(const Constant(1))();
   DateTimeColumn get lastLogin => dateTime().nullable()();
   DateTimeColumn get inactiveUntil => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
@@ -145,6 +147,37 @@ class SaleItems extends Table {
   RealColumn get unitPrice => real()();
   RealColumn get total => real()();
   RealColumn get discount => real().withDefault(const Constant(0))();
+}
+
+/// Split payments for a sale (multi-payment).
+class SalePayments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get saleId => integer().references(Sales, #id)();
+  TextColumn get mode => text()(); // especes, mtn_momo, orange_money, virement, credit
+  RealColumn get amount => real()(); // TTC amount for this mode
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Returns / SAV cases (a return can be linked to a sale/invoice).
+class ReturnCases extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get saleId => integer().nullable().references(Sales, #id)();
+  TextColumn get invoiceNumber => text().nullable()(); // cached for quick lookup
+  TextColumn get status => text()(); // requested, approved, rejected
+  TextColumn get reason => text().nullable()();
+  RealColumn get refundAmount => real().withDefault(const Constant(0))();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+class ReturnItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get returnCaseId => integer().references(ReturnCases, #id)();
+  IntColumn get productId => integer().references(Products, #id)();
+  IntColumn get qty => integer()();
+  RealColumn get unitPrice => real()();
+  RealColumn get total => real()();
 }
 
 class CreditSales extends Table {
@@ -304,6 +337,9 @@ class BusinessProfiles extends Table {
     Users,
     Sales,
     SaleItems,
+    SalePayments,
+    ReturnCases,
+    ReturnItems,
     CreditSales,
     CashSessions,
     CashMovements,
@@ -325,7 +361,7 @@ class AppDatabase extends _$AppDatabase {
     : super(NativeDatabase.createInBackground(File(path)));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -380,6 +416,19 @@ class AppDatabase extends _$AppDatabase {
       if (from < 8) {
         await m.createTable(auditLog);
         await m.createTable(settings);
+      }
+      if (from < 9) {
+        await m.addColumn(users, users.isActive);
+      }
+      if (from < 10) {
+        await m.addColumn(products, products.isPublic);
+      }
+      if (from < 11) {
+        await m.createTable(salePayments);
+      }
+      if (from < 12) {
+        await m.createTable(returnCases);
+        await m.createTable(returnItems);
       }
     },
   );

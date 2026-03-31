@@ -11,13 +11,20 @@ import 'package:printing/printing.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
 import 'package:electradesk/core/config/app_data_path_service.dart';
+import 'package:electradesk/core/geo/african_countries.dart';
+import 'package:electradesk/core/geo/country.dart';
+import 'package:electradesk/core/geo/phone_validation.dart';
+import 'package:electradesk/core/theme/accent_color_provider.dart';
 import 'package:electradesk/core/network/lan_client_service.dart';
 import 'package:electradesk/features/auth/data/services/security_service.dart';
 import 'package:electradesk/features/pos/data/pos_service.dart';
 import 'package:electradesk/features/pos/services/invoice_ticket_service.dart';
 import 'package:electradesk/features/setup/services/user_guide_service.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
+import 'package:electradesk/core/security/password_policy.dart';
 import 'package:electradesk/shared/widgets/app_text_field.dart';
+import 'package:electradesk/shared/widgets/country_phone_field.dart';
+import 'package:electradesk/shared/widgets/country_picker_dialog.dart';
 
 /// Initial setup page - creates first admin user when no users exist.
 class SetupPage extends ConsumerStatefulWidget {
@@ -38,7 +45,17 @@ class _SetupPageState extends ConsumerState<SetupPage> {
   final _shopNiuController = TextEditingController();
   final _shopRccmController = TextEditingController();
   final _shopVatController = TextEditingController();
-  String _countryCode = 'CM';
+  Country _country = AfricanCountries.byCode('CM') ??
+      const Country(
+        name: 'Cameroun',
+        nameEn: 'Cameroon',
+        code: 'CM',
+        dialCode: '+237',
+        flag: '🇨🇲',
+        phoneRegex: r'^\d{9}$',
+        phoneLength: 9,
+      );
+  bool _shopPhoneValid = false;
 
   final _adminNameController = TextEditingController();
   final _loginController = TextEditingController();
@@ -197,12 +214,19 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     if (profile != null) {
       _shopNameController.text = profile.shopName;
       _shopAddressController.text = profile.address;
-      _shopPhoneController.text = profile.phone;
+      final parsed = PhoneValidation.tryParseE164(profile.phone);
+      if (parsed.country != null) {
+        _country = parsed.country!;
+        _shopPhoneController.text = parsed.national;
+      } else {
+        _shopPhoneController.text = parsed.national;
+      }
       _shopEmailController.text = profile.email ?? '';
       _shopNiuController.text = profile.taxNumber ?? '';
       _shopRccmController.text = profile.businessRegistrationNumber ?? '';
       _shopVatController.text = profile.vatNumber ?? '';
-      _countryCode = profile.country;
+      final byCode = AfricanCountries.byCode(profile.country);
+      if (byCode != null) _country = byCode;
     }
 
     _networkMode = map['network_mode']?.isNotEmpty == true ? map['network_mode']! : _networkMode;
@@ -501,7 +525,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               employeeId: employeeId,
               login: _loginController.text.trim(),
               passwordHash: _securityService.hashPassword(_passwordController.text),
-              role: 'ADMIN',
+              role: 'MASTER',
               createdAt: now,
               updatedAt: now,
             ),
@@ -710,12 +734,17 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               id: const Value(1),
               shopName: Value(_shopNameController.text.trim()),
               ownerName: Value(_adminNameController.text.trim()),
-              phone: Value(_shopPhoneController.text.trim()),
+              phone: Value(
+                PhoneValidation.toE164(
+                  country: _country,
+                  nationalNumberRaw: _shopPhoneController.text,
+                ),
+              ),
               email: _shopEmailController.text.trim().isEmpty
                   ? const Value.absent()
                   : Value(_shopEmailController.text.trim()),
               address: Value(_shopAddressController.text.trim()),
-              country: Value(_countryCode),
+              country: Value(_country.code),
               taxNumber: _shopNiuController.text.trim().isEmpty
                   ? const Value.absent()
                   : Value(_shopNiuController.text.trim()),
@@ -869,23 +898,29 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                 ),
               ),
               const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.initialSetup,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.initialSetup,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
-                  ),
-                  Text(
-                    l10n.setupDescription,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                    Text(
+                      l10n.setupDescription,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const Spacer(),
               IconButton.filledTonal(
@@ -1051,11 +1086,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                   children: [
                     Icon(Icons.storefront_rounded, color: colorScheme.primary),
                     const SizedBox(width: 12),
-                    Text(
-                      l10n.shopInfo,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
+                    Expanded(
+                      child: Text(
+                        l10n.shopInfo,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface,
+                        ),
                       ),
                     ),
                   ],
@@ -1080,12 +1119,41 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                   maxLines: 2,
                 ),
                 const SizedBox(height: 16),
-                AppTextField(
+                CountryPhoneField(
+                  country: _country,
+                  onPickCountry: () async {
+                    final useEnglish =
+                        Localizations.localeOf(context).languageCode == 'en';
+                    final picked = await showAfricanCountryPickerDialog(
+                      context: context,
+                      selected: _country,
+                      useEnglishLabels: useEnglish,
+                    );
+                    if (picked == null) return;
+                    if (!mounted) return;
+                    setState(() => _country = picked);
+                  },
                   controller: _shopPhoneController,
+                  enabled: true,
+                  requiredField: l10n.requiredField,
+                  onValidityChanged: (ok) => setState(() => _shopPhoneValid = ok),
                   decoration: _inputDecoration(
                     colorScheme,
                     icon: Icons.phone_rounded,
-                  ).copyWith(labelText: l10n.shopPhone),
+                  ).copyWith(
+                    labelText: l10n.shopPhone,
+                    helperText: '${_country.flag} ${_country.dialCode}',
+                    suffixIcon: _shopPhoneController.text.trim().isEmpty
+                        ? null
+                        : Icon(
+                            _shopPhoneValid
+                                ? Icons.check_circle_rounded
+                                : Icons.error_rounded,
+                            color: _shopPhoneValid
+                                ? Colors.green.shade700
+                                : Colors.red.shade700,
+                          ),
+                  ),
                 ),
               ],
             ),
@@ -1100,6 +1168,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     ThemeData theme,
     ColorScheme colorScheme,
   ) {
+    final accent = ref.watch(accentColorProvider);
     return Form(
       child: Column(
         key: const ValueKey<int>(1),
@@ -1117,28 +1186,93 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                       color: colorScheme.primary,
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      l10n.advancedOptions,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
+                    Expanded(
+                      child: Text(
+                        l10n.advancedOptions,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
-                DropdownButtonFormField<String>(
-                  initialValue: _countryCode,
-                  decoration: _inputDecoration(
-                    colorScheme,
-                    icon: Icons.language_rounded,
-                  ).copyWith(labelText: l10n.country),
-                  items: const [
-                    DropdownMenuItem(value: 'CM', child: Text('Cameroun')),
-                    DropdownMenuItem(value: 'SN', child: Text('Sénégal')),
-                    DropdownMenuItem(value: 'CI', child: Text("Côte d'Ivoire")),
-                  ],
-                  onChanged: (v) => setState(() => _countryCode = v ?? 'CM'),
+                FormField<String>(
+                  validator: (_) =>
+                      _country.code.trim().isEmpty ? l10n.requiredField : null,
+                  builder: (state) {
+                    final useEnglish =
+                        Localizations.localeOf(context).languageCode == 'en';
+                    final label = useEnglish ? _country.nameEn : _country.name;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        InputDecorator(
+                          decoration: _inputDecoration(
+                            colorScheme,
+                            icon: Icons.language_rounded,
+                          ).copyWith(
+                            labelText: l10n.country,
+                            errorText: state.errorText,
+                          ),
+                          child: Row(
+                            children: [
+                              Tooltip(
+                                message: label,
+                                child: Text(
+                                  _country.flag,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '$label (${_country.code})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _country.dialCode,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.arrow_drop_down_rounded,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () async {
+                              final picked = await showAfricanCountryPickerDialog(
+                                context: context,
+                                selected: _country,
+                                useEnglishLabels: useEnglish,
+                              );
+                              if (picked == null) return;
+                              if (!mounted) return;
+                              setState(() => _country = picked);
+                              state.didChange(picked.code);
+                            },
+                            icon: const Icon(Icons.search_rounded),
+                            label: Text(l10n.choose),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
                 AppTextField(
@@ -1172,6 +1306,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                     icon: Icons.receipt_long_rounded,
                   ).copyWith(labelText: l10n.vat),
                 ),
+                const SizedBox(height: 20),
+                _buildAccentPicker(l10n, theme, colorScheme, accent),
               ],
             ),
           ),
@@ -1200,11 +1336,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             children: [
               Icon(Icons.security_rounded, color: colorScheme.primary),
               const SizedBox(width: 12),
-              Text(
-                l10n.securityQuestionsTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.securityQuestionsTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -1262,11 +1402,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             children: [
               Icon(Icons.print_rounded, color: colorScheme.primary),
               const SizedBox(width: 12),
-              Text(
-                l10n.setupPrintingTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.setupPrintingTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
               const Spacer(),
@@ -1295,6 +1439,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             initialValue: _defaultTicketFormat,
+            isExpanded: true,
             decoration: _inputDecoration(
               colorScheme,
               icon: Icons.receipt_long_rounded,
@@ -1314,6 +1459,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String?>(
             initialValue: _thermalPrinterName,
+            isExpanded: true,
             decoration: _inputDecoration(
               colorScheme,
               icon: Icons.print_outlined,
@@ -1326,7 +1472,12 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               ...printerNames.map(
                 (name) => DropdownMenuItem<String?>(
                   value: name,
-                  child: Text(name),
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                  ),
                 ),
               ),
             ],
@@ -1335,6 +1486,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String?>(
             initialValue: _a4PrinterName,
+            isExpanded: true,
             decoration: _inputDecoration(
               colorScheme,
               icon: Icons.picture_as_pdf_rounded,
@@ -1347,7 +1499,12 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               ...printerNames.map(
                 (name) => DropdownMenuItem<String?>(
                   value: name,
-                  child: Text(name),
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                  ),
                 ),
               ),
             ],
@@ -1375,6 +1532,94 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     );
   }
 
+  Widget _buildAccentPicker(
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    Color current,
+  ) {
+    final palette = <Color>[
+      const Color(0xFF0D6EFD),
+      const Color(0xFF6F42C1),
+      const Color(0xFF0F766E),
+      const Color(0xFF16A34A),
+      const Color(0xFFF59E0B),
+      const Color(0xFFDC2626),
+      const Color(0xFF111827),
+      const Color(0xFFDB2777),
+      const Color(0xFF0891B2),
+      const Color(0xFF7C3AED),
+      const Color(0xFF2D6A4F),
+      const Color(0xFF6B7280),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.palette_rounded, color: colorScheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.theme,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => ref.read(accentColorProvider.notifier).reset(),
+              child: Text(l10n.reset),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: palette.map((c) {
+            final selected = c.toARGB32() == current.toARGB32();
+            return Tooltip(
+              message: '#${c.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}',
+              child: InkWell(
+                onTap: () => ref.read(accentColorProvider.notifier).setAccentColor(c),
+                borderRadius: BorderRadius.circular(999),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOutCubic,
+                  width: selected ? 36 : 32,
+                  height: selected ? 36 : 32,
+                  decoration: BoxDecoration(
+                    color: c,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected ? colorScheme.onSurface : Colors.transparent,
+                      width: selected ? 2 : 0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: selected
+                      ? Icon(Icons.check_rounded, color: colorScheme.surface, size: 18)
+                      : null,
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
   Widget _buildAdvancedBusinessSection(
     AppLocalizations l10n,
     ThemeData theme,
@@ -1396,11 +1641,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             children: [
               Icon(Icons.tune_rounded, color: colorScheme.primary),
               const SizedBox(width: 12),
-              Text(
-                l10n.setupBusinessAdvancedTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.setupBusinessAdvancedTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -1466,6 +1715,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _timezone,
+            isExpanded: true,
             decoration: _inputDecoration(
               colorScheme,
               icon: Icons.public_rounded,
@@ -1500,11 +1750,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             children: [
               Icon(Icons.admin_panel_settings_rounded, color: colorScheme.primary),
               const SizedBox(width: 12),
-              Text(
-                l10n.setupRolePolicyTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.setupRolePolicyTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -1561,6 +1815,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
     TextEditingController questionController,
     TextEditingController answerController,
   ) {
+    const securityQuestions = [
+      'Quel est le nom de votre premier animal de compagnie?',
+      'Quel est le nom de votre école primaire?',
+      'Quel est le nom de jeune fille de votre mère?',
+      'Quel est votre film préféré?',
+      'Quel est le nom de votre ville natale?',
+      'Quel est votre plat préféré?',
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1573,38 +1836,37 @@ class _SetupPageState extends ConsumerState<SetupPage> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           decoration: _inputDecoration(
             colorScheme,
             icon: Icons.question_mark_rounded,
           ).copyWith(labelText: l10n.chooseSecurityQuestion),
-          items: const [
-            DropdownMenuItem(
-              value: 'Quel est le nom de votre premier animal de compagnie?',
-              child: Text(
-                'Quel est le nom de votre premier animal de compagnie?',
-              ),
-            ),
-            DropdownMenuItem(
-              value: 'Quel est le nom de votre école primaire?',
-              child: Text('Quel est le nom de votre école primaire?'),
-            ),
-            DropdownMenuItem(
-              value: 'Quel est le nom de jeune fille de votre mère?',
-              child: Text('Quel est le nom de jeune fille de votre mère?'),
-            ),
-            DropdownMenuItem(
-              value: 'Quel est votre film préféré?',
-              child: Text('Quel est votre film préféré?'),
-            ),
-            DropdownMenuItem(
-              value: 'Quel est le nom de votre ville natale?',
-              child: Text('Quel est le nom de votre ville natale?'),
-            ),
-            DropdownMenuItem(
-              value: 'Quel est votre plat préféré?',
-              child: Text('Quel est votre plat préféré?'),
-            ),
-          ],
+          selectedItemBuilder: (context) => securityQuestions
+              .map(
+                (q) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    q,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                  ),
+                ),
+              )
+              .toList(),
+          items: securityQuestions
+              .map(
+                (q) => DropdownMenuItem(
+                  value: q,
+                  child: Text(
+                    q,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                  ),
+                ),
+              )
+              .toList(),
           onChanged: (value) {
             if (value != null) {
               questionController.text = value;
@@ -1637,11 +1899,15 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             children: [
               Icon(Icons.wifi_rounded, color: colorScheme.primary),
               const SizedBox(width: 12),
-              Text(
-                l10n.networkConfiguration,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.networkConfiguration,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -1918,7 +2184,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
                   obscureText: _obscurePassword,
                   validator: (v) {
                     if (v == null || v.isEmpty) return l10n.requiredField;
-                    if (v.length < 6) return l10n.minChars;
+                    if (!PasswordPolicy.validate(v).ok) return l10n.minChars;
                     return null;
                   },
                 ),

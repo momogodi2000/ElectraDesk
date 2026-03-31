@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import '../config/app_data_path_service.dart';
 import '../config/secure_credentials_service.dart';
 import '../database/app_database.dart';
+import '../catalog/catalog_server_service.dart';
 import '../network/lan_server_service.dart';
 import '../network/network_config_repository.dart';
 
@@ -20,6 +21,10 @@ Future<void> initDependencies() async {
   );
   getIt.registerSingleton<LanServerService>(
     LanServerService(getIt<AppDatabase>()),
+    dispose: (s) => s.stop(),
+  );
+  getIt.registerSingleton<CatalogServerService>(
+    CatalogServerService(getIt<AppDatabase>()),
     dispose: (s) => s.stop(),
   );
   getIt.registerSingleton<SecureCredentialsService>(SecureCredentialsService());

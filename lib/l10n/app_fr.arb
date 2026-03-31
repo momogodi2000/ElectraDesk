@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "fr",
   "appName": "ElectraDesk",
   "appFullName": "Gestion Boutique Ã‰lectronique",
@@ -47,6 +47,22 @@
   "exportExcel": "Exporter en Excel",
   "printReport": "Imprimer le rapport",
   "theme": "ThÃ¨me de l'application",
+  "reset": "RÃ©initialiser",
+  "refresh": "RafraÃ®chir",
+  "success": "SuccÃ¨s",
+  "forbidden": "Action interdite",
+  "manageUsers": "Gestion des utilisateurs",
+  "position": "Poste",
+  "role": "RÃ´le",
+  "active": "Actif",
+  "inactive": "Inactif",
+  "edit": "Modifier",
+  "deleteUserConfirm": "Supprimer {name} ?",
+  "@deleteUserConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "language": "Langue",
   "keyboard": "Clavier",
   "appVirtualKeyboard": "Clavier virtuel",

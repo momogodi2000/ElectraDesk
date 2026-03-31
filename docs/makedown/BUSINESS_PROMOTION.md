@@ -1,7 +1,7 @@
-# ElectraDesk - Document de promotion commerciale
+# ElectraDesk — Document de promotion commerciale
 
-**Guide pour promouvoir et vendre ElectraDesk sur Internet**  
-**MONTHE NETWORK**
+**Guide prêt à publier (site web, réseaux sociaux, partenaires)**
+**Éditeur : MONTHE NETWORK**
 
 ---
 
@@ -13,7 +13,7 @@
 
 ### Titre long (1 phrase)
 
-> **ElectraDesk est le logiciel de gestion tout-en-un pour boutiques d'électronique : point de vente, stock, clients, fidélité et rapports – conçu pour les commerces en Afrique.**
+> **ElectraDesk est le logiciel de gestion tout‑en‑un pour boutiques d’électronique : point de vente, stock, clients, fidélité, rapports et fonctionnement LAN (Master/Clients) — conçu pour les commerces en Afrique.**
 
 ### Bénéfice principal
 
@@ -32,13 +32,13 @@ Logiciel caisse & stock pour boutique électronique – Windows
 ### Description standard (150–200 caractères, Google Ads, réseaux sociaux)
 
 ```
-ElectraDesk : logiciel de gestion pour boutiques d'électronique. Caisse, stock, clients, fidélité, MTN MoMo, Orange Money. Facturation pro. Windows. Essai disponible.
+ElectraDesk : caisse & stock pour boutiques d’électronique. Clients + fidélité, promotions, rapports, impression ticket. LAN (1 Master + clients). Windows.
 ```
 
 ### Description longue (300–500 caractères, fiches produits, landing pages)
 
 ```
-ElectraDesk est la solution de gestion complète pour boutiques d'électronique et revendeurs. Point de vente avec MTN MoMo et Orange Money, gestion des stocks et alertes, fiches clients avec programme de fidélité, commandes fournisseurs, rapports quotidiens et export Excel. Interface bilingue FR/EN, clavier virtuel intégré. Conçu pour Windows. Par MONTHE NETWORK.
+ElectraDesk est la solution de gestion complète pour boutiques d’électronique et revendeurs. Point de vente rapide (paiements possibles : espèces, Mobile Money, virement, crédit), stock avec alertes et mouvements, clients + fidélité, promotions, rapports et exports. Installation Windows et mode LAN (un PC Master + postes clients) pour travailler en équipe. Interface FR/EN, thème clair/sombre, clavier virtuel. Par MONTHE NETWORK.
 ```
 
 ### Description détaillée (800–1200 caractères, site web, brochure)
@@ -46,17 +46,34 @@ ElectraDesk est la solution de gestion complète pour boutiques d'électronique 
 ```
 ElectraDesk est un logiciel de gestion conçu spécifiquement pour les boutiques d'électronique, téléphonie et informatique. Développé par MONTHE NETWORK, il réunit dans une seule application tout ce dont vous avez besoin au quotidien.
 
-• Point de vente rapide : recherche de produits, panier, plusieurs modes de paiement (Espèces, MTN MoMo, Orange Money, virement, crédit)
-• Gestion des stocks : catalogue, catégories, alertes de seuil, mouvements, inventaires
-• Clients et fidélité : fiches clients, programme de points, historique des transactions
-• Facturation professionnelle : tickets avec logo, QR code, détail HT/TVA/TTC
-• Comptabilité : rapports de ventes, export Excel, impression PDF
-• Commandes fournisseurs, promotions, dépenses, multi-entrepôts
-• Rapports quotidiens envoyés par email ou Google Drive
-• Bilingue FR/EN, thème clair/sombre, clavier virtuel intégré
+• Point de vente (POS) : recherche + scan, panier, impression ticket (thermique/A4), paiements possibles (espèces, Mobile Money, virement, crédit) et prise en charge du multi‑paiement
+• Stocks : produits, catégories, alertes de seuil, mouvements, inventaires + traçabilité (entrées/sorties)
+• Clients & fidélité : fiches clients, points, gains/consommation, historique
+• Promotions : codes promo, remises (selon configuration), application au POS
+• Rapports : ventes et exports (Excel/PDF selon modules), rapports quotidiens (selon configuration)
+• LAN (réseau local) : un poste **Master** centralise les données, plusieurs postes **Clients** travaillent en simultané (contrôles de rôles)
+• Catalogue public (optionnel) : publication contrôlée des produits (toggle *isPublic*) + serveur local protégé par jeton, tunnel Cloudflare (si installé)
+• Sécurité & pilotage : timeout de session, politique mot de passe renforcée, journalisation (audit log)
+• Observabilité (optionnel) : Sentry (erreurs) et PostHog (événements/feature flags) activables en production
+• Ergonomie : FR/EN, thème clair/sombre, clavier virtuel intégré (écrans tactiles)
 
-Idéal pour les commerces qui veulent digitaliser leur gestion sans complexité. Installation simple, données stockées localement, sauvegardes faciles. Disponible pour Windows.
+Idéal pour les commerces qui veulent digitaliser leur gestion sans complexité, tout en gardant la maîtrise de leurs données (stockage local). Installation Windows, fonctionnement hors‑ligne et sauvegardes faciles. Disponible pour Windows 10/11.
 ```
+
+---
+
+## 3. Segments cibles (ICP) & offres
+
+### Segments cibles
+- Boutiques de téléphonie (smartphones, accessoires, SAV)
+- Revendeurs informatique (PC, pièces, périphériques)
+- Magasins multi‑catégories (téléphones + informatique + audio)
+
+### Offres recommandées (à adapter)
+- **Licence Standard** : 1 PC (solo), POS + stock + clients + rapports
+- **Licence LAN** : 1 Master + N clients (travail en équipe)
+- **Pack Démarrage** : installation + paramétrage + formation (2–3h)
+- **Support** : maintenance mensuelle / annuelle (mise à jour + assistance)
 
 ---
 
@@ -74,6 +91,8 @@ Idéal pour les commerces qui veulent digitaliser leur gestion sans complexité.
 | caisse enregistreuse logiciel | Élevé | Élevée |
 | logiciel fidélité clients | Moyen | Moyenne |
 | facturation boutique électronique | Faible | Faible |
+| logiciel gestion stock réseau local | Faible | Faible |
+| logiciel caisse multi-poste Windows | Moyen | Moyenne |
 
 ### Mots-clés longue traîne (long-tail)
 
@@ -84,6 +103,9 @@ Idéal pour les commerces qui veulent digitaliser leur gestion sans complexité.
 - logiciel fidélité clients boutique
 - facturation professionnelle boutique électronique
 - logiciel gestion boutique ordinateurs
+- logiciel caisse multi-poste LAN windows
+- logiciel gestion boutique avec serveur master client
+- catalogue public produits boutique électronique
 
 ### Mots-clés en anglais (si ciblage international)
 
@@ -127,6 +149,8 @@ Idéal pour les commerces qui veulent digitaliser leur gestion sans complexité.
 | Pas de fidélité | Programme de points intégré |
 | Interface unique | Bilingue FR/EN, thème clair/sombre |
 | Clavier physique requis | Clavier virtuel intégré (écrans tactiles) |
+| Multi‑poste complexe | Mode LAN (Master/Clients) pour travailler en équipe |
+| Catalogue en ligne coûteux | Catalogue public local (optionnel) + tunnel (si installé) |
 
 ---
 
@@ -173,7 +197,7 @@ Idéal pour les commerces qui veulent digitaliser leur gestion sans complexité.
 ### Post Facebook/LinkedIn (160 caractères)
 
 ```
-ElectraDesk : le logiciel de gestion pour boutiques d'électronique. Caisse, stock, fidélité, MTN MoMo, Orange Money. Bilingue FR/EN. Découvrez 👉 [lien]
+ElectraDesk : caisse & stock pour boutiques d’électronique. POS rapide, fidélité, promotions, rapports + mode LAN (Master/Clients). Windows. 👉 [lien]
 ```
 
 ### Post long (280 caractères, Twitter/X)
@@ -184,6 +208,7 @@ Vous tenez une boutique de téléphonie ou d'électronique ? ElectraDesk vous ai
 ✅ Paiements MTN MoMo & Orange Money
 ✅ Fidéliser vos clients
 ✅ Exporter en Excel
+✅ Travailler en équipe (LAN : Master + clients)
 Découvrez ElectraDesk par MONTHE NETWORK 👉 [lien]
 ```
 
@@ -273,7 +298,7 @@ L'équipe MONTHE NETWORK
 | **Prix** | [À définir : licence, abonnement, etc.] |
 | **Site web** | https://monthenetwork.com |
 | **Support** | Email, site web |
-| **Version** | 1.0.0 |
+| **Version** | [Renseigner via l’app / release] |
 | **Langues** | Français, Anglais |
 
 ---
@@ -291,6 +316,24 @@ L'équipe MONTHE NETWORK
 
 ---
 
+## 13. Déploiement & sécurité (texte “rassurant” pour prospects)
+
+### Données & fonctionnement
+- **Stockage local** (SQLite) : vos données restent sur le PC du magasin.
+- **Mode LAN (optionnel)** : 1 PC **Master** héberge et sert les données aux postes **Clients** sur le réseau local.
+- **Sauvegarde / restauration** : export de la base possible (selon outils activés).
+
+### Sécurité
+- **Rôles utilisateurs** (ex: MASTER/ADMIN/...) : contrôle des accès.
+- **Timeout de session** : déconnexion automatique après inactivité (paramétrable).
+- **Catalogue public** : publication contrôlée produit par produit + jeton d’accès.
+
+### Observabilité (optionnel)
+- **Sentry** : suivi des erreurs (désactivable).
+- **PostHog** : métriques d’usage / feature flags (désactivable, anonymisé).
+
+---
+
 ## 13. Objections et réponses
 
 | Objection | Réponse |
@@ -303,7 +346,7 @@ L'équipe MONTHE NETWORK
 
 ---
 
-## 14. Coordonnées MONTHE NETWORK
+## 14. Coordonnées MONTHE NETWORK (à compléter)
 
 - **Site** : https://monthenetwork.com  
 - **Email** : [à compléter]  
@@ -312,4 +355,4 @@ L'équipe MONTHE NETWORK
 
 ---
 
-*Document à personnaliser selon votre stratégie commerciale et vos offres tarifaires.*
+*Document à personnaliser selon votre stratégie commerciale, votre pays, et vos offres tarifaires.*

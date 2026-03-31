@@ -26,6 +26,8 @@ class AppTextField extends ConsumerStatefulWidget {
     this.inputFormatters,
     this.autofocus = false,
     this.textCapitalization = TextCapitalization.none,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
     this.style,
   });
 
@@ -46,6 +48,8 @@ class AppTextField extends ConsumerStatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
   final TextCapitalization textCapitalization;
+  final bool autocorrect;
+  final bool enableSuggestions;
   final TextStyle? style;
 
   @override
@@ -99,6 +103,8 @@ class _AppTextFieldState extends ConsumerState<AppTextField> {
         onTap: widget.onTap,
         inputFormatters: widget.inputFormatters,
         autofocus: widget.autofocus,
+        autocorrect: widget.autocorrect,
+        enableSuggestions: widget.enableSuggestions,
         style: widget.style,
       );
     }
@@ -121,6 +127,8 @@ class _AppTextFieldState extends ConsumerState<AppTextField> {
       inputFormatters: widget.inputFormatters,
       autofocus: widget.autofocus,
       textCapitalization: widget.textCapitalization,
+      autocorrect: widget.autocorrect,
+      enableSuggestions: widget.enableSuggestions,
       style: widget.style,
     );
   }
@@ -143,6 +151,8 @@ class _VirtualKeyboardTextField extends StatefulWidget {
     this.onTap,
     this.inputFormatters,
     this.autofocus = false,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
     this.style,
   });
 
@@ -161,6 +171,8 @@ class _VirtualKeyboardTextField extends StatefulWidget {
   final VoidCallback? onTap;
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
+  final bool autocorrect;
+  final bool enableSuggestions;
   final TextStyle? style;
 
   @override
@@ -249,6 +261,8 @@ class _VirtualKeyboardTextFieldState extends State<_VirtualKeyboardTextField> {
           },
           inputFormatters: widget.inputFormatters,
           autofocus: widget.autofocus,
+          autocorrect: widget.autocorrect,
+          enableSuggestions: widget.enableSuggestions,
           showCursor: true,
           style: widget.style,
         ),

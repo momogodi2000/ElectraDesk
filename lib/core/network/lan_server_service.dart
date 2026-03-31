@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show OrderingTerm, Value;
+import 'package:drift/drift.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -36,6 +36,14 @@ class LanServerService {
       ..post('/api/v1/auth/reset-with-questions', _resetWithQuestionsHandler)
       ..post('/api/v1/auth/reset-with-code', _resetWithCodeHandler)
       ..get('/api/v1/settings/<key>', _getSettingHandler)
+      ..get('/api/v1/users', _listUsers)
+      ..post('/api/v1/users', _createUser)
+      ..put('/api/v1/users/<id>', _updateUser)
+      ..delete('/api/v1/users/<id>', _deleteUser)
+      ..get('/api/v1/returns', _listReturns)
+      ..post('/api/v1/returns', _createReturn)
+      ..put('/api/v1/returns/<id>', _updateReturn)
+      ..get('/api/v1/sales/by-invoice/<invoice>', _saleByInvoice)
       ..get('/api/v1/clients', _listClients)
       ..get('/api/v1/categories', _listCategories)
       ..post('/api/v1/clients', _createClient)
@@ -158,6 +166,352 @@ class LanServerService {
     )..where((u) => u.id.equals(int.parse(id)))).getSingleOrNull();
     if (user == null) return _error('not_found', 'User not found', 404);
     return _json({'user': _sanitizeUser(user)});
+  }
+
+  Future<Response> _listUsers(Request request) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+
+    final rows = await (_db.select(_db.users).join([
+          innerJoin(
+            _db.employees,
+            _db.employees.id.equalsExp(_db.users.employeeId),
+          ),
+        ])
+          ..orderBy([OrderingTerm.asc(_db.users.id)]))
+        .get();
+
+    return _json({
+      'items': rows.map((r) {
+        final u = r.readTable(_db.users);
+        final e = r.readTable(_db.employees);
+        return {
+          'id': u.id,
+          'login': u.login,
+          'role': u.role,
+          'isActive': u.isActive,
+          'lastLogin': u.lastLogin?.toIso8601String(),
+          'employeeName': e.name,
+          'employeePosition': e.position,
+        };
+      }).toList(),
+    });
+  }
+
+  Future<Response> _createUser(Request request) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+    final body = await _body(request);
+
+    final name = body['name']?.toString().trim() ?? '';
+    final position = body['position']?.toString().trim() ?? '';
+    final phone = body['phone']?.toString().trim();
+    final email = body['email']?.toString().trim();
+    final login = body['login']?.toString().trim() ?? '';
+    final passwordHash = body['password_hash']?.toString() ?? '';
+    final role = body['role']?.toString().trim().toUpperCase() ?? '';
+
+    if (name.isEmpty ||
+        position.isEmpty ||
+        login.isEmpty ||
+        passwordHash.isEmpty ||
+        role.isEmpty) {
+      return _error(
+        'validation_error',
+        'name, position, login, password_hash and role are required',
+        400,
+      );
+    }
+
+    final now = DateTime.now();
+    try {
+      final employeeId = await _db.into(_db.employees).insert(
+            EmployeesCompanion.insert(
+              name: name,
+              phone: phone == null || phone.isEmpty ? const Value.absent() : Value(phone),
+              email: email == null || email.isEmpty ? const Value.absent() : Value(email),
+              position: position,
+              hireDate: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      final userId = await _db.into(_db.users).insert(
+            UsersCompanion.insert(
+              employeeId: employeeId,
+              login: login,
+              passwordHash: passwordHash,
+              role: role,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      return _json({'id': userId}, statusCode: 201);
+    } catch (e) {
+      return _error('conflict', '$e', 409);
+    }
+  }
+
+  Future<Response> _updateUser(Request request, String id) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+    final body = await _body(request);
+    final userId = int.tryParse(id);
+    if (userId == null) return _error('validation_error', 'Invalid user id', 400);
+
+    final newRole = body['role']?.toString().trim();
+    final isActiveRaw = body['is_active'];
+    final passwordHash = body['password_hash']?.toString();
+
+    final user = await (_db.select(_db.users)..where((u) => u.id.equals(userId)))
+        .getSingleOrNull();
+    if (user == null) return _error('not_found', 'User not found', 404);
+
+    final requesterRole =
+        (request.headers['x-electradesk-role'] ?? 'ADMIN').toUpperCase();
+    if (user.role.toUpperCase() == 'MASTER' && requesterRole != 'MASTER') {
+      return _error('forbidden', 'Cannot modify MASTER user', 403);
+    }
+
+    final companion = UsersCompanion(
+      role: newRole == null || newRole.trim().isEmpty
+          ? const Value.absent()
+          : Value(newRole.trim().toUpperCase()),
+      isActive: isActiveRaw == null
+          ? const Value.absent()
+          : Value((isActiveRaw is num ? isActiveRaw.toInt() : int.tryParse(isActiveRaw.toString()) ?? 1)),
+      passwordHash: passwordHash == null || passwordHash.isEmpty
+          ? const Value.absent()
+          : Value(passwordHash),
+      updatedAt: Value(DateTime.now()),
+    );
+
+    await (_db.update(_db.users)..where((u) => u.id.equals(userId))).write(companion);
+    final refreshed =
+        await (_db.select(_db.users)..where((u) => u.id.equals(userId))).getSingle();
+    return _json({'user': _sanitizeUser(refreshed)});
+  }
+
+  Future<Response> _deleteUser(Request request, String id) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+    final userId = int.tryParse(id);
+    if (userId == null) return _error('validation_error', 'Invalid user id', 400);
+
+    final user = await (_db.select(_db.users)..where((u) => u.id.equals(userId)))
+        .getSingleOrNull();
+    if (user == null) return _error('not_found', 'User not found', 404);
+
+    final requesterRole =
+        (request.headers['x-electradesk-role'] ?? 'ADMIN').toUpperCase();
+    if (user.role.toUpperCase() == 'MASTER' && requesterRole != 'MASTER') {
+      return _error('forbidden', 'Cannot delete MASTER user', 403);
+    }
+
+    if (user.role.toUpperCase() == 'MASTER') {
+      final masters = await (_db.select(_db.users)
+            ..where((u) => u.role.equals('MASTER')))
+          .get();
+      if (masters.length <= 1) {
+        return _error('forbidden', 'Cannot delete last MASTER user', 403);
+      }
+    }
+
+    await (_db.delete(_db.users)..where((u) => u.id.equals(userId))).go();
+    await (_db.delete(_db.employees)..where((e) => e.id.equals(user.employeeId)))
+        .go();
+    return _json({'ok': true});
+  }
+
+  Future<Response> _listReturns(Request request) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+    final rows = await (_db.select(_db.returnCases)
+          ..orderBy([(r) => OrderingTerm.desc(r.createdAt)]))
+        .get();
+    return _json({
+      'items': rows
+          .map(
+            (r) => {
+              'id': r.id,
+              'status': r.status,
+              'invoiceNumber': r.invoiceNumber,
+              'refundAmount': r.refundAmount,
+              'createdAt': r.createdAt.toIso8601String(),
+            },
+          )
+          .toList(),
+    });
+  }
+
+  Future<Response> _createReturn(Request request) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+    final body = await _body(request);
+    final invoiceNumber = body['invoiceNumber']?.toString().trim() ?? '';
+    final reason = body['reason']?.toString().trim() ?? '';
+    final userId = (body['userId'] as num?)?.toInt() ?? 1;
+    final itemsRaw = body['items'];
+    if (invoiceNumber.isEmpty || itemsRaw is! List || itemsRaw.isEmpty) {
+      return _error('validation_error', 'invoiceNumber and items are required', 400);
+    }
+
+    final now = DateTime.now();
+    final sale = await (_db.select(_db.sales)
+          ..where((s) => s.invoiceNumber.equals(invoiceNumber)))
+        .getSingleOrNull();
+
+    double refundAmount = 0;
+    final parsed = <({int productId, int qty, double unitPrice})>[];
+    for (final row in itemsRaw.whereType<Map>()) {
+      final map = row.map((k, v) => MapEntry(k.toString(), v));
+      final productId = (map['productId'] as num?)?.toInt();
+      final qty = (map['qty'] as num?)?.toInt();
+      final unitPrice = (map['unitPrice'] as num?)?.toDouble();
+      if (productId == null || qty == null || unitPrice == null) continue;
+      if (qty <= 0 || unitPrice < 0) continue;
+      parsed.add((productId: productId, qty: qty, unitPrice: unitPrice));
+      refundAmount += unitPrice * qty;
+    }
+    if (parsed.isEmpty) {
+      return _error('validation_error', 'invalid items', 400);
+    }
+
+    final returnId = await _db.transaction(() async {
+      final rid = await _db.into(_db.returnCases).insert(
+            ReturnCasesCompanion.insert(
+              saleId: sale == null ? const Value.absent() : Value(sale.id),
+              invoiceNumber: Value(invoiceNumber),
+              status: 'requested',
+              reason: reason.isEmpty ? const Value.absent() : Value(reason),
+              refundAmount: Value(refundAmount),
+              userId: userId,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      for (final it in parsed) {
+        await _db.into(_db.returnItems).insert(
+              ReturnItemsCompanion.insert(
+                returnCaseId: rid,
+                productId: it.productId,
+                qty: it.qty,
+                unitPrice: it.unitPrice,
+                total: it.unitPrice * it.qty,
+              ),
+            );
+      }
+      return rid;
+    });
+
+    return _json({'id': returnId}, statusCode: 201);
+  }
+
+  Future<Response> _updateReturn(Request request, String id) async {
+    final authError = _ensureAdminWrite(request);
+    if (authError != null) return authError;
+    final returnId = int.tryParse(id);
+    if (returnId == null) return _error('validation_error', 'Invalid id', 400);
+    final body = await _body(request);
+    final status = body['status']?.toString().trim().toLowerCase() ?? '';
+    if (status != 'approved' && status != 'rejected') {
+      return _error('validation_error', 'status must be approved or rejected', 400);
+    }
+
+    final rc = await (_db.select(_db.returnCases)
+          ..where((r) => r.id.equals(returnId)))
+        .getSingleOrNull();
+    if (rc == null) return _error('not_found', 'Return not found', 404);
+
+    final now = DateTime.now();
+    await _db.transaction(() async {
+      await (_db.update(_db.returnCases)..where((r) => r.id.equals(returnId))).write(
+        ReturnCasesCompanion(
+          status: Value(status),
+          reason: body['reason'] == null
+              ? const Value.absent()
+              : Value(body['reason']?.toString().trim() ?? ''),
+          updatedAt: Value(now),
+        ),
+      );
+      if (status != 'approved') return;
+
+      final items = await (_db.select(_db.returnItems)
+            ..where((i) => i.returnCaseId.equals(returnId)))
+          .get();
+      for (final it in items) {
+        final product = await (_db.select(_db.products)
+              ..where((p) => p.id.equals(it.productId)))
+            .getSingleOrNull();
+        if (product == null) continue;
+        await (_db.update(_db.products)..where((p) => p.id.equals(it.productId))).write(
+          ProductsCompanion(qtyStock: Value(product.qtyStock + it.qty)),
+        );
+        await _db.into(_db.stockMovements).insert(
+              StockMovementsCompanion.insert(
+                productId: it.productId,
+                type: 'entree',
+                qty: it.qty,
+                reason: Value('Retour ${rc.invoiceNumber ?? ''}'.trim()),
+                refDoc: Value(rc.invoiceNumber),
+                userId: rc.userId,
+                createdAt: now,
+              ),
+            );
+      }
+    });
+
+    return _json({'ok': true});
+  }
+
+  Future<Response> _saleByInvoice(Request request, String invoice) async {
+    final authError = _ensureToken(request);
+    if (authError != null) return authError;
+    final inv = invoice.trim();
+    if (inv.isEmpty) return _error('validation_error', 'Invalid invoice', 400);
+
+    final sale = await (_db.select(_db.sales)..where((s) => s.invoiceNumber.equals(inv)))
+        .getSingleOrNull();
+    if (sale == null) return _error('not_found', 'Sale not found', 404);
+
+    final saleItems =
+        await (_db.select(_db.saleItems)..where((i) => i.saleId.equals(sale.id))).get();
+    final productIds = saleItems.map((e) => e.productId).toSet().toList();
+    final products = productIds.isEmpty
+        ? const <Product>[]
+        : await (_db.select(_db.products)..where((p) => p.id.isIn(productIds))).get();
+    final nameById = {for (final p in products) p.id: p.designation};
+
+    final returnCases = await (_db.select(_db.returnCases)
+          ..where((r) => r.saleId.equals(sale.id) & r.status.isNotIn(['rejected'])))
+        .get();
+    final returnCaseIds = returnCases.map((r) => r.id).toList();
+    final returnedItems = returnCaseIds.isEmpty
+        ? const <ReturnItem>[]
+        : await (_db.select(_db.returnItems)..where((i) => i.returnCaseId.isIn(returnCaseIds)))
+            .get();
+    final returnedQtyByProduct = <int, int>{};
+    for (final ri in returnedItems) {
+      returnedQtyByProduct.update(ri.productId, (v) => v + ri.qty, ifAbsent: () => ri.qty);
+    }
+
+    return _json({
+      'saleId': sale.id,
+      'invoiceNumber': sale.invoiceNumber,
+      'createdAt': sale.createdAt.toIso8601String(),
+      'items': saleItems
+          .map(
+            (si) => {
+              'productId': si.productId,
+              'designation': nameById[si.productId] ?? 'Produit #${si.productId}',
+              'qtySold': si.qty,
+              'unitPrice': si.unitPrice,
+              'qtyAlreadyReturned': returnedQtyByProduct[si.productId] ?? 0,
+            },
+          )
+          .toList(),
+    });
   }
 
   Future<Response> _getSecurityQuestionsHandler(Request request) async {
@@ -432,6 +786,7 @@ class LanServerService {
             thresholdAlert: (body['thresholdAlert'] as num?)?.toInt() ?? 0,
             entryDate: _readDate(body['entryDate']) ?? DateTime.now(),
             status: body['status']?.toString() ?? 'actif',
+            isPublic: Value((body['isPublic'] as num?)?.toInt() ?? 0),
             createdAt: _readDate(body['createdAt']) ?? DateTime.now(),
             updatedAt: _readDate(body['updatedAt']) ?? DateTime.now(),
             barcode: Value(body['barcode']?.toString()),
@@ -471,6 +826,7 @@ class LanServerService {
             supplierIds: body['supplierIds']?.toString(),
             entryDate: _readDate(body['entryDate']) ?? DateTime.now(),
             status: body['status']?.toString() ?? 'actif',
+            isPublic: (body['isPublic'] as num?)?.toInt() ?? 0,
             createdAt: _readDate(body['createdAt']) ?? DateTime.now(),
             updatedAt: _readDate(body['updatedAt']) ?? DateTime.now(),
           ),
@@ -946,7 +1302,7 @@ class LanServerService {
     if (tokenError != null) return tokenError;
     final role = (request.headers['x-electradesk-role'] ?? 'ADMIN')
         .toUpperCase();
-    if (role != 'ADMIN') {
+    if (role != 'ADMIN' && role != 'MASTER') {
       return _error('forbidden', 'Insufficient privileges', 403);
     }
     return null;

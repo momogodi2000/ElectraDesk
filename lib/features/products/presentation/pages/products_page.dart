@@ -147,6 +147,11 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            Icon(
+                              p.isPublic == 1 ? Icons.public_rounded : Icons.public_off_outlined,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
                             Text(
                               CurrencyFormatter.formatXaf(p.salePriceTtc),
                               style: const TextStyle(fontWeight: FontWeight.bold),

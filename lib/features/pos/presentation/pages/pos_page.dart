@@ -13,6 +13,7 @@ import 'package:electradesk/features/products/data/repositories/product_reposito
 import 'package:electradesk/features/promotions/data/promotion_repository.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 import 'package:electradesk/shared/widgets/page_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,6 +41,9 @@ class _PosPageState extends ConsumerState<PosPage> {
   String _searchQuery = '';
   String _searchDebounced = '';
   String _paymentMode = AppConstants.paymentModes.first;
+  List<({String mode, double amount})> _payments = const [];
+  double? _cashReceived;
+  DateTime? _creditDueDate;
 
   bool _loading = true;
   bool _validating = false;
@@ -137,6 +141,35 @@ class _PosPageState extends ConsumerState<PosPage> {
     return total.clamp(0.0, double.infinity);
   }
 
+  String _paymentSummary(AppLocalizations l10n) {
+    final lines = _payments.isEmpty
+        ? <({String mode, double amount})>[
+            (mode: _paymentMode, amount: _total),
+          ]
+        : _payments;
+    return lines
+        .map(
+          (p) => '${_paymentModeLabel(p.mode, l10n)}: ${CurrencyFormatter.formatXaf(p.amount)}',
+        )
+        .join(' • ');
+  }
+
+  double get _cashPaid {
+    final lines = _payments.isEmpty
+        ? <({String mode, double amount})>[
+            (mode: _paymentMode, amount: _total),
+          ]
+        : _payments;
+    return lines
+        .where((p) => p.mode == 'especes')
+        .fold<double>(0, (s, p) => s + p.amount);
+  }
+
+  double get _changeDue {
+    final received = _cashReceived ?? 0;
+    return (received - _cashPaid).clamp(0.0, double.infinity);
+  }
+
   Client? get _selectedClient {
     if (_clientId == null) return null;
     for (final c in _clients) {
@@ -203,7 +236,7 @@ class _PosPageState extends ConsumerState<PosPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.posCameraFallback),
-        content: TextField(
+        content: AppTextField(
           controller: tempController,
           autofocus: true,
           decoration: InputDecoration(
@@ -277,7 +310,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                AppTextField(
                   controller: pointsCtrl,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -358,6 +391,135 @@ class _PosPageState extends ConsumerState<PosPage> {
     );
   }
 
+  Future<void> _editPayments() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_cart.isEmpty) return;
+
+    final modes = AppConstants.paymentModes;
+    final current = _payments.isEmpty
+        ? <({String mode, double amount})>[
+            (mode: _paymentMode, amount: _total),
+          ]
+        : List<({String mode, double amount})>.from(_payments);
+
+    final ctrls = <String, TextEditingController>{
+      for (final m in modes) m: TextEditingController(),
+    };
+    for (final p in current) {
+      ctrls[p.mode]?.text = p.amount.toStringAsFixed(0);
+    }
+    final cashReceivedCtrl = TextEditingController(
+      text: _cashReceived == null ? '' : _cashReceived!.toStringAsFixed(0),
+    );
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.posPaymentMode),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${l10n.posTotal}: ${CurrencyFormatter.formatXaf(_total)}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              ...modes.map((m) {
+                final label = _paymentModeLabel(m, l10n);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: AppTextField(
+                    controller: ctrls[m]!,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(
+                      labelText: label,
+                      hintText: '0',
+                    ),
+                  ),
+                );
+              }),
+              const Divider(height: 16),
+              AppTextField(
+                controller: cashReceivedCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Espèces reçues',
+                  hintText: '0',
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.event_outlined),
+                title: const Text('Échéance crédit'), // l10n-exempt
+                subtitle: Text(
+                  _creditDueDate == null
+                      ? 'Par défaut: +30 jours' // l10n-exempt
+                      : _creditDueDate!.toLocal().toString().split(' ').first,
+                ),
+                trailing: TextButton(
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                      initialDate:
+                          _creditDueDate ?? DateTime.now().add(const Duration(days: 30)),
+                    );
+                    if (picked != null && mounted) {
+                      setState(() => _creditDueDate = picked);
+                    }
+                  },
+                  child: const Text('Choisir'), // l10n-exempt
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.validate),
+          ),
+        ],
+      ),
+    );
+
+    for (final c in ctrls.values) {
+      c.dispose();
+    }
+    final cashReceived = double.tryParse(cashReceivedCtrl.text.trim()) ?? 0;
+    cashReceivedCtrl.dispose();
+    if (ok != true) return;
+
+    final next = <({String mode, double amount})>[];
+    for (final m in modes) {
+      final raw = ctrls[m]?.text ?? '';
+      final amount = double.tryParse(raw) ?? 0;
+      if (amount > 0) next.add((mode: m, amount: amount));
+    }
+    if (next.isEmpty) {
+      setState(() {
+        _payments = const [];
+        _cashReceived = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _payments = next;
+      _cashReceived = cashReceived > 0 ? cashReceived : null;
+    });
+  }
+
   Future<void> _validateSale() async {
     final l10n = AppLocalizations.of(context)!;
     if (_cart.isEmpty) return;
@@ -377,11 +539,14 @@ class _PosPageState extends ConsumerState<PosPage> {
         .toList();
 
     final result = await _posService.validateSale(
-      items: _cart,
+      items: cartCopy,
       paymentMode: _paymentMode,
+      payments: _payments.isEmpty ? null : _payments,
+      creditDueDate: _creditDueDate,
       clientId: _clientId,
       discountValue: _discountValue,
       discountType: _discountType,
+      loyaltyDiscountAmount: _loyaltyDiscountAmount,
     );
 
     setState(() => _validating = false);
@@ -471,6 +636,8 @@ class _PosPageState extends ConsumerState<PosPage> {
       _promoCodeController.clear();
       _loyaltyPointsRedeemed = 0;
       _loyaltyDiscountAmount = 0;
+      _cashReceived = null;
+      _creditDueDate = null;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -538,6 +705,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                       totalHt: totalHt,
                       tvaAmount: tvaAmount,
                       paymentMode: _paymentMode,
+                      paymentDetails: _payments.isEmpty ? null : _paymentSummary(l10n),
                       userName: userName,
                       items: items,
                       createdAt: DateTime.now(),
@@ -561,6 +729,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                     totalHt: totalHt,
                     tvaAmount: tvaAmount,
                     paymentMode: _paymentMode,
+                    paymentDetails: _payments.isEmpty ? null : _paymentSummary(l10n),
                     userName: userName,
                     items: items,
                     createdAt: DateTime.now(),
@@ -833,6 +1002,17 @@ class _PosPageState extends ConsumerState<PosPage> {
                               setState(() => _paymentMode = v ?? AppConstants.paymentModes.first),
                         ),
                         const SizedBox(height: 10),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.payments_outlined),
+                          title: Text(l10n.posPaymentMode),
+                          subtitle: Text(_paymentSummary(l10n)),
+                          trailing: FilledButton.tonal(
+                            onPressed: _editPayments,
+                            child: Text(l10n.edit),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
@@ -880,6 +1060,16 @@ class _PosPageState extends ConsumerState<PosPage> {
                                   ),
                                 ],
                               ),
+                              if (_cashPaid > 0 && (_cashReceived ?? 0) > 0) ...[
+                                const SizedBox(height: 6),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text('Rendu'), // l10n-exempt
+                                    Text(CurrencyFormatter.formatXaf(_changeDue)),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
                         ),

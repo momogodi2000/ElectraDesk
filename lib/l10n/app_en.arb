@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "en",
   "appName": "ElectraDesk",
   "appFullName": "Retail Store Management",
@@ -47,6 +47,22 @@
   "exportExcel": "Export to Excel",
   "printReport": "Print report",
   "theme": "App theme",
+  "reset": "Reset",
+  "refresh": "Refresh",
+  "success": "Success",
+  "forbidden": "Forbidden",
+  "manageUsers": "User management",
+  "position": "Position",
+  "role": "Role",
+  "active": "Active",
+  "inactive": "Inactive",
+  "edit": "Edit",
+  "deleteUserConfirm": "Delete {name}?",
+  "@deleteUserConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "language": "Language",
   "keyboard": "Keyboard",
   "appVirtualKeyboard": "App virtual keyboard",

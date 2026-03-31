@@ -14,6 +14,8 @@ enum TicketPrintFormat { thermal, a4 }
 
 /// Generates and prints invoice tickets in thermal and A4 formats.
 class InvoiceTicketService {
+  static pw.ThemeData? _cachedUnicodeTheme;
+
   Future<BusinessProfile?> _getBusinessProfile() async {
     final db = getIt<AppDatabase>();
     return (db.select(db.businessProfiles)..where((b) => b.id.equals(1)))
@@ -58,12 +60,48 @@ class InvoiceTicketService {
     }
   }
 
+  Future<pw.ThemeData?> _unicodeThemeIfConfigured() async {
+    if (_cachedUnicodeTheme != null) return _cachedUnicodeTheme;
+
+    // Optional: configure external fonts paths in settings.
+    // This avoids bundling .ttf in the repo while still supporting Unicode
+    // on tickets (accents, symbols, etc.).
+    final regularPath = (await _getSetting('pdf_font_regular_path'))?.trim();
+    final boldPath = (await _getSetting('pdf_font_bold_path'))?.trim();
+
+    if (regularPath == null || regularPath.isEmpty) return null;
+    try {
+      final regularFile = File(regularPath);
+      if (!await regularFile.exists()) return null;
+      final regularBytes = await regularFile.readAsBytes();
+      final regular = pw.Font.ttf(regularBytes.buffer.asByteData());
+
+      pw.Font? bold;
+      if (boldPath != null && boldPath.isNotEmpty) {
+        final boldFile = File(boldPath);
+        if (await boldFile.exists()) {
+          final boldBytes = await boldFile.readAsBytes();
+          bold = pw.Font.ttf(boldBytes.buffer.asByteData());
+        }
+      }
+
+      _cachedUnicodeTheme = pw.ThemeData.withFont(
+        base: regular,
+        bold: bold ?? regular,
+      );
+      return _cachedUnicodeTheme;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<pw.Document> buildInvoicePdf({
     required String invoiceNumber,
     required double totalTtc,
     required double totalHt,
     required double tvaAmount,
     required String paymentMode,
+    String? paymentDetails,
     required String userName,
     required List<PosCartItem> items,
     required DateTime createdAt,
@@ -96,7 +134,8 @@ class InvoiceTicketService {
 
     final qrData = '$invoiceNumber|$totalTtc|${createdAt.toIso8601String()}|$shopName';
 
-    final pdf = pw.Document();
+    final theme = await _unicodeThemeIfConfigured();
+    final pdf = pw.Document(theme: theme);
 
     if (format == TicketPrintFormat.thermal) {
       _buildThermalPage(
@@ -114,7 +153,7 @@ class InvoiceTicketService {
         totalTtc: totalTtc,
         totalHt: totalHt,
         tvaAmount: tvaAmount,
-        paymentMode: paymentMode,
+        paymentMode: paymentDetails?.trim().isNotEmpty == true ? paymentDetails! : paymentMode,
         userName: userName,
         items: items,
         createdAt: createdAt,
@@ -136,7 +175,7 @@ class InvoiceTicketService {
         totalTtc: totalTtc,
         totalHt: totalHt,
         tvaAmount: tvaAmount,
-        paymentMode: paymentMode,
+        paymentMode: paymentDetails?.trim().isNotEmpty == true ? paymentDetails! : paymentMode,
         userName: userName,
         items: items,
         createdAt: createdAt,
@@ -460,6 +499,7 @@ class InvoiceTicketService {
     required double totalHt,
     required double tvaAmount,
     required String paymentMode,
+    String? paymentDetails,
     required String userName,
     required List<PosCartItem> items,
     required DateTime createdAt,
@@ -471,6 +511,7 @@ class InvoiceTicketService {
       totalHt: totalHt,
       tvaAmount: tvaAmount,
       paymentMode: paymentMode,
+      paymentDetails: paymentDetails,
       userName: userName,
       items: items,
       createdAt: createdAt,
@@ -485,6 +526,7 @@ class InvoiceTicketService {
     required double totalHt,
     required double tvaAmount,
     required String paymentMode,
+    String? paymentDetails,
     required String userName,
     required List<PosCartItem> items,
     required DateTime createdAt,
@@ -497,6 +539,7 @@ class InvoiceTicketService {
       totalHt: totalHt,
       tvaAmount: tvaAmount,
       paymentMode: paymentMode,
+      paymentDetails: paymentDetails,
       userName: userName,
       items: items,
       createdAt: createdAt,

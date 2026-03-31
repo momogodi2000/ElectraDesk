@@ -296,6 +296,72 @@ abstract class AppLocalizations {
   /// **'ThÃ¨me de l\'application'**
   String get theme;
 
+  /// No description provided for @reset.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÃ©initialiser'**
+  String get reset;
+
+  /// No description provided for @refresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'RafraÃ®chir'**
+  String get refresh;
+
+  /// No description provided for @success.
+  ///
+  /// In fr, this message translates to:
+  /// **'SuccÃ¨s'**
+  String get success;
+
+  /// No description provided for @forbidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action interdite'**
+  String get forbidden;
+
+  /// No description provided for @manageUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion des utilisateurs'**
+  String get manageUsers;
+
+  /// No description provided for @position.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poste'**
+  String get position;
+
+  /// No description provided for @role.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÃ´le'**
+  String get role;
+
+  /// No description provided for @active.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif'**
+  String get active;
+
+  /// No description provided for @inactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inactif'**
+  String get inactive;
+
+  /// No description provided for @edit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get edit;
+
+  /// No description provided for @deleteUserConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer {name} ?'**
+  String deleteUserConfirm(String name);
+
   /// No description provided for @language.
   ///
   /// In fr, this message translates to:

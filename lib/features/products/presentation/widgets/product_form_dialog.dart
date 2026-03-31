@@ -30,6 +30,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   int? _categoryId;
   String _status = 'actif';
+  bool _isPublic = false;
   bool _loading = false;
   String? _ref;
 
@@ -52,6 +53,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       _categoryId = p.categoryId;
       _status = p.status;
       _ref = p.ref;
+      _isPublic = p.isPublic == 1;
     } else {
       _loadRef();
     }
@@ -133,6 +135,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             thresholdAlert: int.tryParse(_thresholdController.text) ?? 5,
             categoryId: Value(_categoryId),
             status: _status,
+            isPublic: _isPublic ? 1 : 0,
             updatedAt: now,
           ),
         );
@@ -161,6 +164,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             supplierIds: const Value.absent(),
             entryDate: now,
             status: _status,
+            isPublic: Value(_isPublic ? 1 : 0),
             createdAt: now,
             updatedAt: now,
             categoryId: Value(_categoryId),
@@ -210,6 +214,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
                       .toList(),
                   onChanged: (v) => setState(() => _categoryId = v),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Afficher dans le catalogue public'), // l10n-exempt
+                  value: _isPublic,
+                  onChanged: (v) => setState(() => _isPublic = v),
                 ),
                 const SizedBox(height: 8),
                 Row(

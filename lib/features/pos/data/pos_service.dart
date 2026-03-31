@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:electradesk/core/constants/app_constants.dart';
 import 'package:electradesk/core/database/app_database.dart';
 import 'package:electradesk/core/di/injection.dart';
+import 'package:electradesk/core/audit/audit_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PosCartItem {
@@ -26,6 +27,14 @@ class PosService {
   static const _invoiceSequenceKey = 'invoice_sequence';
 
   final _db = getIt<AppDatabase>();
+  final _audit = AuditService();
+
+  /// A single payment line for split payments.
+  /// Amount is TTC amount for this mode.
+  static ({String mode, double amount}) paymentLine({
+    required String mode,
+    required double amount,
+  }) => (mode: mode, amount: amount);
 
   Future<int?> _getCurrentUserId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -50,7 +59,9 @@ class PosService {
 
   Future<SaleResult> validateSale({
     required List<PosCartItem> items,
-    required String paymentMode,
+    String paymentMode = 'especes',
+    List<({String mode, double amount})>? payments,
+    DateTime? creditDueDate,
     int? clientId,
     double discountValue = 0,
     String discountType = 'pct',
@@ -78,44 +89,87 @@ class PosService {
     final totalHt = totalTtc / (1 + vatRate);
     final tvaAmount = totalTtc - totalHt;
 
+    final paymentLines = (payments == null || payments.isEmpty)
+        ? <({String mode, double amount})>[
+            paymentLine(mode: paymentMode, amount: totalTtc),
+          ]
+        : payments;
+    final paidSum = paymentLines.fold<double>(0, (s, p) => s + p.amount);
+    if ((paidSum - totalTtc).abs() > 0.01) {
+      return SaleResult(
+        success: false,
+        error: 'Montant paiement invalide',
+      );
+    }
+
     final invoiceNumber = await _nextInvoiceNumber();
     final now = DateTime.now();
     int saleId = 0;
 
-    await _db.transaction(() async {
-      saleId = await _db.into(_db.sales).insert(
-            SalesCompanion.insert(
-              invoiceNumber: invoiceNumber,
-              clientId: clientId != null ? Value(clientId) : const Value.absent(),
-              userId: userId,
-              totalTtc: totalTtc,
-              totalHt: totalHt,
-              tvaAmount: tvaAmount,
-              discountValue: Value(discountValue),
-              discountType: Value(discountType),
-              paymentMode: paymentMode,
-              status: 'completed',
-              createdAt: now,
-            ),
-          );
-
-      for (final item in items) {
-        final itemTotal = item.unitPrice * item.qty;
-        await _db.into(_db.saleItems).insert(
-              SaleItemsCompanion.insert(
-                saleId: saleId,
-                productId: item.productId,
-                qty: item.qty,
-                unitPrice: item.unitPrice,
-                total: itemTotal,
-                discount: const Value(0),
+    try {
+      await _db.transaction(() async {
+        saleId = await _db.into(_db.sales).insert(
+              SalesCompanion.insert(
+                invoiceNumber: invoiceNumber,
+                clientId: clientId != null ? Value(clientId) : const Value.absent(),
+                userId: userId,
+                totalTtc: totalTtc,
+                totalHt: totalHt,
+                tvaAmount: tvaAmount,
+                discountValue: Value(discountValue),
+                discountType: Value(discountType),
+                paymentMode: paymentLines.length == 1 ? paymentLines.first.mode : 'split',
+                status: 'completed',
+                createdAt: now,
               ),
             );
 
-        final product = await (_db.select(_db.products)
-              ..where((p) => p.id.equals(item.productId)))
-            .getSingleOrNull();
-        if (product != null) {
+        for (final p in paymentLines) {
+          await _db.into(_db.salePayments).insert(
+                SalePaymentsCompanion.insert(
+                  saleId: saleId,
+                  mode: p.mode,
+                  amount: p.amount,
+                  createdAt: now,
+                ),
+              );
+        }
+
+        final creditAmount = paymentLines
+            .where((p) => p.mode == 'credit')
+            .fold<double>(0, (s, p) => s + p.amount);
+        if (creditAmount > 0) {
+          await _db.into(_db.creditSales).insert(
+                CreditSalesCompanion.insert(
+                  saleId: saleId,
+                  dueDate: creditDueDate ?? now.add(const Duration(days: 30)),
+                  amountDue: creditAmount,
+                ),
+              );
+        }
+
+        for (final item in items) {
+          final itemTotal = item.unitPrice * item.qty;
+          await _db.into(_db.saleItems).insert(
+                SaleItemsCompanion.insert(
+                  saleId: saleId,
+                  productId: item.productId,
+                  qty: item.qty,
+                  unitPrice: item.unitPrice,
+                  total: itemTotal,
+                  discount: const Value(0),
+                ),
+              );
+
+          final product = await (_db.select(_db.products)
+                ..where((p) => p.id.equals(item.productId)))
+              .getSingleOrNull();
+          if (product == null) continue;
+
+          if (product.qtyStock < item.qty) {
+            throw StateError('Stock insuffisant: ${product.designation}');
+          }
+
           final newQty = product.qtyStock - item.qty;
           await (_db.update(_db.products)..where((p) => p.id.equals(item.productId)))
               .write(ProductsCompanion(qtyStock: Value(newQty)));
@@ -132,22 +186,37 @@ class PosService {
                 ),
               );
         }
-      }
 
-      final session = await getOpenCashSession();
-      if (session != null && paymentMode == 'especes') {
-        await _db.into(_db.cashMovements).insert(
-              CashMovementsCompanion.insert(
-                sessionId: session.id,
-                type: 'in',
-                amount: totalTtc,
-                reason: Value('Vente $invoiceNumber'),
-                ref: Value(invoiceNumber),
-                createdAt: now,
-              ),
-            );
-      }
-    });
+        final session = await getOpenCashSession();
+        if (session != null) {
+          final cashAmount = paymentLines
+              .where((p) => p.mode == 'especes')
+              .fold<double>(0, (s, p) => s + p.amount);
+          if (cashAmount > 0) {
+            await _db.into(_db.cashMovements).insert(
+                  CashMovementsCompanion.insert(
+                    sessionId: session.id,
+                    type: 'in',
+                    amount: cashAmount,
+                    reason: Value('Vente $invoiceNumber'),
+                    ref: Value(invoiceNumber),
+                    createdAt: now,
+                  ),
+                );
+          }
+        }
+      });
+    } catch (e) {
+      return SaleResult(success: false, error: e.toString());
+    }
+
+    await _audit.log(
+      userId: userId,
+      action: 'sale_validated',
+      entityType: AuditService.entityPos,
+      entityId: saleId.toString(),
+      details: invoiceNumber,
+    );
 
     return SaleResult(
       success: true,

@@ -6,6 +6,7 @@ import 'package:electradesk/features/auth/presentation/providers/auth_provider.d
 import 'package:electradesk/features/pos/data/pos_service.dart';
 import 'package:electradesk/l10n/app_localizations.dart';
 import 'package:electradesk/shared/widgets/app_scaffold.dart';
+import 'package:electradesk/shared/widgets/app_text_field.dart';
 import 'package:electradesk/shared/widgets/page_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -297,7 +298,7 @@ class _CashPageState extends ConsumerState<CashPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.cashClose),
-        content: TextField(
+        content: AppTextField(
           controller: controller,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(labelText: l10n.cashClosingBalance),
@@ -352,7 +353,7 @@ class _OpenCashSectionState extends State<_OpenCashSection> {
       children: [
         SizedBox(
           width: 240,
-          child: TextField(
+          child: AppTextField(
             controller: _controller,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: l10n.cashOpeningBalance),
